@@ -61,7 +61,7 @@ export default function Home() {
             <img
               className="brand-logo"
               src="/creative-tools-logo.png"
-              alt="Creative Tools লোগো"
+              alt="Creative Tools logo"
               width={36}
               height={36}
             />
@@ -511,15 +511,15 @@ export default function Home() {
               height={28}
             />
             <span>
-              <b style={{ color: "var(--text)" }}>Creative Tools</b> — শামীম
-              আহমেদের তৈরি। এডিটরদের জন্য প্লাগইন, প্রিসেট ও টুল।
+              <b style={{ color: "var(--text)" }}>Creative Tools</b> — Made by
+              Shamim Ahmad. Plugins, presets &amp; tools for editors.
             </span>
           </div>
           <div>
-            <a href="#products">পণ্যসমূহ</a>
-            <a href="#how">কীভাবে কাজ করে</a>
-            <a href="#faq">জিজ্ঞাসা</a>
-            <a href="#download">ডাউনলোড</a>
+            <a href="#products">Products</a>
+            <a href="#how">How it works</a>
+            <a href="#faq">FAQ</a>
+            <a href="#download">Download</a>
           </div>
         </div>
       </footer>

@@ -59,14 +59,16 @@ section { scroll-margin-top: 84px; }
 .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
 .nav-links a:hover { color: var(--text); }
 .btn {
-  display: inline-block; padding: 12px 22px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 32px; border-radius: 999px;
   background: var(--grad);
-  color: #fff; font-weight: 800; font-size: 15px; text-decoration: none;
-  border: 0; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: 0 6px 24px rgba(37, 99, 235, 0.35);
+  color: #fff; font-weight: 700; font-size: 15px; letter-spacing: 0.01em; text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.25); cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  box-shadow: 0 4px 20px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
-.btn:hover { transform: translateY(-1px); box-shadow: 0 10px 32px rgba(124, 58, 237, 0.5); }
-.btn-nav { padding: 9px 16px; font-size: 14px; }
+.btn:hover { transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 8px 28px rgba(124, 58, 237, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.btn-nav { padding: 8px 22px; font-size: 14px; }
 .btn-ghost {
   background: transparent; color: var(--text);
   border: 1px solid var(--border); box-shadow: none;
