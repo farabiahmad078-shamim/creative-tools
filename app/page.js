@@ -35,7 +35,7 @@ export default function Home() {
     e.preventDefault();
     const value = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      setError("Please enter a valid email address.");
+      setError("সঠিক ইমেইল ঠিকানা দিন।");
       return;
     }
     setError("");
@@ -58,17 +58,23 @@ export default function Home() {
       <header className="nav">
         <div className="wrap nav-inner">
           <a className="brand" href="#top">
-            <span className="brand-mark">CT</span>
-            Creative Tools <small>for Editors</small>
+            <img
+              className="brand-logo"
+              src="/creative-tools-logo.png"
+              alt="Creative Tools লোগো"
+              width={36}
+              height={36}
+            />
+            Creative Tools <small>এডিটরদের জন্য</small>
           </a>
           <nav className="nav-links">
-            <a href="#products">Products</a>
-            <a href="#how">How it works</a>
+            <a href="#products">পণ্যসমূহ</a>
+            <a href="#how">কীভাবে কাজ করে</a>
             <a href="#details">Creative Shelf</a>
-            <a href="#faq">FAQ</a>
+            <a href="#faq">জিজ্ঞাসা</a>
           </nav>
           <a className="btn btn-nav" href="#download" style={{ marginLeft: "auto" }}>
-            Download — Free
+            ডাউনলোড — ফ্রি
           </a>
         </div>
       </header>
@@ -79,33 +85,33 @@ export default function Home() {
           <div className="wrap hero-grid">
             <div>
               <span className="pill">
-                <b>New</b> — Creative Shelf v3.0.15 is free
+                <b>নতুন</b> — Creative Shelf v3.0.15 এখন ফ্রি
               </span>
               <h1>
-                Everything you need for the edit,{" "}
-                <span className="grad">right inside Premiere Pro and After Effects.</span>
+                এডিটের যা যা দরকার, সব এখন{" "}
+                <span className="grad">Premiere Pro আর After Effects-এর ভেতরেই।</span>
               </h1>
               <p className="lede">
-                Creative Tools builds plugins, presets and tools for video
-                editors. Start with Creative Shelf — your folders,
-                collections, favourites, notes and gradients, docked in one
-                shelf inside Adobe. No subscription. No account needed to try it.
+                Creative Tools ভিডিও এডিটরদের জন্য প্লাগইন, প্রিসেট আর টুল
+                বানায়। শুরু করুন Creative Shelf দিয়ে — আপনার ফোল্ডার,
+                কালেকশন, ফেভারিট, নোট আর গ্রেডিয়েন্ট, সব এক শেলফে Adobe-র
+                ভেতরে। কোনো সাবস্ক্রিপশন নেই। চেষ্টা করতে অ্যাকাউন্টও লাগে না।
               </p>
               <div className="hero-cta">
                 <a className="btn" href="#download">
-                  Download Creative Shelf — Free
+                  Creative Shelf ডাউনলোড করুন — ফ্রি
                 </a>
                 <a className="btn btn-ghost" href="#how">
-                  See how it works
+                  কীভাবে কাজ করে দেখুন
                 </a>
               </div>
               <p className="trust">
                 <b>Windows</b> · Premiere Pro + After Effects ·{" "}
-                <b>Free forever</b> for Creative Shelf v3.0.15
+                <b>চিরদিনের জন্য ফ্রি</b> — Creative Shelf v3.0.15
               </p>
             </div>
 
-            <div className="mockup reveal" aria-label="Creative Shelf panel preview">
+            <div className="mockup reveal" aria-label="Creative Shelf প্যানেলের প্রিভিউ">
               <div className="mockup-bar">
                 <span className="dot" />
                 <span className="dot" />
@@ -114,17 +120,17 @@ export default function Home() {
               </div>
               <div className="mockup-body">
                 <div className="mockup-side">
-                  <h4>Library</h4>
-                  <p className="active">Collections</p>
-                  <p>Favourites</p>
-                  <p>Folders</p>
-                  <p>Notes</p>
-                  <h4 style={{ marginTop: 16 }}>Presets</h4>
-                  <p>Gradients</p>
+                  <h4>লাইব্রেরি</h4>
+                  <p className="active">কালেকশন</p>
+                  <p>ফেভারিট</p>
+                  <p>ফোল্ডার</p>
+                  <p>নোট</p>
+                  <h4 style={{ marginTop: 16 }}>প্রিসেট</h4>
+                  <p>গ্রেডিয়েন্ট</p>
                   <p>LumetriPreview</p>
                 </div>
                 <div className="mockup-main">
-                  <div className="mockup-search">Search your shelf…</div>
+                  <div className="mockup-search">আপনার শেলফে খুঁজুন…</div>
                   <div className="grad-grid">
                     <div className="grad-card">
                       <div className="grad-swatch g1" />
@@ -144,8 +150,8 @@ export default function Home() {
                     </div>
                   </div>
                   <div className="mockup-note">
-                    <span className="chip">LumetriPreview</span> Preview a
-                    look on your clip before you apply it — in Premiere Pro.
+                    <span className="chip">LumetriPreview</span> ক্লিপে প্রয়োগ
+                    করার আগেই লুকটা দেখে নিন — Premiere Pro-তে।
                   </div>
                 </div>
               </div>
@@ -157,15 +163,15 @@ export default function Home() {
         <section className="stats">
           <div className="wrap stats-grid">
             <div className="stat">
-              <b>1</b>
-              <span>Product live today</span>
+              <b>১</b>
+              <span>টি পণ্য এখন লাইভ</span>
             </div>
             <div className="stat">
-              <b>2</b>
-              <span>Adobe apps — Premiere Pro + After Effects</span>
+              <b>২</b>
+              <span>টি Adobe অ্যাপ — Premiere Pro + After Effects</span>
             </div>
             <div className="stat">
-              <b>100% free</b>
+              <b>১০০% ফ্রি</b>
               <span>Creative Shelf v3.0.15</span>
             </div>
             <div className="stat">
@@ -178,47 +184,58 @@ export default function Home() {
         {/* PRODUCTS */}
         <section className="section" id="products">
           <div className="wrap">
-            <p className="kicker reveal">Products</p>
-            <h2 className="reveal">Everything we make</h2>
+            <p className="kicker reveal">আমাদের পণ্য</p>
+            <h2 className="reveal">আমরা যা যা বানাই</h2>
             <p className="section-sub reveal">
-              Every product gets its own page with features and setup steps.
-              One product is live today — more are being built.
+              প্রতিটি পণ্যের নিজের পেজ আছে — ফিচার আর সেটআপের ধাপসহ। আজ একটি
+              পণ্য লাইভ — আরও বানানো হচ্ছে।
             </p>
 
             <div className="cards">
               <article className="card featured reveal">
-                <div className="card-top">
-                  <span className="badge badge-free">Free</span>
-                  <span className="badge badge-app">Premiere Pro</span>
-                  <span className="badge badge-app">After Effects</span>
-                  <span className="badge badge-app">Windows</span>
+                <div className="featured-head">
+                  <img
+                    className="product-logo"
+                    src="/creative-shelf-logo.png"
+                    alt="Creative Shelf লোগো"
+                    width={96}
+                    height={96}
+                  />
+                  <div>
+                    <div className="card-top">
+                      <span className="badge badge-free">ফ্রি</span>
+                      <span className="badge badge-app">Premiere Pro</span>
+                      <span className="badge badge-app">After Effects</span>
+                      <span className="badge badge-app">Windows</span>
+                    </div>
+                    <h3>Creative Shelf v3.0.15</h3>
+                  </div>
                 </div>
-                <h3>Creative Shelf v3.0.15</h3>
                 <p>
-                  A CEP panel that lives inside Premiere Pro and After
-                  Effects. Link your folders, build collections, star your
-                  favourites, keep notes on your assets, and preview
-                  gradients and Lumetri looks without leaving the timeline.
+                  Premiere Pro আর After Effects-এর ভেতরে থাকা একটি CEP
+                  প্যানেল। ফোল্ডার লিংক করুন, কালেকশন সাজান, ফেভারিটে তারকা
+                  দিন, অ্যাসেটে নোট রাখুন, আর টাইমলাইন না ছেড়েই গ্রেডিয়েন্ট
+                  ও Lumetri লুক প্রিভিউ করুন।
                 </p>
                 <ul className="feat-list">
-                  <li>Linked folders</li>
-                  <li>Collections</li>
-                  <li>Favourites</li>
-                  <li>Notes</li>
-                  <li>Gradient samples</li>
-                  <li>LumetriPreview in Premiere Pro</li>
-                  <li>Settings kept on update</li>
-                  <li>One installer for both apps</li>
+                  <li>লিংক করা ফোল্ডার</li>
+                  <li>কালেকশন</li>
+                  <li>ফেভারিট</li>
+                  <li>নোট</li>
+                  <li>গ্রেডিয়েন্ট স্যাম্পল</li>
+                  <li>Premiere Pro-তে LumetriPreview</li>
+                  <li>আপডেটেও সেটিংস থাকে</li>
+                  <li>দুই অ্যাপের জন্য একটাই ইনস্টলার</li>
                 </ul>
                 <div className="card-foot">
                   <span className="price">
-                    Free <small>· v3.0.15</small>
+                    ফ্রি <small>· v3.0.15</small>
                   </span>
                   <a className="btn" href="#download">
-                    Download — Free
+                    ডাউনলোড — ফ্রি
                   </a>
                   <a className="btn btn-ghost" href="#details">
-                    Full details
+                    বিস্তারিত দেখুন
                   </a>
                 </div>
                 <p className="hash" style={{ marginTop: 16 }}>
@@ -227,38 +244,41 @@ export default function Home() {
               </article>
 
               <article className="card reveal">
+                <div className="icon-tile tile-violet" aria-hidden="true">ক</div>
                 <div className="card-top">
-                  <span className="badge badge-soon">Coming soon</span>
+                  <span className="badge badge-soon">শীঘ্রই আসছে</span>
                   <span className="badge badge-app">Premiere Pro</span>
                 </div>
                 <h3>Bangla Caption Tool</h3>
                 <p>
-                  Bangla captions that stay readable — correct conjuncts,
-                  clean styling, and one-click placement on the timeline.
+                  বাংলা ক্যাপশন — যুক্তাক্ষর ঠিক থাকে, পরিষ্কার স্টাইল, আর
+                  টাইমলাইনে এক ক্লিকে বসানো যায়।
                 </p>
               </article>
 
               <article className="card reveal">
+                <div className="icon-tile tile-blue" aria-hidden="true">নি</div>
                 <div className="card-top">
-                  <span className="badge badge-soon">Coming soon</span>
+                  <span className="badge badge-soon">শীঘ্রই আসছে</span>
                   <span className="badge badge-app">Premiere Pro</span>
                 </div>
                 <h3>Silence Cutter</h3>
                 <p>
-                  Find the dead air in talking-head videos and cut it in one
-                  pass, so the rough cut takes minutes, not hours.
+                  টকিং-হেড ভিডিওর ফাঁকা অংশ খুঁজে একবারে কেটে দেয় — রাফ কাট
+                  এখন ঘণ্টার বদলে মিনিটের কাজ।
                 </p>
               </article>
 
               <article className="card reveal">
+                <div className="icon-tile tile-cyan" aria-hidden="true">রি</div>
                 <div className="card-top">
-                  <span className="badge badge-soon">Coming soon</span>
+                  <span className="badge badge-soon">শীঘ্রই আসছে</span>
                   <span className="badge badge-app">Premiere Pro</span>
                 </div>
                 <h3>Reels Safe Zone</h3>
                 <p>
-                  See exactly where captions, buttons and the profile overlay
-                  will cover your 9:16 video — before you export it.
+                  ৯:১৬ ভিডিওতে ক্যাপশন, বাটন আর প্রোফাইল কোথায় ঢেকে যাবে —
+                  এক্সপোর্টের আগেই ঠিক দেখে নিন।
                 </p>
               </article>
             </div>
@@ -268,34 +288,35 @@ export default function Home() {
         {/* HOW IT WORKS */}
         <section className="section" id="how" style={{ background: "var(--bg-2)" }}>
           <div className="wrap">
-            <p className="kicker reveal">How it works</p>
-            <h2 className="reveal">From download to editing in minutes</h2>
+            <p className="kicker reveal">কীভাবে কাজ করে</p>
+            <h2 className="reveal">ডাউনলোড থেকে এডিট — মিনিটেই</h2>
             <p className="section-sub reveal">
-              No account, no licence key, no payment for Creative Shelf.
+              Creative Shelf-এর জন্য অ্যাকাউন্ট, লাইসেন্স কী বা পেমেন্ট —
+              কিছুই লাগে না।
             </p>
             <div className="steps">
               <div className="step reveal">
-                <div className="step-num">1</div>
-                <h3>Enter your email and download</h3>
+                <div className="step-num">১</div>
+                <h3>ইমেইল দিন, ডাউনলোড করুন</h3>
                 <p>
-                  Leave your email below and the Creative Shelf zip downloads
-                  right away. We only use it to tell you about new versions.
+                  নিচে ইমেইল দিলেই Creative Shelf-এর জিপ এখনই ডাউনলোড হবে।
+                  নতুন ভার্সনের খবর জানাতেই শুধু ইমেইলটি ব্যবহার করা হবে।
                 </p>
               </div>
               <div className="step reveal">
-                <div className="step-num">2</div>
-                <h3>Close Adobe apps and run the installer</h3>
+                <div className="step-num">২</div>
+                <h3>Adobe অ্যাপ বন্ধ করে ইনস্টলার চালান</h3>
                 <p>
-                  Close Premiere Pro and After Effects completely, then run
-                  the Setup.exe inside the zip and choose Install.
+                  Premiere Pro আর After Effects পুরোপুরি বন্ধ করুন, তারপর
+                  জিপের ভেতরের Setup.exe চালিয়ে Install বেছে নিন।
                 </p>
               </div>
               <div className="step reveal">
-                <div className="step-num">3</div>
-                <h3>Open it in Adobe</h3>
+                <div className="step-num">৩</div>
+                <h3>Adobe-তে খুলুন</h3>
                 <p>
-                  Open Premiere Pro or After Effects and go to Window &gt;
-                  Extensions &gt; Creative Shelf. Your shelf is ready.
+                  Premiere Pro বা After Effects খুলে যান Window &gt;
+                  Extensions &gt; Creative Shelf-এ। আপনার শেলফ প্রস্তুত।
                 </p>
               </div>
             </div>
@@ -305,47 +326,56 @@ export default function Home() {
         {/* DETAIL */}
         <section className="section" id="details">
           <div className="wrap">
-            <p className="kicker reveal">Creative Shelf — details</p>
-            <h2 className="reveal">What is inside the download?</h2>
+            <p className="kicker reveal">Creative Shelf — বিস্তারিত</p>
+            <h2 className="reveal">ডাউনলোডের ভেতরে কী আছে?</h2>
             <p className="section-sub reveal">
-              One zip, everything you need. Nothing else to install.
+              একটাই জিপ, যা দরকার সবই আছে। আর কিছু ইনস্টল করতে হবে না।
             </p>
             <div className="detail">
               <div className="panel reveal">
-                <h3>Overview</h3>
+                <div className="featured-head" style={{ marginBottom: 12 }}>
+                  <img
+                    className="product-logo product-logo-sm"
+                    src="/creative-shelf-logo.png"
+                    alt="Creative Shelf লোগো"
+                    width={64}
+                    height={64}
+                  />
+                  <h3 style={{ margin: 0 }}>সংক্ষেপে</h3>
+                </div>
                 <p>
-                  Creative Shelf v3.0.15 is a CEP extension panel for
-                  Premiere Pro (<code>com.shamim.codex.sfxshelf</code>) and
-                  After Effects (<code>com.shamim.codex.creativeshelf</code>).
-                  It installs both panels from one installer.
+                  Creative Shelf v3.0.15 হলো Premiere Pro (
+                  <code>com.shamim.codex.sfxshelf</code>) আর After Effects (
+                  <code>com.shamim.codex.creativeshelf</code>)-এর জন্য একটি CEP
+                  এক্সটেনশন প্যানেল। একটাই ইনস্টলারে দুই প্যানেলই ইনস্টল হয়।
                 </p>
-                <h3>Highlights</h3>
+                <h3>মূল ফিচার</h3>
                 <ul>
-                  <li>Link folders from anywhere on your PC and browse them inside Adobe.</li>
-                  <li>Build collections and star favourites so your best assets are one click away.</li>
-                  <li>Keep notes on folders and assets.</li>
-                  <li>Gradient samples included for After Effects.</li>
-                  <li>LumetriPreview in Premiere Pro — preview a look before you apply it.</li>
-                  <li>Repair install updates the panels and keeps your data.</li>
+                  <li>পিসির যেকোনো জায়গা থেকে ফোল্ডার লিংক করুন, Adobe-র ভেতরেই ব্রাউজ করুন।</li>
+                  <li>কালেকশন সাজান আর ফেভারিটে তারকা দিন — সেরা অ্যাসেট এক ক্লিকেই।</li>
+                  <li>ফোল্ডার আর অ্যাসেটে নোট রাখুন।</li>
+                  <li>After Effects-এর জন্য গ্রেডিয়েন্ট স্যাম্পল দেওয়া আছে।</li>
+                  <li>Premiere Pro-তে LumetriPreview — প্রয়োগ করার আগেই লুকটা দেখে নিন।</li>
+                  <li>Repair ইনস্টলে প্যানেল আপডেট হয়, আপনার ডেটা থেকে যায়।</li>
                 </ul>
               </div>
               <div className="panel reveal">
-                <h3>Requirements</h3>
+                <h3>যা যা লাগবে</h3>
                 <ul>
                   <li>Windows 10 / 11</li>
-                  <li>Adobe Premiere Pro or Adobe After Effects</li>
-                  <li>Close both Adobe apps before installing or updating</li>
+                  <li>Adobe Premiere Pro বা Adobe After Effects</li>
+                  <li>ইনস্টল বা আপডেটের আগে দুটি Adobe অ্যাপই বন্ধ করুন</li>
                 </ul>
-                <h3>What is preserved on update</h3>
+                <h3>আপডেটে যা থেকে যায়</h3>
                 <p>
-                  Updating with Repair keeps your added folder links,
-                  collections, favourites, notes and settings.
+                  Repair দিয়ে আপডেট করলে আপনার যোগ করা ফোল্ডার লিংক,
+                  কালেকশন, ফেভারিট, নোট আর সেটিংস থেকে যায়।
                 </p>
-                <h3>What is in the zip</h3>
+                <h3>জিপের ভেতরে যা আছে</h3>
                 <ul>
-                  <li>01-READ-ME-FIRST-BN.txt — install guide in Bangla</li>
-                  <li>02-Creative-Shelf-v3.0.15-Setup.exe — the installer</li>
-                  <li>03-SHA256.txt — checksum of the installer</li>
+                  <li>01-READ-ME-FIRST-BN.txt — বাংলায় ইনস্টল গাইড</li>
+                  <li>02-Creative-Shelf-v3.0.15-Setup.exe — ইনস্টলার</li>
+                  <li>03-SHA256.txt — ইনস্টলারের চেকসাম</li>
                 </ul>
                 <p className="hash">Installer SHA256: {SHA256}</p>
               </div>
@@ -358,17 +388,16 @@ export default function Home() {
           <div className="wrap">
             <div className="download-box reveal">
               <div>
-                <p className="kicker">Free download</p>
-                <h2>Get Creative Shelf v3.0.15</h2>
+                <p className="kicker">ফ্রি ডাউনলোড</p>
+                <h2>Creative Shelf v3.0.15 নিন</h2>
                 <p>
-                  Free for Windows — Premiere Pro + After Effects. The zip
-                  contains the installer, the Bangla install guide and the
-                  checksum file.
+                  Windows-এর জন্য ফ্রি — Premiere Pro + After Effects। জিপের
+                  ভেতরে ইনস্টলার, বাংলায় ইনস্টল গাইড আর চেকসাম ফাইল আছে।
                 </p>
                 <p className="fineprint">
-                  Download starts now. Leave your email to hear about new
-                  versions. Your email is saved in this browser only for now
-                  — no email is sent from this page yet.
+                  ডাউনলোড এখনই শুরু হবে। নতুন ভার্সনের খবর পেতে ইমেইল দিন।
+                  আপনার ইমেইল আপাতত শুধু এই ব্রাউজারেই সংরক্ষণ করা হয় — এই
+                  পেজ থেকে কোনো ইমেইল পাঠানো হয় না।
                 </p>
               </div>
               <div>
@@ -377,7 +406,7 @@ export default function Home() {
                     htmlFor="ct-email"
                     style={{ fontWeight: 700, fontSize: 14 }}
                   >
-                    Your email
+                    আপনার ইমেইল
                   </label>
                   <div className="form-row">
                     <input
@@ -389,25 +418,25 @@ export default function Home() {
                       autoComplete="email"
                     />
                     <button className="btn" type="submit">
-                      Download
+                      ডাউনলোড
                     </button>
                   </div>
                   {error && <p className="form-error">{error}</p>}
                   {done && (
                     <div className="form-ok">
-                      Your download has started. If it did not start,{" "}
+                      আপনার ডাউনলোড শুরু হয়েছে। শুরু না হলে{" "}
                       <a href={DOWNLOAD_URL} download>
-                        click here to download the zip again
+                        জিপটি আবার ডাউনলোড করতে এখানে ক্লিক করুন
                       </a>
-                      . Your email was saved on this device only — no email
-                      was sent yet.
+                      । আপনার ইমেইল শুধু এই ডিভাইসেই সংরক্ষণ করা হয়েছে —
+                      এখনো কোনো ইমেইল পাঠানো হয়নি।
                     </div>
                   )}
                 </form>
                 <p className="fineprint">
-                  File: Creative-Shelf-v3.0.15.zip (362 KB) · Windows only ·
-                  No auto-update inside the plugin yet — check this page for
-                  new versions.
+                  ফাইল: Creative-Shelf-v3.0.15.zip (362 KB) · শুধু Windows ·
+                  প্লাগইনের ভেতরে এখনো অটো-আপডেট নেই — নতুন ভার্সনের জন্য এই
+                  পেজটি দেখুন।
                 </p>
               </div>
             </div>
@@ -417,53 +446,53 @@ export default function Home() {
         {/* FAQ */}
         <section className="section" id="faq" style={{ paddingTop: 0 }}>
           <div className="wrap">
-            <p className="kicker reveal">FAQ</p>
-            <h2 className="reveal">Questions, answered</h2>
+            <p className="kicker reveal">জিজ্ঞাসা</p>
+            <h2 className="reveal">প্রশ্নের উত্তর</h2>
             <div className="faq-list reveal">
               <details>
-                <summary>Is Creative Shelf really free?</summary>
+                <summary>Creative Shelf কি সত্যিই ফ্রি?</summary>
                 <p>
-                  Yes. Creative Shelf v3.0.15 is free, with no licence key
-                  and no subscription. Future plugins on this store may be
-                  paid — they will be marked clearly with their price.
+                  হ্যাঁ। Creative Shelf v3.0.15 সম্পূর্ণ ফ্রি — লাইসেন্স কী বা
+                  সাবস্ক্রিপশন নেই। এই স্টোরের ভবিষ্যতের প্লাগইন পেইড হতে
+                  পারে — সেগুলোর দাম স্পষ্ট করে লেখা থাকবে।
                 </p>
               </details>
               <details>
-                <summary>Does it work on Mac?</summary>
+                <summary>Mac-এ কি চলবে?</summary>
                 <p>
-                  No. Creative Shelf v3.0.15 is Windows-only. The installer
-                  is a Windows .exe and there is no macOS build yet.
+                  না। Creative Shelf v3.0.15 শুধু Windows-এর জন্য। ইনস্টলারটি
+                  Windows .exe, macOS সংস্করণ এখনো নেই।
                 </p>
               </details>
               <details>
-                <summary>Will my collections be lost when I update?</summary>
+                <summary>আপডেট করলে কি আমার কালেকশন হারিয়ে যাবে?</summary>
                 <p>
-                  No. Updating with Repair in the installer keeps your added
-                  folder links, collections, favourites, notes and settings.
+                  না। ইনস্টলারে Repair বেছে আপডেট করলে আপনার যোগ করা ফোল্ডার
+                  লিংক, কালেকশন, ফেভারিট, নোট আর সেটিংস থেকে যায়।
                 </p>
               </details>
               <details>
-                <summary>How do I update to a new version?</summary>
+                <summary>নতুন ভার্সনে আপডেট করব কীভাবে?</summary>
                 <p>
-                  Download the new zip from this page, close Premiere Pro and
-                  After Effects, run the new Setup.exe and choose Repair.
-                  There is no automatic update inside the plugin yet.
+                  এই পেজ থেকে নতুন জিপ ডাউনলোড করুন, Premiere Pro আর After
+                  Effects বন্ধ করুন, নতুন Setup.exe চালিয়ে Repair বেছে নিন।
+                  প্লাগইনের ভেতরে এখনো অটোমেটিক আপডেট নেই।
                 </p>
               </details>
               <details>
-                <summary>Do I need an account?</summary>
+                <summary>অ্যাকাউন্ট কি লাগবে?</summary>
                 <p>
-                  No. You only leave an email if you want to hear about new
-                  versions. The plugin itself needs no account.
+                  না। নতুন ভার্সনের খবর পেতে চাইলে শুধু ইমেইল দিলেই হবে।
+                  প্লাগইনটির নিজের কোনো অ্যাকাউন্ট লাগে না।
                 </p>
               </details>
               <details>
-                <summary>What if the panel does not appear in Adobe?</summary>
+                <summary>Adobe-তে প্যানেলটি না দেখালে কী করব?</summary>
                 <p>
-                  Make sure both Adobe apps were fully closed during install,
-                  then open Premiere Pro or After Effects and check Window
-                  &gt; Extensions &gt; Creative Shelf. If it is still missing,
-                  run the installer again and choose Repair.
+                  ইনস্টলের সময় দুটি Adobe অ্যাপই পুরোপুরি বন্ধ ছিল কি না
+                  দেখুন, তারপর Premiere Pro বা After Effects খুলে Window
+                  &gt; Extensions &gt; Creative Shelf দেখুন। তবু না পেলে
+                  ইনস্টলার আবার চালিয়ে Repair বেছে নিন।
                 </p>
               </details>
             </div>
@@ -473,15 +502,24 @@ export default function Home() {
 
       <footer className="footer">
         <div className="wrap footer-inner">
-          <div>
-            <b style={{ color: "var(--text)" }}>Creative Tools</b> by Shamim
-            Ahmad — Plugins, Presets &amp; Tools for Editors.
+          <div className="footer-brand">
+            <img
+              className="brand-logo"
+              src="/creative-tools-logo.png"
+              alt="Creative Tools লোগো"
+              width={28}
+              height={28}
+            />
+            <span>
+              <b style={{ color: "var(--text)" }}>Creative Tools</b> — শামীম
+              আহমেদের তৈরি। এডিটরদের জন্য প্লাগইন, প্রিসেট ও টুল।
+            </span>
           </div>
           <div>
-            <a href="#products">Products</a>
-            <a href="#how">How it works</a>
-            <a href="#faq">FAQ</a>
-            <a href="#download">Download</a>
+            <a href="#products">পণ্যসমূহ</a>
+            <a href="#how">কীভাবে কাজ করে</a>
+            <a href="#faq">জিজ্ঞাসা</a>
+            <a href="#download">ডাউনলোড</a>
           </div>
         </div>
       </footer>

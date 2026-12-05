@@ -1,11 +1,24 @@
-# Creative Tools
+# Creative Tools — বাংলায়
 
-Plugins, Presets & Tools for Premiere Pro & After Effects.
+এডিটরদের জন্য প্লাগইন, প্রিসেট ও টুল। পুরো সাইট বাংলায় (ব্র্যান্ড ও
+টেকনিক্যাল নাম ইংরেজিতে: Creative Tools, Creative Shelf, Premiere Pro,
+After Effects, Windows, SHA256)।
 
-First product: **Creative Shelf v3.0.15** — free. A CEP panel for
-Premiere Pro and After Effects (Windows only) that keeps your linked
-folders, collections, favourites, notes and gradients in one shelf
-inside Adobe.
+First product: **Creative Shelf v3.0.15** — ফ্রি। Premiere Pro ও After
+Effects-এর জন্য একটি CEP প্যানেল (শুধু Windows), যা লিংক করা ফোল্ডার,
+কালেকশন, ফেভারিট, নোট আর গ্রেডিয়েন্ট এক শেলফে Adobe-র ভেতরে রাখে।
+
+## লোগো ও কালার থিম
+
+- স্টোর লোগো: `public/creative-tools-logo.png` (512×512 PNG) — গ্লসি 3D
+  টুলবক্স/শেলফ মার্ক, তিন তাক, গাঢ় নেভি ব্যাকগ্রাউন্ডের ওপর violet →
+  blue → cyan গ্রেডিয়েন্ট। ব্যাকগ্রাউন্ড স্বচ্ছ নয় (opaque dark navy),
+  তাই লোগোটি গোলাকার কোণাসহ ডার্ক হেডার/ফুটারে বসানো হয়েছে।
+- প্লাগইনের আসল লোগো: `public/creative-shelf-logo.png` (256×256 PNG,
+  transparent) — ইনস্টলার থেকে নেওয়া 3D তিন-তাক শেলফ মার্ক।
+- ফেভিকন: `public/favicon.svg` — একই গ্রেডিয়েন্টের সরল তিন-তাক শেলফ।
+- প্যালেট: bg `#0A0A1A`, bg-2 `#0D0D1F`, violet `#7C3AED` / `#8B5CF6`,
+  blue `#2563EB`, cyan `#22D3EE`, text `#F4F4F8`, muted `#B0B0C8`।
 
 ## Run locally
 
