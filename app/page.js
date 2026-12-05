@@ -68,7 +68,7 @@ export default function Home() {
             Creative Tools <small>এডিটরদের জন্য</small>
           </a>
           <nav className="nav-links">
-            <a href="#products">পণ্যসমূহ</a>
+            <a href="#features">ফিচার</a>
             <a href="#how">কীভাবে কাজ করে</a>
             <a href="#details">Creative Shelf</a>
             <a href="#faq">জিজ্ঞাসা</a>
@@ -80,29 +80,42 @@ export default function Home() {
       </header>
 
       <main id="top">
-        {/* HERO */}
+        {/* HERO — Creative Shelf only */}
         <section className="hero">
           <div className="wrap hero-grid">
             <div>
               <span className="pill">
                 <b>নতুন</b> — Creative Shelf v3.0.15 এখন ফ্রি
               </span>
+              <div className="hero-product">
+                <img
+                  src="/creative-shelf-logo.png"
+                  alt="Creative Shelf লোগো"
+                  width={56}
+                  height={56}
+                />
+                <div>
+                  <b>Creative Shelf</b>
+                  <span>v3.0.15 · Premiere Pro + After Effects</span>
+                </div>
+              </div>
               <h1>
-                এডিটের যা যা দরকার, সব এখন{" "}
+                আপনার SFX, ভিডিও আর নোট — সব এখন{" "}
                 <span className="grad">Premiere Pro আর After Effects-এর ভেতরেই।</span>
               </h1>
               <p className="lede">
-                Creative Tools ভিডিও এডিটরদের জন্য প্লাগইন, প্রিসেট আর টুল
-                বানায়। শুরু করুন Creative Shelf দিয়ে — আপনার ফোল্ডার,
-                কালেকশন, ফেভারিট, নোট আর গ্রেডিয়েন্ট, সব এক শেলফে Adobe-র
-                ভেতরে। কোনো সাবস্ক্রিপশন নেই। চেষ্টা করতে অ্যাকাউন্টও লাগে না।
+                Creative Shelf হলো Premiere Pro আর After Effects-এর ভেতরে
+                থাকা একটি প্যানেল। সাউন্ড এফেক্ট, বি-রোল, অ্যাসেট আর নোট —
+                সব এক শেলফে। ফোল্ডার লিংক করুন, কালেকশন সাজান, আর টাইমলাইন
+                না ছেড়েই কাজ করুন। সম্পূর্ণ ফ্রি — অ্যাকাউন্ট বা সাবস্ক্রিপশন
+                লাগে না।
               </p>
               <div className="hero-cta">
                 <a className="btn" href="#download">
                   Creative Shelf ডাউনলোড করুন — ফ্রি
                 </a>
-                <a className="btn btn-ghost" href="#how">
-                  কীভাবে কাজ করে দেখুন
+                <a className="btn btn-ghost" href="#features">
+                  ফিচারগুলো দেখুন
                 </a>
               </div>
               <p className="trust">
@@ -111,51 +124,17 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="mockup reveal" aria-label="Creative Shelf প্যানেলের প্রিভিউ">
-              <div className="mockup-bar">
-                <span className="dot" />
-                <span className="dot" />
-                <span className="dot" />
-                <span>Creative Shelf — Premiere Pro</span>
-              </div>
-              <div className="mockup-body">
-                <div className="mockup-side">
-                  <h4>লাইব্রেরি</h4>
-                  <p className="active">কালেকশন</p>
-                  <p>ফেভারিট</p>
-                  <p>ফোল্ডার</p>
-                  <p>নোট</p>
-                  <h4 style={{ marginTop: 16 }}>প্রিসেট</h4>
-                  <p>গ্রেডিয়েন্ট</p>
-                  <p>LumetriPreview</p>
-                </div>
-                <div className="mockup-main">
-                  <div className="mockup-search">আপনার শেলফে খুঁজুন…</div>
-                  <div className="grad-grid">
-                    <div className="grad-card">
-                      <div className="grad-swatch g1" />
-                      <p>Arctic Focus</p>
-                    </div>
-                    <div className="grad-card">
-                      <div className="grad-swatch g2" />
-                      <p>Sunset Ember</p>
-                    </div>
-                    <div className="grad-card">
-                      <div className="grad-swatch g3" />
-                      <p>Midnight Violet</p>
-                    </div>
-                    <div className="grad-card">
-                      <div className="grad-swatch g4" />
-                      <p>Ocean Pulse</p>
-                    </div>
-                  </div>
-                  <div className="mockup-note">
-                    <span className="chip">LumetriPreview</span> ক্লিপে প্রয়োগ
-                    করার আগেই লুকটা দেখে নিন — Premiere Pro-তে।
-                  </div>
-                </div>
-              </div>
-            </div>
+            <figure className="hero-img reveal" aria-label="Premiere Pro-র ভেতরে Creative Shelf প্যানেলের প্রিভিউ">
+              <img
+                src="/images/hero-panel.jpg"
+                alt="Premiere Pro-র ভেতরে Creative Shelf প্যানেল — অডিও আর ভিডিও কার্ডের শেলফ"
+                width={1920}
+                height={1280}
+              />
+              <figcaption>
+                Creative Shelf প্যানেল — Adobe-র ভেতরেই আপনার পুরো লাইব্রেরি
+              </figcaption>
+            </figure>
           </div>
         </section>
 
@@ -163,12 +142,12 @@ export default function Home() {
         <section className="stats">
           <div className="wrap stats-grid">
             <div className="stat">
-              <b>১</b>
-              <span>টি পণ্য এখন লাইভ</span>
-            </div>
-            <div className="stat">
               <b>২</b>
               <span>টি Adobe অ্যাপ — Premiere Pro + After Effects</span>
+            </div>
+            <div className="stat">
+              <b>৮</b>
+              <span>টি গ্রেডিয়েন্ট স্যাম্পল — After Effects-এ</span>
             </div>
             <div className="stat">
               <b>১০০% ফ্রি</b>
@@ -181,105 +160,172 @@ export default function Home() {
           </div>
         </section>
 
-        {/* PRODUCTS */}
-        <section className="section" id="products">
+        {/* FEATURES — 6 blocks, Creative Shelf only */}
+        <section className="section" id="features">
           <div className="wrap">
-            <p className="kicker reveal">আমাদের পণ্য</p>
-            <h2 className="reveal">আমরা যা যা বানাই</h2>
+            <p className="kicker reveal">ফিচার</p>
+            <h2 className="reveal">এক শেলফে এডিটের সবকিছু</h2>
             <p className="section-sub reveal">
-              প্রতিটি পণ্যের নিজের পেজ আছে — ফিচার আর সেটআপের ধাপসহ। আজ একটি
-              পণ্য লাইভ — আরও বানানো হচ্ছে।
+              Creative Shelf-এ যা যা আছে — আর কীভাবে ব্যবহার করবেন, সহজ করে
+              দেখুন।
             </p>
 
-            <div className="cards">
-              <article className="card featured reveal">
-                <div className="featured-head">
+            <div className="features-grid">
+              <article className="feature-card reveal">
+                <div className="feature-img">
                   <img
-                    className="product-logo"
-                    src="/creative-shelf-logo.png"
-                    alt="Creative Shelf লোগো"
-                    width={96}
-                    height={96}
+                    src="/images/sfx.jpg"
+                    alt="SFX লাইব্রেরি — ওয়েভফর্ম কার্ড আর প্লে বাটন"
+                    width={1920}
+                    height={1280}
+                    loading="lazy"
                   />
-                  <div>
-                    <div className="card-top">
-                      <span className="badge badge-free">ফ্রি</span>
-                      <span className="badge badge-app">Premiere Pro</span>
-                      <span className="badge badge-app">After Effects</span>
-                      <span className="badge badge-app">Windows</span>
-                    </div>
-                    <h3>Creative Shelf v3.0.15</h3>
+                </div>
+                <div className="feature-body">
+                  <span className="feature-tag">SFX · Premiere Pro</span>
+                  <h3>SFX লাইব্রেরি</h3>
+                  <p>
+                    আপনার সব সাউন্ড এফেক্ট এক জায়গায়। ফোল্ডার লিংক করুন,
+                    কার্ডে ক্লিক করে ব্যবহারের আগেই অডিও শুনে নিন।
+                  </p>
+                  <p>
+                    ভালো লাগলে + Add চাপুন — সাউন্ডটি টাইমলাইনের A3 ট্র্যাকে,
+                    ঠিক প্লেহেডের জায়গায় বসে যাবে।
+                  </p>
+                </div>
+              </article>
+
+              <article className="feature-card reveal">
+                <div className="feature-img">
+                  <img
+                    src="/images/collections.jpg"
+                    alt="V-Roll কালেকশন — ফোল্ডার আর ভিডিও কার্ডের গ্রিড"
+                    width={1920}
+                    height={1280}
+                    loading="lazy"
+                  />
+                </div>
+                <div className="feature-body">
+                  <span className="feature-tag">V-Roll / B-Roll · কালেকশন</span>
+                  <h3>V-Roll / B-Roll কালেকশন</h3>
+                  <p>
+                    বি-রোল খুঁজতে আর ফোল্ডারে ফোল্ডারে ঘুরতে হবে না। পুরো
+                    ফোল্ডার লিংক করুন, বা Choose Files দিয়ে বেছে বেছে নিজের
+                    কালেকশন বানান।
+                  </p>
+                  <p>
+                    Ctrl / Shift দিয়ে একসাথে অনেক ক্লিপ সিলেক্ট করুন, ড্র্যাগ
+                    করুন। + Add দিলে ক্লিপ উপরের ফাঁকা জায়গায় বসে — নিচের
+                    ফুটেজ ওভাররাইট হয় না।
+                  </p>
+                </div>
+              </article>
+
+              <article className="feature-card reveal">
+                <div className="feature-img">
+                  <img
+                    src="/images/hero-panel.jpg"
+                    alt="Assets শেলফ — অডিও আর ভিডিও কার্ড একসাথে"
+                    width={1920}
+                    height={1280}
+                    loading="lazy"
+                  />
+                </div>
+                <div className="feature-body">
+                  <span className="feature-tag">Assets · ফোল্ডার লিংক</span>
+                  <h3>Assets — ফাইল কপি নয়, শুধু লিংক</h3>
+                  <p>
+                    পুরো ফোল্ডার লিংক করুন, বা কালেকশন বানিয়ে নির্দিষ্ট ফাইল
+                    বেছে নিন। Windows Explorer থেকে ফাইল টেনে এনে প্যানেলে
+                    ফেললেই যোগ হয়ে যায়।
+                  </p>
+                  <p>
+                    আসল ফাইলের শুধু ঠিকানাটা সংরক্ষণ হয় — ফাইল কখনো প্যানেলে
+                    কপি হয় না।
+                  </p>
+                </div>
+              </article>
+
+              <article className="feature-card reveal">
+                <div className="feature-img">
+                  <img
+                    src="/images/notes-gradients.jpg"
+                    alt="Creative Notes আর গ্রেডিয়েন্ট স্যাম্পল"
+                    width={1920}
+                    height={1280}
+                    loading="lazy"
+                  />
+                </div>
+                <div className="feature-body">
+                  <span className="feature-tag">Creative Notes · দুই অ্যাপে একই</span>
+                  <h3>Creative Notes — দুই অ্যাপে একই নোট</h3>
+                  <p>
+                    আইডিয়াটা মাথায় এলেই লিখে রাখুন। Premiere Pro আর After
+                    Effects — দুই প্যানেলেই একই নোট দেখা যায়।
+                  </p>
+                  <p>
+                    নোট একটি JSON ফাইল হিসেবে আপনার পছন্দের যেকোনো ফোল্ডারে
+                    থাকে। রং বদলানো যায়, শব্দ আর অক্ষরের সংখ্যা দেখা যায়,
+                    আর সব পরিবর্তন নিজে থেকেই সংরক্ষণ হয়।
+                  </p>
+                </div>
+              </article>
+
+              <article className="feature-card reveal">
+                <div className="feature-visual">
+                  <div className="star-visual">
+                    <span className="star-big" aria-hidden="true">★</span>
+                    <span className="star-chip">ফেভারিট</span>
+                    <span className="relink-chip">Auto Relink · On</span>
+                  </div>
+                  <p className="feature-visual-note">
+                    হলুদ তারকা — প্রিয় আইটেম · Auto Relink — সরানো ফাইল নিজে
+                    থেকেই খুঁজে নেয়
+                  </p>
+                </div>
+                <div className="feature-body">
+                  <span className="feature-tag">Favorites · Auto Relink</span>
+                  <h3>Favorites + Auto Relink</h3>
+                  <p>
+                    প্রিয় জিনিসটা সবসময় হাতের কাছে। যেকোনো আইটেমে হলুদ
+                    তারকা দিন; পুরো ফোল্ডারে তারকা দিলে ফোল্ডারটাই পিন হয়ে
+                    যায়।
+                  </p>
+                  <p>
+                    ফাইল অন্য জায়গায় সরিয়ে নিলেও Auto Relink নাম আর সাইজ
+                    মিলিয়ে নিজে থেকেই আবার খুঁজে নেয়। আর পিসি থেকে কোনো লিংক
+                    করা ফোল্ডার মুছে গেলে প্যানেল থেকে সেটি নিজে থেকেই সরে
+                    যায়।
+                  </p>
+                </div>
+              </article>
+
+              <article className="feature-card reveal">
+                <div className="feature-visual">
+                  <div className="grad-strip">
+                    <span className="grad-chip"><i className="sw sw-arctic" />Arctic Focus</span>
+                    <span className="grad-chip"><i className="sw sw-aurora" />Aurora Signal</span>
+                    <span className="grad-chip"><i className="sw sw-graphite" />Graphite Fade</span>
+                    <span className="grad-chip"><i className="sw sw-mango" />Mango Light</span>
+                    <span className="grad-chip"><i className="sw sw-midnight" />Midnight Violet</span>
+                    <span className="grad-chip"><i className="sw sw-ocean" />Ocean Pulse</span>
+                    <span className="grad-chip"><i className="sw sw-rose" />Rose Steel</span>
+                    <span className="grad-chip"><i className="sw sw-sunset" />Sunset Ember</span>
                   </div>
                 </div>
-                <p>
-                  Premiere Pro আর After Effects-এর ভেতরে থাকা একটি CEP
-                  প্যানেল। ফোল্ডার লিংক করুন, কালেকশন সাজান, ফেভারিটে তারকা
-                  দিন, অ্যাসেটে নোট রাখুন, আর টাইমলাইন না ছেড়েই গ্রেডিয়েন্ট
-                  ও Lumetri লুক প্রিভিউ করুন।
-                </p>
-                <ul className="feat-list">
-                  <li>লিংক করা ফোল্ডার</li>
-                  <li>কালেকশন</li>
-                  <li>ফেভারিট</li>
-                  <li>নোট</li>
-                  <li>গ্রেডিয়েন্ট স্যাম্পল</li>
-                  <li>Premiere Pro-তে LumetriPreview</li>
-                  <li>আপডেটেও সেটিংস থাকে</li>
-                  <li>দুই অ্যাপের জন্য একটাই ইনস্টলার</li>
-                </ul>
-                <div className="card-foot">
-                  <span className="price">
-                    ফ্রি <small>· v3.0.15</small>
-                  </span>
-                  <a className="btn" href="#download">
-                    ডাউনলোড — ফ্রি
-                  </a>
-                  <a className="btn btn-ghost" href="#details">
-                    বিস্তারিত দেখুন
-                  </a>
+                <div className="feature-body">
+                  <span className="feature-tag">After Effects · Text FX</span>
+                  <h3>Text FX ও Gradient স্যাম্পল</h3>
+                  <p>
+                    After Effects প্যানেলে Text FX, Text Style আর Text Preset
+                    ট্যাব আছে — লেখার স্টাইল সাজাতে আলাদা করে কিছু খুলতে হয়
+                    না।
+                  </p>
+                  <p>
+                    সঙ্গে ৮টি তৈরি গ্রেডিয়েন্ট স্যাম্পল — Arctic Focus, Sunset
+                    Ember, Midnight Violet-সহ — দেখে এক ক্লিকে ব্যবহার করুন।
+                  </p>
                 </div>
-                <p className="hash" style={{ marginTop: 16 }}>
-                  Installer SHA256: {SHA256}
-                </p>
-              </article>
-
-              <article className="card reveal">
-                <div className="icon-tile tile-violet" aria-hidden="true">ক</div>
-                <div className="card-top">
-                  <span className="badge badge-soon">শীঘ্রই আসছে</span>
-                  <span className="badge badge-app">Premiere Pro</span>
-                </div>
-                <h3>Bangla Caption Tool</h3>
-                <p>
-                  বাংলা ক্যাপশন — যুক্তাক্ষর ঠিক থাকে, পরিষ্কার স্টাইল, আর
-                  টাইমলাইনে এক ক্লিকে বসানো যায়।
-                </p>
-              </article>
-
-              <article className="card reveal">
-                <div className="icon-tile tile-blue" aria-hidden="true">নি</div>
-                <div className="card-top">
-                  <span className="badge badge-soon">শীঘ্রই আসছে</span>
-                  <span className="badge badge-app">Premiere Pro</span>
-                </div>
-                <h3>Silence Cutter</h3>
-                <p>
-                  টকিং-হেড ভিডিওর ফাঁকা অংশ খুঁজে একবারে কেটে দেয় — রাফ কাট
-                  এখন ঘণ্টার বদলে মিনিটের কাজ।
-                </p>
-              </article>
-
-              <article className="card reveal">
-                <div className="icon-tile tile-cyan" aria-hidden="true">রি</div>
-                <div className="card-top">
-                  <span className="badge badge-soon">শীঘ্রই আসছে</span>
-                  <span className="badge badge-app">Premiere Pro</span>
-                </div>
-                <h3>Reels Safe Zone</h3>
-                <p>
-                  ৯:১৬ ভিডিওতে ক্যাপশন, বাটন আর প্রোফাইল কোথায় ঢেকে যাবে —
-                  এক্সপোর্টের আগেই ঠিক দেখে নিন।
-                </p>
               </article>
             </div>
           </div>
@@ -351,11 +397,11 @@ export default function Home() {
                 </p>
                 <h3>মূল ফিচার</h3>
                 <ul>
-                  <li>পিসির যেকোনো জায়গা থেকে ফোল্ডার লিংক করুন, Adobe-র ভেতরেই ব্রাউজ করুন।</li>
-                  <li>কালেকশন সাজান আর ফেভারিটে তারকা দিন — সেরা অ্যাসেট এক ক্লিকেই।</li>
-                  <li>ফোল্ডার আর অ্যাসেটে নোট রাখুন।</li>
-                  <li>After Effects-এর জন্য গ্রেডিয়েন্ট স্যাম্পল দেওয়া আছে।</li>
-                  <li>Premiere Pro-তে LumetriPreview — প্রয়োগ করার আগেই লুকটা দেখে নিন।</li>
+                  <li>Premiere Pro-তে SFX, V-Roll, Assets আর Notes ট্যাব; After Effects-এ আরও Text FX আর Style ট্যাব।</li>
+                  <li>ফোল্ডার লিংক করুন বা কালেকশন বানান — ফাইল কখনো কপি হয় না, শুধু ঠিকানাটা থাকে।</li>
+                  <li>ফেভারিটে হলুদ তারকা, Auto Relink আর Auto cleanup।</li>
+                  <li>Creative Notes দুই অ্যাপে একই — রং আর শব্দ-সংখ্যাসহ।</li>
+                  <li>After Effects-এ ৮টি গ্রেডিয়েন্ট স্যাম্পল আর Text FX।</li>
                   <li>Repair ইনস্টলে প্যানেল আপডেট হয়, আপনার ডেটা থেকে যায়।</li>
                 </ul>
               </div>
@@ -453,8 +499,7 @@ export default function Home() {
                 <summary>Creative Shelf কি সত্যিই ফ্রি?</summary>
                 <p>
                   হ্যাঁ। Creative Shelf v3.0.15 সম্পূর্ণ ফ্রি — লাইসেন্স কী বা
-                  সাবস্ক্রিপশন নেই। এই স্টোরের ভবিষ্যতের প্লাগইন পেইড হতে
-                  পারে — সেগুলোর দাম স্পষ্ট করে লেখা থাকবে।
+                  সাবস্ক্রিপশন নেই।
                 </p>
               </details>
               <details>
@@ -516,7 +561,7 @@ export default function Home() {
             </span>
           </div>
           <div>
-            <a href="#products">Products</a>
+            <a href="#features">Features</a>
             <a href="#how">How it works</a>
             <a href="#faq">FAQ</a>
             <a href="#download">Download</a>
