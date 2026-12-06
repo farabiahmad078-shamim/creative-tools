@@ -365,7 +365,7 @@ export default function Admin() {
             <div className="admin-login panel">
               <h1>অ্যাডমিন লগইন</h1>
               <p>শুধু স্টোরের অ্যাডমিন লগইন করতে পারবেন।</p>
-              <form onSubmit={handleLogin} noValidate>
+              <form className="admin-login-form" onSubmit={handleLogin} noValidate>
                 <label className="field">
                   <span>ইমেইল</span>
                   <input
