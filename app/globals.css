@@ -74,16 +74,36 @@ img { max-width: 100%; }
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 section { scroll-margin-top: 96px; }
 
-/* ---------- reveal animation (scroll) — snappy, CSS-only ---------- */
-.reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-.reveal.visible { opacity: 1; transform: translateY(0); }
-/* Stagger delays for card grids — applied as reveal-d1/d2/d3 in markup. */
-.reveal-d1 { transition-delay: 0.05s; }
-.reveal-d2 { transition-delay: 0.1s; }
-.reveal-d3 { transition-delay: 0.15s; }
+/* ---------- reveal animation (scroll) — card-by-card cascade, CSS-only ----------
+   Why .reveal.visible carries the transition (specificity 0,2,0): the card
+   classes (.feature-card, .guide-card, .product-card, .step, .hero-img) each
+   define their own `transition` later in this file at (0,1,0), which used to
+   override .reveal's transition — so cards entered with a plain 0.25s slide
+   and the fade popped instantly. The (0,2,0) .visible rule wins, so the
+   entrance is a real fade + gentle rise + slight scale, with the shadow
+   settling in. Stagger delays live on .reveal.visible.reveal-dN (0,3,0) so
+   they survive the transition shorthand; Reveal.js strips the d-class once
+   the entrance finishes, so hover lifts are never delayed. */
+.reveal { opacity: 0; transform: translateY(16px) scale(0.97); }
+.reveal.visible { opacity: 1; transform: translateY(0) scale(1); transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease; }
+/* Cascade delays — 90ms apart, so cards arrive one after another. */
+.reveal.visible.reveal-d1 { transition-delay: 0.09s; }
+.reveal.visible.reveal-d2 { transition-delay: 0.18s; }
+.reveal.visible.reveal-d3 { transition-delay: 0.27s; }
+.reveal.visible.reveal-d4 { transition-delay: 0.36s; }
+.reveal.visible.reveal-d5 { transition-delay: 0.45s; }
+.reveal.visible.reveal-d6 { transition-delay: 0.54s; }
+/* Cards start with a faint shadow that deepens as they land. */
+.feature-card.reveal:not(.visible), .guide-card.reveal:not(.visible), .step.reveal:not(.visible) { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+.product-card.reveal:not(.visible) { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+/* After the entrance, hover lifts go back to the cards' own fast timing. */
+.feature-card.reveal.visible:hover, .guide-card.reveal.visible:hover, .step.reveal.visible:hover { transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+.product-card.reveal.visible:hover, .hero-img.reveal.visible:hover { transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .reveal-d1, .reveal-d2, .reveal-d3 { transition-delay: 0s; }
+  .reveal, .reveal.visible { opacity: 1; transform: none; transition: none; }
+  .reveal.visible.reveal-d1, .reveal.visible.reveal-d2, .reveal.visible.reveal-d3, .reveal.visible.reveal-d4, .reveal.visible.reveal-d5, .reveal.visible.reveal-d6 { transition-delay: 0s; }
+  .feature-card.reveal:not(.visible), .guide-card.reveal:not(.visible), .step.reveal:not(.visible) { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3); }
+  .product-card.reveal:not(.visible) { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
   html { scroll-behavior: auto; }
   .hero h1 .grad, .hero-fx i { animation: none; }
   .store-hero .kicker, .store-hero h1, .store-hero .lede, .store-hero .hero-cta, .store-hero .trust { animation: none; }

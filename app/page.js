@@ -162,29 +162,29 @@ export default function Home() {
           <div className="wrap">
             <p className="kicker reveal">জিজ্ঞাসা</p>
             <h2 className="reveal">প্রশ্নের উত্তর</h2>
-            <div className="faq-list reveal">
-              <details>
+            <div className="faq-list">
+              <details className="reveal reveal-d1">
                 <summary>Creative Shelf কি সত্যিই ফ্রি?</summary>
                 <p>
                   হ্যাঁ। Creative Shelf v3.0.15 সম্পূর্ণ ফ্রি — লাইসেন্স কী বা
                   সাবস্ক্রিপশন নেই।
                 </p>
               </details>
-              <details>
+              <details className="reveal reveal-d2">
                 <summary>Mac-এ কি চলবে?</summary>
                 <p>
                   না। Creative Shelf v3.0.15 শুধু Windows-এর জন্য। ইনস্টলারটি
                   Windows .exe, macOS সংস্করণ এখনো নেই।
                 </p>
               </details>
-              <details>
+              <details className="reveal reveal-d3">
                 <summary>আপডেট করলে কি আমার কালেকশন হারিয়ে যাবে?</summary>
                 <p>
                   না। ইনস্টলারে Repair বেছে আপডেট করলে আপনার যোগ করা ফোল্ডার
                   লিংক, কালেকশন, ফেভারিট, নোট আর সেটিংস থেকে যায়।
                 </p>
               </details>
-              <details>
+              <details className="reveal reveal-d4">
                 <summary>নতুন ভার্সনে আপডেট করব কীভাবে?</summary>
                 <p>
                   Creative Shelf পেজ থেকে নতুন জিপ ডাউনলোড করুন, Premiere Pro
@@ -192,14 +192,14 @@ export default function Home() {
                   বেছে নিন। প্লাগইনের ভেতরে এখনো অটোমেটিক আপডেট নেই।
                 </p>
               </details>
-              <details>
+              <details className="reveal reveal-d5">
                 <summary>অ্যাকাউন্ট কি লাগবে?</summary>
                 <p>
                   না। নতুন ভার্সনের খবর পেতে চাইলে শুধু ইমেইল দিলেই হবে।
                   প্লাগইনটির নিজের কোনো অ্যাকাউন্ট লাগে না।
                 </p>
               </details>
-              <details>
+              <details className="reveal reveal-d6">
                 <summary>Adobe-তে প্যানেলটি না দেখালে কী করব?</summary>
                 <p>
                   ইনস্টলের সময় দুটি Adobe অ্যাপই পুরোপুরি বন্ধ ছিল কি না

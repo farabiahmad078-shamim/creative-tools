@@ -224,7 +224,7 @@ export default function Home() {
                 </div>
               </article>
 
-              <article className="feature-card reveal reveal-d1">
+              <article className="feature-card reveal reveal-d4">
                 <div className="feature-img">
                   <img
                     src="/images/notes-gradients.jpg"
@@ -250,7 +250,7 @@ export default function Home() {
                 </div>
               </article>
 
-              <article className="feature-card reveal reveal-d2">
+              <article className="feature-card reveal reveal-d5">
                 <div className="feature-visual">
                   <div className="star-visual">
                     <span className="star-big" aria-hidden="true">★</span>
@@ -280,7 +280,7 @@ export default function Home() {
                 </div>
               </article>
 
-              <article className="feature-card reveal reveal-d3">
+              <article className="feature-card reveal reveal-d6">
                 <div className="feature-visual">
                   <div className="grad-strip">
                     <span className="grad-chip"><i className="sw sw-arctic" />Arctic Focus</span>
@@ -353,7 +353,7 @@ export default function Home() {
                   <li>আসল ফাইলের শুধু ঠিকানাটা থাকে — ফাইল কখনো কপি হয় না।</li>
                 </ol>
               </article>
-              <article className="guide-card reveal reveal-d1">
+              <article className="guide-card reveal reveal-d4">
                 <span className="feature-num">০৪</span>
                 <span className="feature-tag">Favorites · Auto Relink</span>
                 <h3>ফেভারিট আর Auto Relink</h3>
@@ -363,7 +363,7 @@ export default function Home() {
                   <li>ফাইল সরিয়ে নিলেও Auto Relink নাম আর সাইজ মিলিয়ে নিজে থেকে খুঁজে নেয়।</li>
                 </ol>
               </article>
-              <article className="guide-card reveal reveal-d2">
+              <article className="guide-card reveal reveal-d5">
                 <span className="feature-num">০৫</span>
                 <span className="feature-tag">Creative Notes</span>
                 <h3>নোট — দুই অ্যাপে একই</h3>
@@ -373,7 +373,7 @@ export default function Home() {
                   <li>সব নিজে থেকেই সংরক্ষণ হয়; Premiere Pro আর After Effects — দুই প্যানেলেই একই নোট।</li>
                 </ol>
               </article>
-              <article className="guide-card reveal reveal-d3">
+              <article className="guide-card reveal reveal-d6">
                 <span className="feature-num">০৬</span>
                 <span className="feature-tag">After Effects</span>
                 <h3>Text FX ও গ্রেডিয়েন্ট</h3>
@@ -608,29 +608,29 @@ export default function Home() {
           <div className="wrap">
             <p className="kicker reveal">জিজ্ঞাসা</p>
             <h2 className="reveal">প্রশ্নের উত্তর</h2>
-            <div className="faq-list reveal">
-              <details>
+            <div className="faq-list">
+              <details className="reveal reveal-d1">
                 <summary>Creative Shelf কি সত্যিই ফ্রি?</summary>
                 <p>
                   হ্যাঁ। Creative Shelf v3.0.15 সম্পূর্ণ ফ্রি — লাইসেন্স কী বা
                   সাবস্ক্রিপশন নেই।
                 </p>
               </details>
-              <details>
+              <details className="reveal reveal-d2">
                 <summary>Mac-এ কি চলবে?</summary>
                 <p>
                   না। Creative Shelf v3.0.15 শুধু Windows-এর জন্য। ইনস্টলারটি
                   Windows .exe, macOS সংস্করণ এখনো নেই।
                 </p>
               </details>
-              <details>
+              <details className="reveal reveal-d3">
                 <summary>আপডেট করলে কি আমার কালেকশন হারিয়ে যাবে?</summary>
                 <p>
                   না। ইনস্টলারে Repair বেছে আপডেট করলে আপনার যোগ করা ফোল্ডার
                   লিংক, কালেকশন, ফেভারিট, নোট আর সেটিংস থেকে যায়।
                 </p>
               </details>
-              <details>
+              <details className="reveal reveal-d4">
                 <summary>নতুন ভার্সনে আপডেট করব কীভাবে?</summary>
                 <p>
                   এই পেজ থেকে নতুন জিপ ডাউনলোড করুন, Premiere Pro আর After
@@ -638,14 +638,14 @@ export default function Home() {
                   প্লাগইনের ভেতরে এখনো অটোমেটিক আপডেট নেই।
                 </p>
               </details>
-              <details>
+              <details className="reveal reveal-d5">
                 <summary>অ্যাকাউন্ট কি লাগবে?</summary>
                 <p>
                   না। নতুন ভার্সনের খবর পেতে চাইলে শুধু ইমেইল দিলেই হবে।
                   প্লাগইনটির নিজের কোনো অ্যাকাউন্ট লাগে না।
                 </p>
               </details>
-              <details>
+              <details className="reveal reveal-d6">
                 <summary>Adobe-তে প্যানেলটি না দেখালে কী করব?</summary>
                 <p>
                   ইনস্টলের সময় দুটি Adobe অ্যাপই পুরোপুরি বন্ধ ছিল কি না
