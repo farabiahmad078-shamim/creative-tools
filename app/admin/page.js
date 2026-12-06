@@ -207,6 +207,30 @@ export default function Admin() {
     }
   }
 
+  /* Ready-to-send delivery message for a confirmed order: the buyer
+     gets the download link in one paste (WhatsApp or email). The link
+     comes from the ordered product, falling back to the built-in one. */
+  async function copyDeliveryMessage(order) {
+    const product = products.find((p) => p.slug === order.productSlug);
+    const link =
+      product?.downloadUrl ||
+      (order.productSlug === BUILT_IN_PRODUCT.slug
+        ? BUILT_IN_PRODUCT.downloadUrl
+        : "");
+    const msg =
+      `আসসালামু আলাইকুম ${order.name || ""}, আপনার অর্ডার কনফার্ম হয়েছে।\n` +
+      `${order.productName || "Creative Shelf"} ডাউনলোড লিংক: ${link}\n` +
+      `ইনস্টল গাইড: https://creative-tools-shamim-ahmad.vercel.app/install-guide`;
+    const ok = await copyText(msg);
+    if (ok) {
+      setCopiedId(`msg-${order.id}`);
+      window.setTimeout(
+        () => setCopiedId((v) => (v === `msg-${order.id}` ? null : v)),
+        1500
+      );
+    }
+  }
+
   async function copyAll() {
     const list = filteredEmails.map((e) => e.email).filter(Boolean);
     if (!list.length) return;
@@ -894,6 +918,14 @@ export default function Admin() {
                                 {copiedId === `order-${o.id}` ? "✓ কপি হয়েছে" : "কপি"}
                               </button>{" "}
                               <button
+                                className="copy-btn"
+                                type="button"
+                                onClick={() => copyDeliveryMessage(o)}
+                                title="ডাউনলোড লিংকসহ মেসেজ কপি করুন"
+                              >
+                                {copiedId === `msg-${o.id}` ? "✓ কপি হয়েছে" : "মেসেজ কপি"}
+                              </button>{" "}
+                              <button
                                 className="copy-btn danger"
                                 type="button"
                                 onClick={() => deleteOrder(o.id)}
@@ -919,6 +951,8 @@ export default function Admin() {
                   <p className="fineprint">
                     TrxID যাচাই করে ডাউনলোড লিংক পাঠানোর পর স্ট্যাটাস চেপে
                     “কনফার্মড” করে দিন — তাতে কোন অর্ডার শেষ হয়েছে, দেখা যাবে।
+                    “মেসেজ কপি” চাপলে ডাউনলোড লিংকসহ তৈরি মেসেজ কপি হবে —
+                    WhatsApp বা ইমেইলে বসিয়ে দিলেই হবে।
                   </p>
                 </section>
               )}
