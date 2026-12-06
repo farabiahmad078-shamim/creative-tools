@@ -1,6 +1,29 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { ADMIN_EMAIL, getFirebase } from "../../lib/firebase";
+
 export default function SiteFooter({ showGuides = false }) {
+  /* Admin link shows ONLY when the signed-in Firebase user is the
+     admin email. Anyone else (or not signed in) never sees it. */
+  const [showAdmin, setShowAdmin] = useState(false);
+  useEffect(() => {
+    let unsub = null;
+    let alive = true;
+    (async () => {
+      const fb = await getFirebase();
+      if (!fb || !alive) return;
+      const { onAuthStateChanged } = await import("firebase/auth");
+      if (!alive) return;
+      unsub = onAuthStateChanged(fb.auth, (u) => {
+        if (alive) setShowAdmin(u?.email === ADMIN_EMAIL);
+      });
+    })();
+    return () => {
+      alive = false;
+      if (unsub) unsub();
+    };
+  }, []);
   return (
     <footer className="footer">
       <div className="wrap footer-inner">
@@ -25,7 +48,7 @@ export default function SiteFooter({ showGuides = false }) {
             <a href="/#plugins">Plugins</a>
             <a href="/#how">How it works</a>
             <a href="/#faq">FAQ</a>
-            <a href="/admin">Admin</a>
+            {showAdmin && <a href="/admin">Admin</a>}
           </nav>
           {showGuides && (
             <>
