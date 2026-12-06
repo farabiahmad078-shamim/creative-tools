@@ -27,26 +27,26 @@ export default function Home() {
         {/* STORE HERO — short, the store first */}
         <section className="hero store-hero">
           <div className="wrap store-hero-inner">
-            <p className="kicker reveal">এডিটরদের জন্য প্লাগইন, প্রিসেট ও টুল</p>
+            <p className="kicker reveal">Plugins, Presets &amp; Tools for Editors</p>
             <h1>
-              এডিটের কাজ আরও দ্রুত —{" "}
-              <span className="grad">এক জায়গায়।</span>
+              Edit Faster — Everything{" "}
+              <span className="grad">in One Place.</span>
             </h1>
             <p className="lede">
-              Creative Tools হলো এডিটরদের জন্য বানানো প্লাগইনের স্টোর।
-              প্রতিটি প্লাগইন যত্নে বানানো, সম্পূর্ণ ফ্রি, আর সরাসরি
-              Premiere Pro ও After Effects-এর ভেতরে কাজ করে।
+              Creative Tools is a store of plugins built for editors —
+              carefully crafted to work right inside Premiere Pro and After
+              Effects, so your workflow stays fast and smooth.
             </p>
             <div className="hero-cta">
               <a className="btn btn-pulse" href="#plugins">
-                <span className="btn-arrow">↓</span> প্লাগইন দেখুন
+                <span className="btn-arrow">↓</span> Browse Plugins
               </a>
               <a className="btn btn-ghost" href="/plugins/creative-shelf">
-                Creative Shelf দেখুন
+                See Creative Shelf
               </a>
             </div>
             <p className="trust">
-              <b>১টি প্লাগইন</b> · সম্পূর্ণ ফ্রি · <b>Windows 10 / 11</b>
+              <b>1 plugin</b> · <b>Windows 10 / 11</b>
             </p>
           </div>
         </section>
