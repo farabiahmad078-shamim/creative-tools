@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
@@ -42,10 +42,33 @@ export default function SiteHeader() {
       ? pathname === "/"
       : pathname === href.split("#")[0] && !href.includes("#");
 
+  /* Logo double-click opens the admin login — the backdoor for a
+     fresh browser / incognito, where the footer Admin link is hidden.
+     Single click still goes home (keyboard Enter too, instantly). */
+  const brandTimer = useRef(null);
+  const handleBrandClick = (e) => {
+    if (e.detail === 0) return; // keyboard: let the link work normally
+    e.preventDefault();
+    if (e.detail === 2) {
+      if (brandTimer.current) clearTimeout(brandTimer.current);
+      window.location.href = "/admin";
+    } else if (e.detail === 1) {
+      brandTimer.current = setTimeout(() => {
+        window.location.href = "/";
+      }, 300);
+    }
+  };
+
   return (
     <header className={`nav${scrolled ? " scrolled" : ""}`} id="top">
       <div className="wrap nav-inner">
-        <a className="brand" href="/" aria-label="Creative Tools — Home">
+        <a
+          className="brand"
+          href="/"
+          aria-label="Creative Tools — Home"
+          title="অ্যাডমিন লগইন: লোগোতে ডাবল ক্লিক করুন"
+          onClick={handleBrandClick}
+        >
           <img
             className="brand-logo-horizontal"
             src="/creative-tools-logo-horizontal.png"
