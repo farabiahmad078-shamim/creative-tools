@@ -401,6 +401,9 @@ section { scroll-margin-top: 96px; }
 .fb-link:hover { color: #fff; }
 .fb-link svg { display: block; color: var(--muted); transition: color 0.2s ease, filter 0.2s ease; }
 .fb-link:hover svg { color: #1877f2; filter: drop-shadow(0 0 10px rgba(24, 119, 242, 0.5)); }
+.wa-link:hover { color: #fff; }
+.wa-link svg { display: block; color: var(--muted); transition: color 0.2s ease, filter 0.2s ease; }
+.wa-link:hover svg { color: #25d366; filter: drop-shadow(0 0 10px rgba(37, 211, 102, 0.5)); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 860px) {
