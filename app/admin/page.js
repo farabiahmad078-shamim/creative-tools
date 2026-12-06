@@ -361,8 +361,20 @@ export default function Admin() {
           : `✓ ${order.email}-এ ডেলিভারি ইমেইল পাঠানো হয়েছে, কিন্তু ইনভয়েস PDF সংযুক্ত করা যায়নি — “ইনভয়েস” বাটন দিয়ে ম্যানুয়ালি পাঠান।`
       );
     } else {
+      const why =
+        result.error === "resend-not-configured"
+          ? "Resend চাবি Vercel-এ পাওয়া যায়নি — চাবিটা আবার যুক্ত করতে হবে।"
+          : result.error === "unauthorized"
+            ? "লগইন যাচাই হয়নি — লগআউট করে আবার লগইন করুন।"
+            : result.error === "bad-link"
+              ? "প্রোডাক্টের ডাউনলোড লিংক ঠিক নয়।"
+              : result.error === "bad-email"
+                ? "ক্রেতার ইমেইল ঠিকানা ভুল।"
+                : result.error === "send-failed"
+                  ? `Resend মেইলটি ফেরত দিয়েছে${result.detail ? ` — ${result.detail}` : ""}।`
+                  : "অজানা কারণে পাঠানো যায়নি।";
       setNotice(
-        "ইমেইল পাঠানো যায়নি — Resend চাবি যুক্ত আছে কি না দেখুন, অথবা “ইমেইল কপি” দিয়ে ম্যানুয়ালি পাঠান।"
+        `ইমেইল পাঠানো যায়নি — ${why} “ইমেইল কপি” দিয়ে ম্যানুয়ালি পাঠান।`
       );
     }
   }
@@ -741,8 +753,20 @@ export default function Admin() {
               : `✓ ${order.email}-এ ডেলিভারি ইমেইল পাঠানো হয়েছে, কিন্তু ইনভয়েস PDF সংযুক্ত করা যায়নি — “ইনভয়েস” বাটন দিয়ে ম্যানুয়ালি পাঠান।`
           );
         } else {
+          const why =
+            result.error === "resend-not-configured"
+              ? "Resend চাবি Vercel-এ পাওয়া যায়নি — চাবিটা আবার যুক্ত করতে হবে।"
+              : result.error === "unauthorized"
+                ? "লগইন যাচাই হয়নি — লগআউট করে আবার লগইন করুন।"
+                : result.error === "bad-link"
+                  ? "প্রোডাক্টের ডাউনলোড লিংক ঠিক নয়।"
+                  : result.error === "bad-email"
+                    ? "ক্রেতার ইমেইল ঠিকানা ভুল।"
+                    : result.error === "send-failed"
+                      ? `Resend মেইলটি ফেরত দিয়েছে${result.detail ? ` — ${result.detail}` : ""}।`
+                      : "অজানা কারণে পাঠানো যায়নি।";
           setNotice(
-            "অর্ডার কনফার্মড হয়েছে, কিন্তু ইমেইল অটো-পাঠানো যায়নি — “ইমেইল কপি” দিয়ে ম্যানুয়ালি পাঠান।"
+            `অর্ডার কনফার্মড হয়েছে, কিন্তু ইমেইল অটো-পাঠানো যায়নি — ${why} “ইমেইল কপি” দিয়ে ম্যানুয়ালি পাঠান।`
           );
         }
       }
@@ -784,9 +808,11 @@ export default function Admin() {
       return {
         ok: res.ok && data?.ok === true,
         attached: data?.attached === true,
+        error: data?.error || null,
+        detail: data?.detail || null,
       };
     } catch {
-      return { ok: false, attached: false };
+      return { ok: false, attached: false, error: "network", detail: null };
     }
   }
 

@@ -40,6 +40,7 @@ export async function POST(req) {
   const order = body?.order;
   const idToken = body?.idToken;
   if (!order?.email || !idToken) {
+    console.error("[send-delivery] bad-request: missing email or idToken");
     return Response.json({ ok: false, error: "bad-request" }, { status: 400 });
   }
   const ip =
@@ -59,13 +60,21 @@ export async function POST(req) {
       info.email !== ADMIN_EMAIL ||
       info.aud !== process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID
     ) {
+      console.error(
+        "[send-delivery] unauthorized: email=",
+        info?.email || "(none)",
+        "aud=",
+        info?.aud || "(none)"
+      );
       return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
     }
   } catch {
+    console.error("[send-delivery] token-check-failed");
     return Response.json({ ok: false, error: "token-check-failed" }, { status: 502 });
   }
 
   if (!process.env.RESEND_API_KEY) {
+    console.error("[send-delivery] resend-not-configured: no RESEND_API_KEY in env");
     return Response.json(
       { ok: false, error: "resend-not-configured" },
       { status: 503 }
@@ -73,9 +82,11 @@ export async function POST(req) {
   }
   const link = String(order.downloadLink || "");
   if (!link.startsWith(RELEASE_PREFIX)) {
+    console.error("[send-delivery] bad-link:", link.slice(0, 80));
     return Response.json({ ok: false, error: "bad-link" }, { status: 400 });
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(order.email)) {
+    console.error("[send-delivery] bad-email:", order.email);
     return Response.json({ ok: false, error: "bad-email" }, { status: 400 });
   }
 
@@ -124,7 +135,19 @@ export async function POST(req) {
       }),
     });
     if (!res.ok) {
-      return Response.json({ ok: false, error: "send-failed" }, { status: 502 });
+      /* Resend's own error text names the real cause (e.g. the
+         onboarding sender may only mail the account owner's own
+         address, or an invalid key) — log it and pass it on. */
+      const errText = await res.text().catch(() => "");
+      console.error(
+        "[send-delivery] send-failed: resend",
+        res.status,
+        errText.slice(0, 300)
+      );
+      return Response.json(
+        { ok: false, error: "send-failed", detail: errText.slice(0, 300) },
+        { status: 502 }
+      );
     }
     return Response.json({ ok: true, attached: attachment !== null });
   } catch {
