@@ -6,6 +6,7 @@ import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import { ADMIN_EMAIL, firebaseConfigured, getFirebase } from "../../lib/firebase";
 import { BUILT_IN_PRODUCT, normalise, slugify } from "../../lib/products";
+import { buildDeliveryEmail } from "../../lib/email";
 
 /* Admin panel — /admin. Firebase Auth (email + password) gates entry,
    and only shamim.visuals.bd@gmail.com is allowed in (the Firestore
@@ -251,61 +252,17 @@ export default function Admin() {
       .replace(/"/g, "&quot;");
   }
 
-  /* Professional HTML email for a confirmed order: logo, download
-     button, install guide, order summary — inline styles only, so it
-     survives Gmail. Returns { html, text }. */
+  /* Professional HTML email for a confirmed order — shared builder in
+     lib/email.js (the auto-send API route uses the same one). */
   function buildEmailHtml(order) {
-    const link = getDeliveryLink(order);
-    const name = escapeHtml(order.name || "ক্রেতা");
-    const product = escapeHtml(order.productName || "Creative Shelf");
-    const trx = escapeHtml(order.trxId || "—");
-    const amount =
-      typeof order.amountBdt === "number" ? `৳${order.amountBdt}` : "—";
-    const date = escapeHtml(formatDate(order.createdAt));
-    const installGuide =
-      "https://creative-tools-shamim-ahmad.vercel.app/install-guide";
-    const logo =
-      "https://creative-tools-shamim-ahmad.vercel.app/creative-tools-logo-horizontal.png";
-    const html =
-      `<div style="background:#f2f2f7;padding:24px 12px;font-family:Arial,'Segoe UI',sans-serif;">` +
-      `<table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;">` +
-      `<tr><td style="background:#0a0a0f;padding:22px;text-align:center;">` +
-      `<img src="${logo}" width="220" alt="Creative Tools" style="display:block;margin:0 auto;max-width:220px;">` +
-      `</td></tr>` +
-      `<tr><td style="padding:28px 28px 8px;">` +
-      `<h1 style="margin:0 0 12px;font-size:22px;color:#111111;">আসসালামু আলাইকুম ${name},</h1>` +
-      `<p style="margin:0 0 6px;font-size:15px;line-height:1.7;color:#333333;">Creative Tools থেকে ${product} কেনার জন্য আন্তরিক ধন্যবাদ ও কৃতজ্ঞতা। আপনার আস্থাই আমাদের সবচেয়ে বড় পাওয়া।</p>` +
-      `<p style="margin:0 0 16px;font-size:13px;line-height:1.6;color:#7c3aed;font-weight:bold;">Thank you for your purchase!</p>` +
-      `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#333333;">আপনার অর্ডারটি কনফার্ম হয়েছে। নিচের বাটনে চাপ দিয়ে ডাউনলোড করুন।</p>` +
-      `<p style="text-align:center;margin:24px 0;">` +
-      `<a href="${escapeHtml(link)}" style="display:inline-block;background:#7c3aed;color:#ffffff;text-decoration:none;font-size:16px;font-weight:bold;padding:14px 32px;border-radius:10px;">⬇ ডাউনলোড করুন</a>` +
-      `</p>` +
-      `<p style="margin:0 0 16px;font-size:13px;line-height:1.6;color:#666666;text-align:center;">ফাইল: Creative-Shelf-v3.0.15.zip (362 KB) · শুধু Windows<br>বাটন কাজ না করলে এই লিংকটি কপি করে ব্রাউজারে খুলুন:<br><a href="${escapeHtml(link)}" style="color:#7c3aed;word-break:break-all;">${escapeHtml(link)}</a></p>` +
-      `<p style="text-align:center;margin:8px 0 20px;">` +
-      `<a href="${installGuide}" style="display:inline-block;border:1px solid #7c3aed;color:#7c3aed;text-decoration:none;font-size:14px;font-weight:bold;padding:10px 22px;border-radius:10px;">📖 ইনস্টলেশন গাইড দেখুন</a>` +
-      `</p>` +
-      `<table width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7fa;border-radius:10px;">` +
-      `<tr><td style="padding:14px 18px;font-size:14px;color:#555555;">প্রোডাক্ট</td><td style="padding:14px 18px;font-size:14px;color:#111111;text-align:right;font-weight:bold;">${product}</td></tr>` +
-      `<tr><td style="padding:0 18px 14px;font-size:14px;color:#555555;">মূল্য</td><td style="padding:0 18px 14px;font-size:14px;color:#111111;text-align:right;font-weight:bold;">${amount}</td></tr>` +
-      `<tr><td style="padding:0 18px 14px;font-size:14px;color:#555555;">TrxID</td><td style="padding:0 18px 14px;font-size:14px;color:#111111;text-align:right;">${trx}</td></tr>` +
-      `<tr><td style="padding:0 18px 14px;font-size:14px;color:#555555;">তারিখ</td><td style="padding:0 18px 14px;font-size:14px;color:#111111;text-align:right;">${date}</td></tr>` +
-      `</table>` +
-      `<p style="margin:20px 0 4px;font-size:13px;line-height:1.6;color:#666666;">ইনস্টলের আগে Premiere Pro আর After Effects বন্ধ করে নেবেন। কোনো সমস্যা হলে এই মেইলের উত্তর দিন।</p>` +
-      `</td></tr>` +
-      `<tr><td style="padding:16px 28px 22px;border-top:1px solid #eeeeee;text-align:center;font-size:12px;color:#999999;">Creative Tools · shamimahmad.assdi@gmail.com</td></tr>` +
-      `</table></div>`;
-    const text =
-      `আসসালামু আলাইকুম ${order.name || "ক্রেতা"},\n` +
-      `Creative Tools থেকে ${order.productName || "Creative Shelf"} কেনার জন্য আন্তরিক ধন্যবাদ ও কৃতজ্ঞতা। আপনার আস্থাই আমাদের সবচেয়ে বড় পাওয়া।\n` +
-      `Thank you for your purchase!\n\n` +
-      `আপনার অর্ডারটি কনফার্ম হয়েছে।\n\n` +
-      `${order.productName || "Creative Shelf"} ডাউনলোড লিংক: ${link}\n` +
-      `ইনস্টল গাইড: ${installGuide}\n\n` +
-      `প্রোডাক্ট: ${order.productName || "Creative Shelf"}\n` +
-      `মূল্য: ${amount}\n` +
-      `TrxID: ${order.trxId || "—"}\n\n` +
-      `— Creative Tools · shamimahmad.assdi@gmail.com`;
-    return { html, text };
+    return buildDeliveryEmail({
+      name: order.name || "ক্রেতা",
+      productName: order.productName || "Creative Shelf",
+      downloadLink: getDeliveryLink(order),
+      amountBdt: order.amountBdt,
+      trxId: order.trxId || "—",
+      dateStr: formatDate(order.createdAt),
+    });
   }
 
   /* Printable PDF invoice for a confirmed order: opens in a new tab
@@ -515,8 +472,64 @@ export default function Admin() {
       setOrders((list) =>
         list.map((o) => (o.id === order.id ? { ...o, status: next } : o))
       );
+      /* Confirming sends the delivery email automatically — once per
+         order. If auto-send isn't set up (no Resend key) or fails,
+         the manual copy buttons still work. */
+      if (next === "confirmed" && !order.emailSent) {
+        const sent = await sendDeliveryEmail({ ...order, status: next });
+        if (sent) {
+          try {
+            await updateDoc(doc(fb.db, "orders", order.id), { emailSent: true });
+            setOrders((list) =>
+              list.map((o) =>
+                o.id === order.id ? { ...o, emailSent: true } : o
+              )
+            );
+          } catch {
+            // email went out; only the flag failed to save.
+          }
+          setNotice(`✓ ${order.email}-এ ডেলিভারি ইমেইল পাঠানো হয়েছে।`);
+        } else {
+          setNotice(
+            "অর্ডার কনফার্মড হয়েছে, কিন্তু ইমেইল অটো-পাঠানো যায়নি — “ইমেইল কপি” দিয়ে ম্যানুয়ালি পাঠান।"
+          );
+        }
+      }
     } catch {
       setNotice("স্ট্যাটাস বদলানো যায়নি — Firestore Rules দেখুন।");
+    }
+  }
+
+  /* Ask /api/send-delivery to email the download link. Returns true
+     only when Resend accepted the send. */
+  async function sendDeliveryEmail(order) {
+    try {
+      const fb = await getFirebase();
+      const user = fb?.auth?.currentUser;
+      if (!user) return false;
+      const { getIdToken } = await import("firebase/auth");
+      const idToken = await user.getIdToken();
+      const res = await fetch("/api/send-delivery", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          idToken,
+          order: {
+            name: order.name,
+            email: order.email,
+            productName: order.productName,
+            productSlug: order.productSlug,
+            downloadLink: getDeliveryLink(order),
+            amountBdt: order.amountBdt,
+            trxId: order.trxId,
+            dateStr: formatDate(order.createdAt),
+          },
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      return res.ok && data?.ok === true;
+    } catch {
+      return false;
     }
   }
 
@@ -1166,6 +1179,11 @@ export default function Admin() {
                               >
                                 {o.status === "confirmed" ? "✓ কনফার্মড" : "পেন্ডিং"}
                               </button>
+                              {o.emailSent && (
+                                <div style={{ fontSize: 12, color: "var(--mint)", marginTop: 4 }}>
+                                  ✉ ইমেইল পাঠানো হয়েছে
+                                </div>
+                              )}
                             </td>
                             <td>
                               <button
