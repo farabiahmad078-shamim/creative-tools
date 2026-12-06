@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import { ADMIN_EMAIL, getFirebase } from "../../lib/firebase";
 
 export default function SiteFooter({ showGuides = false }) {
+  /* Admin link shows ONLY when the signed-in Firebase user is the
+     admin email. Anyone else (or not signed in) never sees it. */
+  const [showAdmin, setShowAdmin] = useState(false);
+
   /* Floating back-to-top arrow: appears once the page is scrolled
      down, one tap scrolls smoothly back to the top. */
   const [showTop, setShowTop] = useState(false);
