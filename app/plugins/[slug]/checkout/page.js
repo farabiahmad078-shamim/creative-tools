@@ -10,8 +10,11 @@ import {
   fetchCampaigns,
   fetchOfferForEmail,
   fetchProductBySlug,
+  fetchPromoByCode,
   getEffectivePrice,
   isPaidProduct,
+  normalisePromoCode,
+  promoIsLive,
   recordDownloadEmail,
   recordOrder,
 } from "../../../../lib/products";
@@ -34,10 +37,14 @@ export default function Checkout() {
   const [product, setProduct] = useState(null);
   const [state, setState] = useState("loading"); // loading | ready | missing
   const [campaigns, setCampaigns] = useState([]);
-  const [offer, setOffer] = useState(null); // personal offer for this buyer
-  const [offerEmail, setOfferEmail] = useState("");
-  const [offerChecking, setOfferChecking] = useState(false);
-  const [offerMsg, setOfferMsg] = useState("");
+  const [offer, setOffer] = useState(null); // personal offer for this buyer (silent)
+  const [offerDismissed, setOfferDismissed] = useState(""); // email the buyer cleared the offer for
+  const offerCheckTimer = useRef(null);
+  const offerCheckSeq = useRef(0);
+  const [promo, setPromo] = useState(null); // applied promo code
+  const [promoCode, setPromoCode] = useState("");
+  const [promoChecking, setPromoChecking] = useState(false);
+  const [promoMsg, setPromoMsg] = useState("");
   const [freeDone, setFreeDone] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -72,41 +79,86 @@ export default function Checkout() {
   }, [slug]);
 
   const paid = isPaidProduct(product);
-  /* Campaign first, then the buyer's personal offer (personal beats
-     campaign). Effective price 0 = free — email-only instant download,
-     no verification, no order. */
-  const effective = getEffectivePrice(product, campaigns, offer);
+  /* Precedence (one discount only, no stacking): personal email offer
+     > promo code > campaign. Effective price 0 = free — email-only
+     instant download, no verification, no order. */
+  const effective = getEffectivePrice(product, campaigns, offer, promo);
   const campaignOnly = getEffectivePrice(product, campaigns, null);
   const priceText = effective.priceText;
   const priceBdt = effective.priceBdt;
   const discounted = effective.type !== "normal";
   const showFree = paid && effective.priceBdt === 0;
 
-  /* "অফার আছে?" — buyer types their email; an exact match applies
-     the personal discount to this checkout. */
-  async function checkOffer() {
-    const clean = offerEmail.trim().toLowerCase();
+  /* SILENT personal-offer lookup — no visible "অফার আছে?" box.
+     The buyer just types their email in the order form; when it
+     matches a listed offer the discount applies by itself. A
+     non-listed email sees nothing at all — no hint offers exist. */
+  async function checkOfferSilent(value) {
+    const clean = (value || "").trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
-      setOfferMsg("সঠিক ইমেইল ঠিকানা দিন।");
+      setOffer(null);
       return;
     }
-    setOfferChecking(true);
-    setOfferMsg("");
-    const found = await fetchOfferForEmail(clean, slug);
-    setOfferChecking(false);
-    if (found) {
-      setOffer(found);
-      setEmail(found.email);
-      setOfferMsg("");
-    } else {
+    if (clean === offerDismissed) {
       setOffer(null);
-      setOfferMsg("এই ইমেইলে কোনো অফার পাওয়া যায়নি।");
+      return;
     }
+    const seq = ++offerCheckSeq.current;
+    const found = await fetchOfferForEmail(clean, slug);
+    if (seq !== offerCheckSeq.current) return; // stale — user kept typing
+    if (found) setOffer(found);
+    else setOffer(null);
+  }
+
+  /* Order-form email: re-check on every change (debounced) and on
+     blur. Changing the email clears a previously applied offer first
+     so the new email is checked fresh. */
+  function handleEmailChange(value) {
+    setEmail(value);
+    if (offerDismissed) setOfferDismissed("");
+    if (offer) setOffer(null);
+    if (offerCheckTimer.current) window.clearTimeout(offerCheckTimer.current);
+    offerCheckTimer.current = window.setTimeout(
+      () => checkOfferSilent(value),
+      600
+    );
+  }
+
+  function handleEmailBlur() {
+    if (offerCheckTimer.current) window.clearTimeout(offerCheckTimer.current);
+    checkOfferSilent(email);
   }
 
   function clearOffer() {
+    setOfferDismissed(email.trim().toLowerCase());
     setOffer(null);
-    setOfferMsg("");
+  }
+
+  /* Promo code — visible to everyone, codes are meant to be shared. */
+  async function applyPromo() {
+    const code = normalisePromoCode(promoCode);
+    if (!code) {
+      setPromoMsg("প্রোমো কোড দিন।");
+      return;
+    }
+    setPromoChecking(true);
+    setPromoMsg("");
+    const found = await fetchPromoByCode(code, slug);
+    setPromoChecking(false);
+    if (found && promoIsLive(found)) {
+      setPromo(found);
+      setPromoCode(found.code);
+      setPromoMsg("");
+    } else {
+      setPromo(null);
+      setPromoMsg("এই কোডটি প্রযোজ্য নয়।");
+    }
+  }
+
+  function clearPromo() {
+    setPromo(null);
+    setPromoCode("");
+    setPromoMsg("");
   }
 
   /* Free (campaign / personal offer) — email only, instant download.
@@ -178,6 +230,7 @@ export default function Checkout() {
       amountBdt: priceBdt,
       campaignTitle: effective.campaignTitle || "",
       offerApplied: !!effective.offerApplied,
+      promoCode: effective.promoCode || null,
       name: name.trim(),
       phone: phoneClean,
       email: email.trim(),
@@ -280,14 +333,22 @@ export default function Checkout() {
                     <input
                       type="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => handleEmailChange(e.target.value)}
+                      onBlur={handleEmailBlur}
                       placeholder="you@example.com"
                       autoComplete="email"
                       disabled={!!offer}
                     />
                     {offer && (
                       <small style={{ color: "var(--muted)", fontSize: 13 }}>
-                        অফারের ইমেইল — বদলাতে উপরে অফার বাতিল করুন।
+                        অফারের ইমেইল —{" "}
+                        <button
+                          className="copy-btn"
+                          type="button"
+                          onClick={clearOffer}
+                        >
+                          অফার বাতিল
+                        </button>
                       </small>
                     )}
                   </label>
@@ -359,53 +420,6 @@ export default function Checkout() {
                   bKash-এ টাকা পাঠান, তারপর নিচের ফর্মটি পূরণ করুন।
                 </p>
 
-                {/* OFFER CHECK — personal offer by email */}
-                {campaignOnly.priceBdt > 0 && (
-                  <div className="panel offer-box reveal">
-                    <h3>অফার আছে?</h3>
-                    <p className="section-sub" style={{ marginBottom: 12 }}>
-                      আপনার ইমেইলে ব্যক্তিগত অফার থাকলে এখানে যাচাই করুন —
-                      ছাড় থাকলে দাম আপনা-আপনি কমে যাবে।
-                    </p>
-                    {!offer ? (
-                      <div className="offer-row">
-                        <input
-                          type="email"
-                          value={offerEmail}
-                          onChange={(e) => setOfferEmail(e.target.value)}
-                          placeholder="you@example.com"
-                          autoComplete="email"
-                          aria-label="অফার যাচাইয়ের ইমেইল"
-                        />
-                        <button
-                          className="btn"
-                          type="button"
-                          onClick={checkOffer}
-                          disabled={offerChecking}
-                        >
-                          {offerChecking ? "যাচাই হচ্ছে…" : "যাচাই করুন"}
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="offer-ok">
-                        ✓ আপনার অফার পাওয়া গেছে —{" "}
-                        {offer.type === "free"
-                          ? "সম্পূর্ণ ফ্রি!"
-                          : `${offer.percent}% ছাড়`}
-                        {offer.note ? ` (${offer.note})` : ""}{" "}
-                        <button
-                          className="copy-btn"
-                          type="button"
-                          onClick={clearOffer}
-                        >
-                          অফার বাতিল
-                        </button>
-                      </p>
-                    )}
-                    {offerMsg && <p className="offer-note">{offerMsg}</p>}
-                  </div>
-                )}
-
                 {discounted && (
                   <p className="campaign-line">
                     <span className="campaign-title">🎉 {effective.campaignTitle}</span>
@@ -414,11 +428,29 @@ export default function Checkout() {
                       {priceText}
                       {effective.type === "percent" ? ` (${effective.percent}% ছাড়)` : " — ফ্রি!"}
                     </span>
+                    {effective.source === "offer" && (
+                      <button
+                        className="copy-btn"
+                        type="button"
+                        onClick={clearOffer}
+                      >
+                        অফার বাতিল
+                      </button>
+                    )}
+                    {effective.source === "promo" && (
+                      <button
+                        className="copy-btn"
+                        type="button"
+                        onClick={clearPromo}
+                      >
+                        বাতিল
+                      </button>
+                    )}
                   </p>
                 )}
 
                 {/* 1 — PAYMENT CARD */}
-                <div className="panel pay-card reveal">
+                <div className="panel pay-card">
                   <p className="pay-label">bKash (Personal)</p>
                   <div className="pay-number-row">
                     <b className="pay-number">{BKASH_NUMBER}</b>
@@ -437,6 +469,47 @@ export default function Checkout() {
                     ⚠ Send Money করুন — Payment বা Cash Out নয়।
                   </p>
                 </div>
+
+                {/* PROMO CODE — visible to everyone; codes are meant to be shared */}
+                {campaignOnly.priceBdt > 0 && !offer && (
+                  <div className="panel offer-box">
+                    <h3>প্রোমো কোড</h3>
+                    {!promo ? (
+                      <div className="offer-row">
+                        <input
+                          value={promoCode}
+                          onChange={(e) => setPromoCode(e.target.value)}
+                          placeholder="যেমন: EID50"
+                          autoComplete="off"
+                          aria-label="প্রোমো কোড"
+                        />
+                        <button
+                          className="btn"
+                          type="button"
+                          onClick={applyPromo}
+                          disabled={promoChecking}
+                        >
+                          {promoChecking ? "যাচাই হচ্ছে…" : "প্রয়োগ করুন"}
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="offer-ok">
+                        ✓ প্রোমো কোড {promo.code} লেগেছে —{" "}
+                        {promo.type === "free"
+                          ? "সম্পূর্ণ ফ্রি!"
+                          : `${promo.percent}% ছাড়`}{" "}
+                        <button
+                          className="copy-btn"
+                          type="button"
+                          onClick={clearPromo}
+                        >
+                          বাতিল
+                        </button>
+                      </p>
+                    )}
+                    {promoMsg && <p className="offer-note">{promoMsg}</p>}
+                  </div>
+                )}
 
                 {/* 2 — ORDER FORM */}
                 <form
@@ -473,14 +546,22 @@ export default function Checkout() {
                       <input
                         type="email"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => handleEmailChange(e.target.value)}
+                        onBlur={handleEmailBlur}
                         placeholder="you@example.com"
                         autoComplete="email"
                         disabled={!!offer}
                       />
                       {offer && (
                         <small style={{ color: "var(--muted)", fontSize: 13 }}>
-                          অফারের ইমেইল — বদলাতে উপরে অফার বাতিল করুন।
+                          অফারের ইমেইল —{" "}
+                          <button
+                            className="copy-btn"
+                            type="button"
+                            onClick={clearOffer}
+                          >
+                            অফার বাতিল
+                          </button>
                         </small>
                       )}
                     </label>

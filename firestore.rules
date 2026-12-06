@@ -21,6 +21,12 @@ rules_version = '2';
 //   guesses or lists the collection can see the offered emails, so
 //   never put anything sensitive (no phone, no TrxID) in an offer —
 //   only email + discount + a short note.
+// - promocodes (shared discount codes): anyone can READ them, only
+//   the admin can write them. Same deliberate trade-off as offers:
+//   a code is meant to be shared by the owner, so listing the
+//   collection can reveal the codes — that is acceptable, but never
+//   put anything sensitive in a promo doc (only code + product +
+//   discount + window).
 // - everything else: denied by default.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -51,6 +57,11 @@ service cloud.firestore {
     }
 
     match /offers/{offerId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /promocodes/{promoId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
