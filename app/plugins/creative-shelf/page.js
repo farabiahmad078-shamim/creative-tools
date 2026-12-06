@@ -366,16 +366,16 @@ export default function Home() {
             <p className="kicker reveal">কীভাবে কাজ করে</p>
             <h2 className="reveal">ডাউনলোড থেকে এডিট — মিনিটেই</h2>
             <p className="section-sub reveal">
-              Creative Shelf-এর জন্য অ্যাকাউন্ট, লাইসেন্স কী বা পেমেন্ট —
-              কিছুই লাগে না।
+              Creative Shelf-এর জন্য অ্যাকাউন্ট বা লাইসেন্স কী লাগে না —
+              শুধু একবার ৳৪৯ পেমেন্ট।
             </p>
             <div className="steps">
               <div className="step reveal reveal-d1">
                 <div className="step-num">১</div>
-                <h3>ইমেইল দিন, ডাউনলোড করুন</h3>
+                <h3>অর্ডার করুন</h3>
                 <p>
-                  নিচে ইমেইল দিলেই Creative Shelf-এর জিপ এখনই ডাউনলোড হবে।
-                  নতুন ভার্সনের খবর জানাতেই শুধু ইমেইলটি ব্যবহার করা হবে।
+                  bKash-এ ৳৪৯ Send Money করে নাম, মোবাইল, ইমেইল আর TrxID
+                  দিন — যাচাই করে ডাউনলোড লিংক পাঠানো হবে।
                 </p>
               </div>
               <div className="step reveal reveal-d2">
@@ -525,8 +525,7 @@ export default function Home() {
                 </a>
                 <p className="fineprint">
                   ফাইল: Creative-Shelf-v3.0.15.zip (362 KB) · শুধু Windows ·
-                  প্লাগইনের ভেতরে এখনো অটো-আপডেট নেই — নতুন ভার্সনের জন্য এই
-                  পেজটি দেখুন।
+                  v3.0.15-ই চূড়ান্ত ভার্সন — পরবর্তীতে এর কোনো আপডেট আসবে না।
                 </p>
                 <p style={{ margin: "10px 0 0", color: "var(--muted)" }}>
                   কেনার আগে গাইড দুটো দেখে নিন — খুলে প্রিন্ট বা PDF হিসেবে
@@ -574,19 +573,17 @@ export default function Home() {
                 </p>
               </details>
               <details className="reveal reveal-d4">
-                <summary>নতুন ভার্সনে আপডেট করব কীভাবে?</summary>
+                <summary>পরবর্তীতে কি আপডেট আসবে?</summary>
                 <p>
-                  এই পেজ থেকে নতুন জিপ ডাউনলোড করুন, Premiere Pro আর After
-                  Effects বন্ধ করুন, নতুন Setup.exe চালিয়ে Repair বেছে নিন।
-                  প্লাগইনের ভেতরে এখনো অটোমেটিক আপডেট নেই।
+                  না। Creative Shelf v3.0.15-ই চূড়ান্ত ভার্সন — এর কোনো
+                  নতুন ভার্সন আসবে না। নতুন PC-তে ইনস্টল করতে চাইলে একই জিপ
+                  দিয়ে ইনস্টল করুন; Repair দিয়ে ইনস্টল করলে আপনার ফোল্ডার
+                  লিংক, কালেকশন, ফেভারিট, নোট আর সেটিংস থেকে যায়।
                 </p>
               </details>
               <details className="reveal reveal-d5">
                 <summary>অ্যাকাউন্ট কি লাগবে?</summary>
-                <p>
-                  না। নতুন ভার্সনের খবর পেতে চাইলে শুধু ইমেইল দিলেই হবে।
-                  প্লাগইনটির নিজের কোনো অ্যাকাউন্ট লাগে না।
-                </p>
+                <p>না। প্লাগইনটির নিজের কোনো অ্যাকাউন্ট লাগে না।</p>
               </details>
               <details className="reveal reveal-d6">
                 <summary>Adobe-তে প্যানেলটি না দেখালে কী করব?</summary>

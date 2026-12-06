@@ -246,9 +246,11 @@ export default function UserGuide() {
             <div className="panel">
               <h2>আপডেটে আপনার ডেটা</h2>
               <p>
-                ইনস্টলারে Repair দিয়ে আপডেট করলে আপনার যোগ করা ফোল্ডার
-                লিংক, কালেকশন, ফেভারিট, নোট আর সেটিংস — সব থেকে যায়।
-                আপডেটের পুরো প্রক্রিয়া দেখুন{" "}
+                Creative Shelf v3.0.15-ই চূড়ান্ত ভার্সন — পরবর্তীতে এর
+                কোনো আপডেট আসবে না। নতুন PC-তে ইনস্টল করতে চাইলে ইনস্টলারে
+                Repair দিয়ে ইনস্টল করুন — আপনার যোগ করা ফোল্ডার লিংক,
+                কালেকশন, ফেভারিট, নোট আর সেটিংস সব থেকে যায়। ইনস্টলের পুরো
+                প্রক্রিয়া দেখুন{" "}
                 <a href="/install-guide">ইনস্টলেশন গাইডে</a>।
               </p>
             </div>
@@ -258,7 +260,7 @@ export default function UserGuide() {
                 ইনস্টলেশন গাইড পড়ুন →
               </a>
               <a className="btn" href="/plugins/creative-shelf#download">
-                Creative Shelf ডাউনলোড করুন — ফ্রি
+                Creative Shelf কিনুন — ৳৪৯
               </a>
             </div>
           </div>

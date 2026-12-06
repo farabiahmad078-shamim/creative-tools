@@ -139,10 +139,11 @@ export default function Home() {
             <h2 className="reveal">প্রশ্নের উত্তর</h2>
             <div className="faq-list">
               <details className="reveal reveal-d1">
-                <summary>Creative Shelf কি সত্যিই ফ্রি?</summary>
+                <summary>Creative Shelf-এর দাম কত?</summary>
                 <p>
-                  হ্যাঁ। Creative Shelf v3.0.15 সম্পূর্ণ ফ্রি — লাইসেন্স কী বা
-                  সাবস্ক্রিপশন নেই।
+                  Creative Shelf v3.0.15-এর দাম মাত্র ৳৪৯ — একবারের পেমেন্ট।
+                  bKash-এ Send Money করে অর্ডার করুন, TrxID যাচাই করে
+                  ডাউনলোড লিংক পাঠানো হবে। লাইসেন্স কী বা সাবস্ক্রিপশন নেই।
                 </p>
               </details>
               <details className="reveal reveal-d2">
@@ -160,19 +161,17 @@ export default function Home() {
                 </p>
               </details>
               <details className="reveal reveal-d4">
-                <summary>নতুন ভার্সনে আপডেট করব কীভাবে?</summary>
+                <summary>পরবর্তীতে কি আপডেট আসবে?</summary>
                 <p>
-                  Creative Shelf পেজ থেকে নতুন জিপ ডাউনলোড করুন, Premiere Pro
-                  আর After Effects বন্ধ করুন, নতুন Setup.exe চালিয়ে Repair
-                  বেছে নিন। প্লাগইনের ভেতরে এখনো অটোমেটিক আপডেট নেই।
+                  না। Creative Shelf v3.0.15-ই চূড়ান্ত ভার্সন — এর কোনো
+                  নতুন ভার্সন আসবে না। নতুন PC-তে ইনস্টল করতে চাইলে একই জিপ
+                  দিয়ে ইনস্টল করুন; Repair দিয়ে ইনস্টল করলে আপনার ফোল্ডার
+                  লিংক, কালেকশন, ফেভারিট, নোট আর সেটিংস থেকে যায়।
                 </p>
               </details>
               <details className="reveal reveal-d5">
                 <summary>অ্যাকাউন্ট কি লাগবে?</summary>
-                <p>
-                  না। নতুন ভার্সনের খবর পেতে চাইলে শুধু ইমেইল দিলেই হবে।
-                  প্লাগইনটির নিজের কোনো অ্যাকাউন্ট লাগে না।
-                </p>
+                <p>না। প্লাগইনটির নিজের কোনো অ্যাকাউন্ট লাগে না।</p>
               </details>
               <details className="reveal reveal-d6">
                 <summary>Adobe-তে প্যানেলটি না দেখালে কী করব?</summary>

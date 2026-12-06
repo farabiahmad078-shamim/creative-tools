@@ -31,7 +31,7 @@ export default function InstallGuide() {
             <div className="guide-actions">
               <PrintButton />
               <a className="btn" href="/plugins/creative-shelf#download">
-                Creative Shelf ডাউনলোড করুন — ফ্রি
+                Creative Shelf কিনুন — ৳৪৯
               </a>
             </div>
           </div>
@@ -91,20 +91,21 @@ export default function InstallGuide() {
             </div>
 
             <div className="panel">
-              <h2>আপডেট করবেন যেভাবে</h2>
+              <h2>নতুন PC-তে ইনস্টল করবেন যেভাবে</h2>
               <p>
-                নতুন ভার্সন এলে এই সাইট থেকে নতুন জিপ ডাউনলোড করুন, Adobe
-                অ্যাপ দুটি বন্ধ করুন, নতুন Setup.exe চালান — এবার{" "}
-                <b>Repair</b> নির্বাচন করুন। Repair-ই আপডেটের সঠিক পদ্ধতি।
-                Premiere Pro আর After Effects-এ টিক দেওয়া রাখুন, তারপর
-                Continue - Repair চাপুন।
+                Creative Shelf v3.0.15-ই চূড়ান্ত ভার্সন — পরবর্তীতে এর
+                কোনো আপডেট আসবে না। নতুন PC-তে ইনস্টল করতে চাইলে একই জিপ
+                ডাউনলোড করুন, Adobe অ্যাপ দুটি বন্ধ করুন, Setup.exe
+                চালান — এবার <b>Install</b> নির্বাচন করুন। আগের PC-তে
+                আবার ইনস্টল করতে চাইলে <b>Repair</b> বেছে নিন — Repair-ই
+                সঠিক পদ্ধতি। Premiere Pro আর After Effects-এ টিক দেওয়া
+                রাখুন, তারপর Continue - Repair চাপুন।
               </p>
               <p>
-                Repair-এর বদলে Install চাপলেও নতুন ফাইল পুরোনো ফাইলের ওপর
-                বসে আপডেট হবে, তবে পুরোনো ইনস্টলেশন আপডেট করতে Repair
-                ব্যবহার করাই ভালো।
+                Repair-এর বদলে Install চাপলেও ফাইল বসে যাবে, তবে আগের
+                ইনস্টলেশন ঠিক করতে Repair ব্যবহার করাই ভালো।
               </p>
-              <h3>আপডেটে যা থেকে যায়</h3>
+              <h3>Repair-এ যা থেকে যায়</h3>
               <ul>
                 <li>যোগ করা ফোল্ডার লিংক</li>
                 <li>Collections</li>
@@ -113,8 +114,8 @@ export default function InstallGuide() {
                 <li>Settings</li>
               </ul>
               <p className="guide-tip">
-                <b>জেনে রাখুন:</b> প্লাগইনের ভেতরে এখনো অটোমেটিক আপডেট
-                নেই — নতুন ভার্সনের জন্য এই পেজটি দেখুন।
+                <b>জেনে রাখুন:</b> v3.0.15-ই চূড়ান্ত ভার্সন — পরবর্তীতে
+                এর কোনো আপডেট আসবে না।
               </p>
             </div>
 
@@ -179,7 +180,7 @@ export default function InstallGuide() {
                 ব্যবহারের গাইড পড়ুন →
               </a>
               <a className="btn" href="/plugins/creative-shelf#download">
-                Creative Shelf ডাউনলোড করুন — ফ্রি
+                Creative Shelf কিনুন — ৳৪৯
               </a>
             </div>
           </div>
