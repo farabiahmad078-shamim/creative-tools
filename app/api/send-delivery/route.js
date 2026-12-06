@@ -4,7 +4,9 @@
    Sending: Resend (free tier, 100 emails/day). Needs RESEND_API_KEY in
    Vercel env vars — without it the route answers 503 and the admin
    falls back to the manual copy buttons. The download link is only
-   accepted when it points at this store's own GitHub release. */
+   accepted when it points at this store's own GitHub release.
+   Optional: invoicePdfBase64 + invoiceFilename attach the PDF invoice
+   (rendered client-side in the admin panel) to the email. */
 
 import { buildDeliveryEmail } from "../../../lib/email";
 
@@ -77,6 +79,25 @@ export async function POST(req) {
     return Response.json({ ok: false, error: "bad-email" }, { status: 400 });
   }
 
+  /* Optional PDF invoice attachment: base64 PDF under ~5 MB, filename
+     restricted to the Invoice-CT-*.pdf shape. Invalid input is
+     ignored (email still goes without it) — never fail the delivery. */
+  let attachment = null;
+  const pdfB64 = body?.invoicePdfBase64;
+  if (typeof pdfB64 === "string" && pdfB64.length > 0) {
+    const clean = pdfB64.replace(/\s/g, "");
+    const looksB64 = /^[A-Za-z0-9+/]+={0,2}$/.test(clean);
+    const approxBytes = Math.floor((clean.length * 3) / 4);
+    const name = String(body?.invoiceFilename || "");
+    const nameOk = /^Invoice-CT-[0-9]{8}-[A-Z0-9]{4,6}\.pdf$/.test(name);
+    if (looksB64 && approxBytes > 1000 && approxBytes < 5 * 1024 * 1024) {
+      attachment = {
+        filename: nameOk ? name : "Invoice.pdf",
+        content: clean,
+      };
+    }
+  }
+
   const { html, text } = buildDeliveryEmail({
     name: order.name,
     productName: order.productName,
@@ -99,12 +120,13 @@ export async function POST(req) {
         subject: `আপনার অর্ডার কনফার্ম হয়েছে — ${order.productName || "Creative Shelf"}`,
         html,
         text,
+        ...(attachment ? { attachments: [attachment] } : {}),
       }),
     });
     if (!res.ok) {
       return Response.json({ ok: false, error: "send-failed" }, { status: 502 });
     }
-    return Response.json({ ok: true });
+    return Response.json({ ok: true, attached: attachment !== null });
   } catch {
     return Response.json({ ok: false, error: "send-failed" }, { status: 502 });
   }

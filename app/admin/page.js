@@ -329,11 +329,14 @@ export default function Admin() {
     )}&body=${encodeURIComponent(text)}`;
   }
 
-  /* On-demand email send (same API as the confirm-toggle auto-send). */
+  /* On-demand email send (same API as the confirm-toggle auto-send),
+     with the PDF invoice attached when it renders. */
   async function handleSendEmail(order) {
+    setNotice("ইনভয়েস তৈরি হচ্ছে…");
+    const pdf = await generateInvoicePdf(order);
     setNotice("ইমেইল পাঠানো হচ্ছে…");
-    const sent = await sendDeliveryEmail(order);
-    if (sent) {
+    const result = await sendDeliveryEmail(order, pdf);
+    if (result.ok) {
       try {
         const fb = await getFirebase();
         const { doc, updateDoc } = await import("firebase/firestore");
@@ -344,7 +347,11 @@ export default function Admin() {
       } catch {
         // email went out; only the flag failed to save.
       }
-      setNotice(`✓ ${order.email}-এ ডেলিভারি ইমেইল পাঠানো হয়েছে।`);
+      setNotice(
+        result.attached
+          ? `✓ ${order.email}-এ ডেলিভারি ইমেইল পাঠানো হয়েছে (ইনভয়েস PDF সংযুক্ত)।`
+          : `✓ ${order.email}-এ ডেলিভারি ইমেইল পাঠানো হয়েছে, কিন্তু ইনভয়েস PDF সংযুক্ত করা যায়নি — “ইনভয়েস” বাটন দিয়ে ম্যানুয়ালি পাঠান।`
+      );
     } else {
       setNotice(
         "ইমেইল পাঠানো যায়নি — Resend চাবি যুক্ত আছে কি না দেখুন, অথবা “ইমেইল কপি” দিয়ে ম্যানুয়ালি পাঠান।"
@@ -446,6 +453,111 @@ export default function Admin() {
     w.document.write(buildInvoiceHtml(order));
     w.document.close();
     w.focus();
+  }
+
+  /* Invoice sheet as INLINE-styled HTML (no <style> block, no classes)
+     so html2canvas can render it in a hidden div without leaking
+     styles into the admin page. Same content as buildInvoiceHtml. */
+  function invoiceSheetInline(order) {
+    const name = escapeHtml(order.name || "ক্রেতা");
+    const product = escapeHtml(order.productName || "Creative Shelf");
+    const trx = escapeHtml(order.trxId || "—");
+    const email = escapeHtml(order.email || "—");
+    const phone = escapeHtml(order.phone || "—");
+    const amount =
+      typeof order.amountBdt === "number" ? `৳${order.amountBdt}` : "—";
+    const date = escapeHtml(formatDate(order.createdAt));
+    const logo =
+      "https://creative-tools-shamim-ahmad.vercel.app/creative-tools-logo-horizontal.png";
+    return (
+      `<div style="width:680px;background:#ffffff;color:#111111;font-family:Arial,'Segoe UI',sans-serif;">` +
+      `<div style="background:#0a0a0f;padding:22px;text-align:center;"><img src="${logo}" alt="Creative Tools" style="max-width:220px;display:block;margin:0 auto;"></div>` +
+      `<div style="padding:28px;">` +
+      `<div style="font-size:26px;font-weight:bold;margin:0 0 4px;">ইনভয়েস</div>` +
+      `<div style="font-size:14px;color:#666666;margin:0 0 20px;">INVOICE · নম্বর: ${invoiceNumber(order)} · তারিখ: ${date}</div>` +
+      `<table style="width:100%;border-collapse:collapse;margin-bottom:20px;"><tr>` +
+      `<td style="width:50%;vertical-align:top;padding-right:8px;"><div style="background:#f7f7fa;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.8;"><b style="display:block;font-size:12px;color:#666666;">বিল প্রাপক / Billed To</b>${name}<br>${email}<br>${phone}</div></td>` +
+      `<td style="width:50%;vertical-align:top;padding-left:8px;"><div style="background:#f7f7fa;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.8;"><b style="display:block;font-size:12px;color:#666666;">বিক্রেতা / From</b>Creative Tools<br>shamimahmad.assdi@gmail.com<br>+880 1843-584662</div></td>` +
+      `</tr></table>` +
+      `<table style="width:100%;border-collapse:collapse;font-size:15px;margin-bottom:20px;"><tr><th style="padding:12px;border-bottom:1px solid #eeeeee;background:#f7f7fa;text-align:left;">বিবরণ</th><th style="padding:12px;border-bottom:1px solid #eeeeee;background:#f7f7fa;text-align:right;">পরিমাণ</th><th style="padding:12px;border-bottom:1px solid #eeeeee;background:#f7f7fa;text-align:right;">মূল্য</th></tr>` +
+      `<tr><td style="padding:12px;border-bottom:1px solid #eeeeee;">${product}</td><td style="padding:12px;border-bottom:1px solid #eeeeee;text-align:right;">১</td><td style="padding:12px;border-bottom:1px solid #eeeeee;text-align:right;">${amount}</td></tr>` +
+      `<tr><td colspan="2" style="padding:12px;font-weight:bold;font-size:17px;">মোট / Total</td><td style="padding:12px;text-align:right;font-weight:bold;font-size:17px;">${amount}</td></tr></table>` +
+      `<div style="font-size:14px;line-height:1.9;color:#333333;background:#f7f7fa;border-radius:10px;padding:14px 16px;margin-bottom:20px;">পেমেন্ট মাধ্যম: bKash (Personal) · Send Money<br>Transaction ID (TrxID): ${trx}<br>অবস্থা: পরিশোধিত (Paid) — TrxID যাচাই করা হয়েছে</div>` +
+      `<p style="font-size:14px;line-height:1.7;color:#333333;">Creative Tools থেকে কেনার জন্য আন্তরিক ধন্যবাদ। ইনস্টলের আগে Premiere Pro আর After Effects বন্ধ করে নেবেন।</p>` +
+      `</div>` +
+      `<div style="text-align:center;font-size:12px;color:#888888;border-top:1px solid #eeeeee;padding:16px;">এটি একটি কম্পিউটার-জেনারেটেড ইনভয়েস · Creative Tools · creative-tools-shamim-ahmad.vercel.app</div>` +
+      `</div>`
+    );
+  }
+
+  /* Render the invoice sheet in the browser (real Bengali shaping)
+     and build a one-page A4 PDF. Returns { base64, filename } or
+     null when anything fails — the caller must still send the email
+     without the attachment. */
+  async function generateInvoicePdf(order) {
+    try {
+      const { jsPDF } = await import("jspdf");
+      const html2canvas = (await import("html2canvas")).default;
+      const host = document.createElement("div");
+      host.style.cssText =
+        "position:fixed;left:-10000px;top:0;width:680px;background:#ffffff;";
+      host.innerHTML = invoiceSheetInline(order);
+      document.body.appendChild(host);
+      try {
+        /* The hosted logo may not allow cross-origin reads; if it
+           fails, swap it for styled text so the header isn't blank. */
+        const img = host.querySelector("img");
+        if (img) {
+          const ok = await new Promise((resolve) => {
+            const test = new Image();
+            test.crossOrigin = "anonymous";
+            test.onload = () => resolve(true);
+            test.onerror = () => resolve(false);
+            test.src = img.src;
+            window.setTimeout(() => resolve(false), 4000);
+          });
+          if (!ok) {
+            const span = document.createElement("div");
+            span.textContent = "Creative Tools";
+            span.style.cssText =
+              "color:#ffffff;font-size:28px;font-weight:bold;letter-spacing:0.02em;";
+            img.replaceWith(span);
+          }
+        }
+        const canvas = await html2canvas(host, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          logging: false,
+        });
+        const imgData = canvas.toDataURL("image/jpeg", 0.92);
+        const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+        const pageW = 210;
+        const pageH = 297;
+        const imgW = pageW;
+        const imgH = (canvas.height * pageW) / canvas.width;
+        let heightLeft = imgH;
+        let position = 0;
+        pdf.addImage(imgData, "JPEG", 0, position, imgW, imgH);
+        heightLeft -= pageH;
+        while (heightLeft > 0) {
+          position -= pageH;
+          pdf.addPage();
+          pdf.addImage(imgData, "JPEG", 0, position, imgW, imgH);
+          heightLeft -= pageH;
+        }
+        const base64 = pdf.output("datauristring").split(",")[1] || "";
+        if (!base64) return null;
+        return {
+          base64,
+          filename: `Invoice-${invoiceNumber(order)}.pdf`,
+        };
+      } finally {
+        host.remove();
+      }
+    } catch {
+      return null;
+    }
   }
 
   /* Copy the email as rich HTML so pasting into Gmail keeps the design
@@ -581,11 +693,15 @@ export default function Admin() {
         list.map((o) => (o.id === order.id ? { ...o, status: next } : o))
       );
       /* Confirming sends the delivery email automatically — once per
-         order. If auto-send isn't set up (no Resend key) or fails,
-         the manual copy buttons still work. */
+         order — with the PDF invoice attached when it renders. If
+         the PDF fails, the email still goes without it. */
       if (next === "confirmed" && !order.emailSent) {
-        const sent = await sendDeliveryEmail({ ...order, status: next });
-        if (sent) {
+        const pdf = await generateInvoicePdf({ ...order, status: next });
+        const result = await sendDeliveryEmail(
+          { ...order, status: next },
+          pdf
+        );
+        if (result.ok) {
           try {
             await updateDoc(doc(fb.db, "orders", order.id), { emailSent: true });
             setOrders((list) =>
@@ -596,7 +712,11 @@ export default function Admin() {
           } catch {
             // email went out; only the flag failed to save.
           }
-          setNotice(`✓ ${order.email}-এ ডেলিভারি ইমেইল পাঠানো হয়েছে।`);
+          setNotice(
+            result.attached
+              ? `✓ ${order.email}-এ ডেলিভারি ইমেইল পাঠানো হয়েছে (ইনভয়েস PDF সংযুক্ত)।`
+              : `✓ ${order.email}-এ ডেলিভারি ইমেইল পাঠানো হয়েছে, কিন্তু ইনভয়েস PDF সংযুক্ত করা যায়নি — “ইনভয়েস” বাটন দিয়ে ম্যানুয়ালি পাঠান।`
+          );
         } else {
           setNotice(
             "অর্ডার কনফার্মড হয়েছে, কিন্তু ইমেইল অটো-পাঠানো যায়নি — “ইমেইল কপি” দিয়ে ম্যানুয়ালি পাঠান।"
@@ -608,13 +728,14 @@ export default function Admin() {
     }
   }
 
-  /* Ask /api/send-delivery to email the download link. Returns true
-     only when Resend accepted the send. */
-  async function sendDeliveryEmail(order) {
+  /* Ask /api/send-delivery to email the download link. Returns
+     { ok, attached } — attached is true only when Resend accepted
+     the send WITH the PDF invoice attached. */
+  async function sendDeliveryEmail(order, pdf) {
     try {
       const fb = await getFirebase();
       const user = fb?.auth?.currentUser;
-      if (!user) return false;
+      if (!user) return { ok: false, attached: false };
       const { getIdToken } = await import("firebase/auth");
       const idToken = await user.getIdToken();
       const res = await fetch("/api/send-delivery", {
@@ -622,6 +743,8 @@ export default function Admin() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           idToken,
+          invoicePdfBase64: pdf?.base64 || null,
+          invoiceFilename: pdf?.filename || null,
           order: {
             name: order.name,
             email: order.email,
@@ -635,9 +758,12 @@ export default function Admin() {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      return res.ok && data?.ok === true;
+      return {
+        ok: res.ok && data?.ok === true,
+        attached: data?.attached === true,
+      };
     } catch {
-      return false;
+      return { ok: false, attached: false };
     }
   }
 
@@ -1584,7 +1710,8 @@ export default function Admin() {
                     “WhatsApp পাঠান” চাপলে WhatsApp খুলবে আর মেসেজ লেখা
                     থাকবে — Send চাপলেই যাবে (WhatsApp-এ পুরোপুরি অটো-পাঠানো
                     যায় না — পেইড Business API লাগে)। “ইমেইল পাঠান” চাপলে
-                    ইমেইল এখনই পাঠানো যাবে; Resend-এর দিনে ১০০টা লিমিট শেষ
+                    ইমেইল এখনই পাঠানো যাবে, ইনভয়েস PDF আপনা-আপনি সাথে
+                    যাবে; Resend-এর দিনে ১০০টা লিমিট শেষ
                     হয়ে গেলে বা মেসেজ পাঠানোর আগে দেখে নিতে চাইলে
                     “ইমেইল খুলুন” চাপুন — Gmail খুলবে আর মেসেজ লেখা
                     থাকবে, Send চাপলেই যাবে (এটায় ডিজাইন থাকে না, শুধু
@@ -1593,7 +1720,8 @@ export default function Admin() {
                     ইমেইলটা কেমন দেখাবে, দেখে নিতে পারবেন। অর্ডার
                     “কনফার্মড” করার পর “ইনভয়েস” বাটন আসবে — চাপলে PDF
                     ইনভয়েস খুলবে, প্রিন্ট করে PDF সেভ করে ইমেইলের সাথে
-                    পাঠিয়ে দিন।
+                    ম্যানুয়ালি পাঠিয়ে দিতে পারবেন (অটো-ইমেইলে PDF না
+                    গেলে এই বাটনই ভরসা)।
                   </p>
                 </section>
               )}
