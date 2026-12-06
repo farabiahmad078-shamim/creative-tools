@@ -69,6 +69,8 @@ export default function Home() {
           </a>
           <nav className="nav-links">
             <a href="#features">ফিচার</a>
+            <a href="#usage">ব্যবহারের গাইড</a>
+            <a href="#install">ইনস্টল</a>
             <a href="#how">কীভাবে কাজ করে</a>
             <a href="#details">Creative Shelf</a>
             <a href="#faq">জিজ্ঞাসা</a>
@@ -337,6 +339,84 @@ export default function Home() {
           </div>
         </section>
 
+        {/* USAGE GUIDE — short workflows per feature */}
+        <section className="section" id="usage">
+          <div className="wrap">
+            <p className="kicker reveal">ব্যবহারের গাইড</p>
+            <h2 className="reveal">কিভাবে ব্যবহার করবেন</h2>
+            <p className="section-sub reveal">
+              প্রতিটি ফিচারের ছোট্ট কাজের ধাপ — টাইমলাইন না ছেড়েই।
+            </p>
+            <div className="guide-grid">
+              <article className="guide-card reveal">
+                <span className="feature-num">০১</span>
+                <span className="feature-tag">SFX</span>
+                <h3>SFX — শুনে তারপর বসান</h3>
+                <ol>
+                  <li><b>Add SFX Folder</b> দিয়ে সাউন্ডের ফোল্ডার লিংক করুন।</li>
+                  <li>কার্ডে ক্লিক করে ব্যবহারের আগেই অডিও শুনে নিন।</li>
+                  <li><b>+ Add</b> চাপুন — সাউন্ড A3 ট্র্যাকে, ঠিক প্লেহেডের জায়গায় বসবে।</li>
+                </ol>
+              </article>
+              <article className="guide-card reveal">
+                <span className="feature-num">০২</span>
+                <span className="feature-tag">V-Roll / B-Roll</span>
+                <h3>V-Roll — কালেকশন থেকে ক্লিপ</h3>
+                <ol>
+                  <li>পুরো ফোল্ডার লিংক করুন, বা Choose Files দিয়ে কালেকশন বানান।</li>
+                  <li><b>Ctrl / Shift</b> দিয়ে একসাথে অনেক ক্লিপ সিলেক্ট করুন, বা মার্কি দিয়ে টেনে ধরুন।</li>
+                  <li>ড্র্যাগ করুন, বা <b>+ Add</b> দিন — ক্লিপ উপরের ফাঁকা জায়গায় বসবে, নিচের ফুটেজ ওভাররাইট হবে না।</li>
+                </ol>
+              </article>
+              <article className="guide-card reveal">
+                <span className="feature-num">০৩</span>
+                <span className="feature-tag">Assets</span>
+                <h3>Assets — লিংক, কপি নয়</h3>
+                <ol>
+                  <li>পুরো ফোল্ডার লিংক করুন, বা কালেকশনে নির্দিষ্ট ফাইল বেছে নিন।</li>
+                  <li>Windows Explorer থেকে ফাইল টেনে এনে প্যানেলে ফেলুন।</li>
+                  <li>আসল ফাইলের শুধু ঠিকানাটা থাকে — ফাইল কখনো কপি হয় না।</li>
+                </ol>
+              </article>
+              <article className="guide-card reveal">
+                <span className="feature-num">০৪</span>
+                <span className="feature-tag">Favorites · Auto Relink</span>
+                <h3>ফেভারিট আর Auto Relink</h3>
+                <ol>
+                  <li>প্রিয় আইটেমে <b>হলুদ তারকা</b> দিন; ফোল্ডারে তারকা দিলে পুরো ফোল্ডার পিন হয়।</li>
+                  <li><b>All / Favorites</b> ফিল্টার আর সার্চ বাক্স দিয়ে খুঁজুন।</li>
+                  <li>ফাইল সরিয়ে নিলেও Auto Relink নাম আর সাইজ মিলিয়ে নিজে থেকে খুঁজে নেয়।</li>
+                </ol>
+              </article>
+              <article className="guide-card reveal">
+                <span className="feature-num">০৫</span>
+                <span className="feature-tag">Creative Notes</span>
+                <h3>নোট — দুই অ্যাপে একই</h3>
+                <ol>
+                  <li>Notes খুলে আপনার পছন্দের যেকোনো ফোল্ডারে নোটের ফাইল রাখুন।</li>
+                  <li>আইডিয়া লিখুন — রং বদলান, শব্দ আর অক্ষরের সংখ্যা দেখুন।</li>
+                  <li>সব নিজে থেকেই সংরক্ষণ হয়; Premiere Pro আর After Effects — দুই প্যানেলেই একই নোট।</li>
+                </ol>
+              </article>
+              <article className="guide-card reveal">
+                <span className="feature-num">০৬</span>
+                <span className="feature-tag">After Effects</span>
+                <h3>Text FX ও গ্রেডিয়েন্ট</h3>
+                <ol>
+                  <li>After Effects প্যানেলে Text FX ট্যাবে লেখার স্টাইল সাজান।</li>
+                  <li>৮টি গ্রেডিয়েন্ট স্যাম্পল দেখে পছন্দেরটি এক ক্লিকে ব্যবহার করুন।</li>
+                  <li>Arctic Focus, Sunset Ember, Midnight Violet-সহ সব স্যাম্পল তৈরি আছে।</li>
+                </ol>
+              </article>
+            </div>
+            <p className="guide-more reveal">
+              <a className="btn btn-ghost" href="/user-guide">
+                বিস্তারিত গাইড পড়ুন →
+              </a>
+            </p>
+          </div>
+        </section>
+
         {/* HOW IT WORKS */}
         <section className="section" id="how" style={{ background: "var(--bg-2)" }}>
           <div className="wrap">
@@ -369,6 +449,47 @@ export default function Home() {
                 <p>
                   Premiere Pro বা After Effects খুলে যান Window &gt;
                   Extensions &gt; Creative Shelf-এ। আপনার শেলফ প্রস্তুত।
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* INSTALL GUIDE — steps from the real guide */}
+        <section className="section" id="install">
+          <div className="wrap">
+            <p className="kicker reveal">ইনস্টলেশন গাইড</p>
+            <h2 className="reveal">ইনস্টল করবেন যেভাবে</h2>
+            <p className="section-sub reveal">
+              জিপের ভেতরের বাংলায় লেখা গাইডের ধাপগুলোই — এখানে সংক্ষেপে।
+            </p>
+            <div className="install-grid">
+              <div className="panel reveal">
+                <ol className="install-steps">
+                  <li><b>জিপ ডাউনলোড করুন</b> — Creative-Shelf-v3.0.15.zip।</li>
+                  <li><b>জিপ এক্সট্রাক্ট করুন</b> — “Creative Shelf v3.0.15” ফোল্ডারটি খুলুন।</li>
+                  <li><b>Adobe অ্যাপ বন্ধ করুন</b> — Premiere Pro আর After Effects সম্পূর্ণ বন্ধ করুন।</li>
+                  <li><b>Setup.exe চালান</b> — 02-Creative-Shelf-v3.0.15-Setup.exe। SmartScreen এলে “More info” → “Run anyway” চাপুন।</li>
+                  <li><b>Install বা Repair বেছে নিন</b> — নতুন PC-তে Install; আগে থেকে ইনস্টল থাকলে Repair (আপডেটের সঠিক পদ্ধতি)। প্রয়োজনীয় Adobe অ্যাপে টিক দিন, তারপর Continue চাপুন।</li>
+                  <li><b>Adobe খুলে প্যানেল দেখুন</b> — Window &gt; Extensions &gt; Creative Shelf।</li>
+                </ol>
+                <p className="guide-tip">
+                  <b>আপডেটে যা থেকে যায়:</b> আপনার ফোল্ডার লিংক, কালেকশন,
+                  ফেভারিট, নোট আর সেটিংস — Repair দিয়ে আপডেট করলে কিছুই হারায় না।
+                </p>
+              </div>
+              <div className="panel trouble reveal">
+                <h3>সমস্যা হলে</h3>
+                <ul>
+                  <li><b>প্যানেল দেখা যাচ্ছে না</b> — ইনস্টলের সময় দুটি Adobe অ্যাপই বন্ধ ছিল কি না দেখুন, তারপর Window &gt; Extensions &gt; Creative Shelf খুলুন।</li>
+                  <li><b>SmartScreen সতর্কতা</b> — ইনস্টলার সাইন করা নয়, তাই Windows সতর্ক করে; “More info” → “Run anyway” চাপলেই চলবে।</li>
+                  <li><b>তবু না হলে</b> — ইনস্টলার আবার চালিয়ে Repair বেছে নিন।</li>
+                  <li><b>সরাতে চাইলে</b> — ইনস্টলার আবার চালিয়ে Uninstall বেছে নিন।</li>
+                </ul>
+                <p className="guide-more" style={{ textAlign: "left", marginTop: 20 }}>
+                  <a className="btn btn-ghost" href="/install-guide">
+                    বিস্তারিত গাইড পড়ুন →
+                  </a>
                 </p>
               </div>
             </div>
@@ -482,6 +603,18 @@ export default function Home() {
                       </a>
                       । আপনার ইমেইল শুধু এই ডিভাইসেই সংরক্ষণ করা হয়েছে —
                       এখনো কোনো ইমেইল পাঠানো হয়নি।
+                      <p style={{ margin: "10px 0 0", color: "var(--muted)" }}>
+                        ডাউনলোডের সাথে গাইড দুটোও রাখুন — খুলে প্রিন্ট বা PDF
+                        হিসেবে সেভ করে নিতে পারবেন।
+                      </p>
+                      <div className="guide-cta">
+                        <a className="btn btn-ghost" href="/install-guide">
+                          ইনস্টলেশন গাইড দেখুন
+                        </a>
+                        <a className="btn btn-ghost" href="/user-guide">
+                          ব্যবহারের গাইড দেখুন
+                        </a>
+                      </div>
                     </div>
                   )}
                 </form>
@@ -580,6 +713,8 @@ export default function Home() {
           <div>
             <a href="#features">Features</a>
             <a href="#how">How it works</a>
+            <a href="/install-guide">Install Guide</a>
+            <a href="/user-guide">User Guide</a>
             <a href="#faq">FAQ</a>
             <a href="#download">Download</a>
           </div>

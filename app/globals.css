@@ -3,6 +3,31 @@
    neon accent family anchored to the real plugin colours:
    violet #7B5CF0, mint #75F1CA, blue #2FA5EE. No external fonts. */
 
+/* Self-hosted Bangla type: Li Abu J M Akkas for display headings,
+   UN Bangla (Regular/Bold) for body + UI. Noto Sans Bengali stays
+   as fallback. font-display: swap keeps first paint fast. */
+@font-face {
+  font-family: "Li Abu J M Akkas";
+  src: url("/fonts/li-abu-j-m-akkas.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "UN Bangla";
+  src: url("/fonts/un-bangla-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "UN Bangla";
+  src: url("/fonts/un-bangla-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #0A0A0F;
   --bg-2: #101014;
@@ -34,11 +59,14 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "Noto Sans Bengali", "Hind Siliguri", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: "UN Bangla", "Noto Sans Bengali", "Hind Siliguri", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
+
+/* Display headings in Li Abu J M Akkas (decorative), body in UN Bangla. */
+h1, h2, h3 { font-family: "Li Abu J M Akkas", "UN Bangla", "Noto Sans Bengali", sans-serif; }
 
 a { color: inherit; }
 img { max-width: 100%; }
@@ -46,8 +74,8 @@ img { max-width: 100%; }
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 section { scroll-margin-top: 96px; }
 
-/* ---------- reveal animation (scroll) ---------- */
-.reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s ease; }
+/* ---------- reveal animation (scroll) — snappy, CSS-only ---------- */
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
 .reveal.visible { opacity: 1; transform: translateY(0); }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
@@ -119,7 +147,7 @@ section { scroll-margin-top: 96px; }
   color: var(--muted); font-size: 13px; font-weight: 600;
 }
 .pill b { color: var(--mint); }
-.hero h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.15; letter-spacing: -0.01em; font-weight: 800; margin: 20px 0 16px; }
+.hero h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.35; letter-spacing: -0.01em; font-weight: 400; margin: 20px 0 16px; }
 .hero h1 .grad {
   background: var(--grad);
   -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -161,7 +189,7 @@ section { scroll-margin-top: 96px; }
 
 /* ---------- sections: hairline rules, generous spacing ---------- */
 .section { padding: 84px 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
-.section h2 { font-size: clamp(30px, 4.5vw, 42px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; margin: 0 0 10px; }
+.section h2 { font-size: clamp(30px, 4.5vw, 42px); font-weight: 400; letter-spacing: -0.01em; line-height: 1.4; margin: 0 0 10px; }
 .section-sub { color: var(--muted); font-weight: 300; margin: 0 0 40px; max-width: 64ch; }
 .kicker {
   background: var(--grad-mint);
@@ -335,4 +363,108 @@ section { scroll-margin-top: 96px; }
   .grad-chip { font-size: 12px; padding: 6px 10px; }
   .panel { padding: 20px; }
   .faq-list summary { font-size: 15px; }
+}
+
+/* ---------- usage guide cards (homepage) ---------- */
+.guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.guide-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 26px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.guide-card:hover { transform: translateY(-4px); border-color: rgba(123, 92, 240, 0.55); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4), 0 0 32px rgba(123, 92, 240, 0.14); }
+.guide-card h3 { margin: 0 0 12px; font-size: 20px; font-weight: 400; }
+.guide-card ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+.guide-card li { margin-bottom: 8px; }
+.guide-card li::marker { color: var(--mint); font-weight: 700; }
+.guide-card li b { color: var(--text); }
+.guide-more { margin-top: 32px; text-align: center; }
+.guide-more .btn-ghost { width: auto; }
+
+/* ---------- install steps (homepage) ---------- */
+.install-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; align-items: start; }
+.install-steps { list-style: none; margin: 0; padding: 0; counter-reset: inst; }
+.install-steps li {
+  counter-increment: inst;
+  position: relative; padding: 0 0 20px 52px; color: var(--muted); font-size: 15px;
+}
+.install-steps li:last-child { padding-bottom: 0; }
+.install-steps li::before {
+  content: counter(inst, bengali);
+  position: absolute; left: 0; top: 0;
+  width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--grad); color: #fff; font-weight: 700; font-size: 15px;
+  box-shadow: 0 6px 18px rgba(47, 165, 238, 0.35);
+}
+.install-steps li:not(:last-child)::after {
+  content: ""; position: absolute; left: 17px; top: 42px; bottom: 4px;
+  width: 2px; background: var(--border-strong); border-radius: 2px;
+}
+.install-steps li b { color: var(--text); }
+.trouble h3 { margin-top: 0; }
+.trouble ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+.trouble li { margin-bottom: 10px; }
+.trouble li::marker { color: var(--mint); }
+.trouble li b { color: var(--text); }
+
+/* ---------- guide pages ---------- */
+.guide-page { padding: 64px 0 84px; }
+.guide-page .back-link {
+  display: inline-block; color: var(--muted); text-decoration: none;
+  font-size: 14px; font-weight: 700; margin-bottom: 24px;
+  transition: color 0.2s ease;
+}
+.guide-page .back-link:hover { color: var(--mint); }
+.guide-head { max-width: 720px; margin-bottom: 36px; }
+.guide-head h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 400; line-height: 1.4; margin: 12px 0; }
+.guide-head p { color: var(--muted); font-size: 17px; font-weight: 300; margin: 0; }
+.guide-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 0; }
+.guide-actions .btn { width: auto; }
+.guide-body { max-width: 780px; }
+.guide-body .panel { margin-bottom: 20px; }
+.guide-body .panel h2 { font-size: 24px; font-weight: 400; margin: 0 0 14px; }
+.guide-body .panel h3 { font-size: 19px; font-weight: 400; margin: 22px 0 10px; }
+.guide-body .panel p { font-size: 15px; }
+.guide-body .panel li { font-size: 15px; }
+.guide-body .panel li b { color: var(--text); }
+.guide-body .panel code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; font-size: 13px; color: var(--text); }
+.guide-body .install-steps li { font-size: 15px; }
+.guide-tip {
+  background: rgba(117, 241, 202, 0.08); border: 1px solid rgba(117, 241, 202, 0.35);
+  border-radius: 12px; padding: 14px 16px; margin: 16px 0 0; font-size: 14px; color: var(--muted);
+}
+.guide-tip b { color: var(--mint); }
+.guide-nav { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+.guide-nav .btn-ghost { width: auto; }
+
+/* download success: guide buttons */
+.guide-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.guide-cta .btn { width: auto; padding: 10px 22px; font-size: 14px; }
+
+/* ---------- print: guides save as clean PDF ---------- */
+@media print {
+  body { background: #fff !important; color: #111 !important; }
+  .nav, .footer, .guide-actions, .guide-nav, .back-link { display: none !important; }
+  .guide-page { padding: 0; }
+  .panel, .guide-card, .guide-tip {
+    background: #fff !important; color: #111 !important;
+    border: 1px solid #ccc !important; box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .panel p, .panel li, .guide-head p, .install-steps li { color: #333 !important; }
+  .panel li b, .install-steps li b, .guide-body .panel li b { color: #111 !important; }
+  .guide-head h1, .guide-body .panel h2, .guide-body .panel h3 { color: #111 !important; }
+  .kicker { color: #555 !important; -webkit-text-fill-color: #555 !important; background: none !important; }
+  .install-steps li::before { background: #333 !important; box-shadow: none !important; }
+  a { color: #111 !important; text-decoration: underline; }
+}
+
+/* ---------- responsive: guides ---------- */
+@media (max-width: 860px) {
+  .guide-grid { grid-template-columns: 1fr; }
+  .install-grid { grid-template-columns: 1fr; }
+  .guide-actions .btn { width: 100%; }
+  .guide-cta .btn { width: 100%; }
 }
