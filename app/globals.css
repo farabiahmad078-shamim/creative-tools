@@ -534,7 +534,7 @@ section { scroll-margin-top: 96px; }
   padding: 12px 14px; font-size: 15px; font-weight: 700; margin: 16px 0 0;
 }
 .form-ok { background: rgba(167, 219, 60, 0.1); border: 1px solid rgba(167, 219, 60, 0.35); border-radius: 12px; padding: 14px; margin-top: 16px; font-size: 14px; }
-.form-ok a { color: var(--lime); font-weight: 700; }
+.form-ok a:not(.btn) { color: var(--lime); font-weight: 700; }
 
 /* Checkout — manual bKash payment */
 .pay-steps {
@@ -558,7 +558,7 @@ section { scroll-margin-top: 96px; }
   background: linear-gradient(135deg, rgba(226, 19, 110, 0.16), rgba(124, 58, 237, 0.10));
   border: 1px solid rgba(226, 19, 110, 0.45);
 }
-.pay-step { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: #FF6FA5; margin: 0 0 12px; }
+.pay-step { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: #FF8FBB; margin: 0 0 12px; }
 .pay-label { font-size: 15px; font-weight: 700; color: var(--text); margin: 0 0 8px; }
 .pay-number-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .pay-number { font-size: 34px; font-weight: 800; letter-spacing: 1px; }
@@ -573,8 +573,18 @@ section { scroll-margin-top: 96px; }
 .checkout-form h3 { margin: 0 0 18px; font-size: 20px; font-weight: 800; }
 .checkout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .checkout-submit { width: 100%; justify-content: center; margin-top: 20px; padding: 15px 24px; font-size: 17px; }
-.btn-whatsapp { background: #22c55e; color: #fff; border-color: transparent; }
-.btn-whatsapp:hover { box-shadow: 0 10px 32px rgba(34, 197, 94, 0.45), 0 0 20px rgba(34, 197, 94, 0.2); }
+.btn-whatsapp {
+  background: #16a34a; color: #fff; border-color: transparent;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 17px; font-weight: 800; padding: 15px 28px;
+  box-shadow: 0 10px 28px rgba(22, 163, 74, 0.45);
+}
+.btn-whatsapp svg { width: 22px; height: 22px; flex: 0 0 auto; }
+.btn-whatsapp:hover {
+  background: #15803d;
+  box-shadow: 0 14px 34px rgba(22, 163, 74, 0.55), 0 0 24px rgba(22, 163, 74, 0.25);
+  transform: translateY(-1px);
+}
 @media (max-width: 720px) {
   .checkout-grid { grid-template-columns: 1fr; }
   .pay-number { font-size: 28px; }
@@ -1000,9 +1010,13 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   --border-strong: rgba(15, 15, 30, 0.18);
   --text: #16171D;
   --muted: #565B67;
-  --muted-2: #8B90A0;
+  --muted-2: #6B7080;
+  /* Mint/lime go darker in light mode — the bright neon shades wash out on white. */
+  --mint: #007A5E;
+  --lime: #4E7A00;
   --grad-soft: linear-gradient(135deg, rgba(124, 58, 237, 0.10), rgba(14, 165, 233, 0.08));
 }
+[data-theme="light"] .kicker { background: none; -webkit-text-fill-color: #007A5E; color: #007A5E; }
 [data-theme="light"] .nav,
 [data-theme="light"] .nav.scrolled { background: rgba(255, 255, 255, 0.86); }
 [data-theme="light"] .nav-links { background: #FFFFFF; box-shadow: 0 24px 48px rgba(15, 15, 30, 0.12); }
