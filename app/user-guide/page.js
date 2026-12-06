@@ -16,7 +16,7 @@ export default function UserGuide() {
       <main className="guide-page">
         <div className="wrap">
           <a className="back-link" href="/">← Creative Tools-এ ফিরুন</a>
-          <div className="guide-head">
+          <div className="guide-head reveal">
             <p className="kicker">Creative Shelf v3.0.15 · গাইড</p>
             <h1>ব্যবহারের গাইড</h1>
             <p>
@@ -32,7 +32,7 @@ export default function UserGuide() {
             </div>
           </div>
 
-          <div className="guide-body">
+          <div className="guide-body reveal">
             <div className="panel">
               <h2>মূল ধারণা — লিংক, কপি নয়</h2>
               <p>

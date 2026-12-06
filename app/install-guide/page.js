@@ -19,7 +19,7 @@ export default function InstallGuide() {
       <main className="guide-page">
         <div className="wrap">
           <a className="back-link" href="/">← Creative Tools-এ ফিরুন</a>
-          <div className="guide-head">
+          <div className="guide-head reveal">
             <p className="kicker">Creative Shelf v3.0.15 · গাইড</p>
             <h1>ইনস্টলেশন গাইড</h1>
             <p>
@@ -36,7 +36,7 @@ export default function InstallGuide() {
             </div>
           </div>
 
-          <div className="guide-body">
+          <div className="guide-body reveal">
             <div className="panel">
               <h2>যা যা লাগবে</h2>
               <ul>

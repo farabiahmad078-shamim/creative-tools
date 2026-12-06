@@ -1,29 +1,12 @@
-"use client";
-
-import { useEffect } from "react";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 
 export default function Home() {
-  useEffect(() => {
-    const els = document.querySelectorAll(".reveal");
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) e.target.classList.add("visible");
-        });
-      },
-      { threshold: 0.12 }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
   return (
     <>
       <SiteHeader />
 
-      <main id="top">
+      <main>
         {/* STORE HERO — short, the store first */}
         <section className="hero store-hero">
           <div className="wrap store-hero-inner">
@@ -139,7 +122,7 @@ export default function Home() {
               লাইসেন্স কী বা পেমেন্ট কিছুই লাগে না।
             </p>
             <div className="steps">
-              <div className="step reveal">
+              <div className="step reveal reveal-d1">
                 <div className="step-num">১</div>
                 <h3>প্লাগইন বেছে নিন</h3>
                 <p>
@@ -147,7 +130,7 @@ export default function Home() {
                   শুরু হবে।
                 </p>
               </div>
-              <div className="step reveal">
+              <div className="step reveal reveal-d2">
                 <div className="step-num">২</div>
                 <h3>Adobe অ্যাপ বন্ধ করে ইনস্টলার চালান</h3>
                 <p>
@@ -155,7 +138,7 @@ export default function Home() {
                   জিপের ভেতরের Setup.exe চালিয়ে Install বেছে নিন।
                 </p>
               </div>
-              <div className="step reveal">
+              <div className="step reveal reveal-d3">
                 <div className="step-num">৩</div>
                 <h3>Adobe-তে খুলুন</h3>
                 <p>

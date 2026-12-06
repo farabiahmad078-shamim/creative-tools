@@ -77,6 +77,12 @@ export default function SiteFooter({ showGuides = false }) {
           </ul>
         </div>
       </div>
+      <div className="wrap footer-bottom">
+        <span>© 2026 Creative Tools</span>
+        <a className="back-to-top" href="#top" aria-label="Back to top">
+          ↑ Back to top
+        </a>
+      </div>
     </footer>
   );
 }

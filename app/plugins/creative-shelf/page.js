@@ -21,17 +21,6 @@ export default function Home() {
     } catch {
       // localStorage may be unavailable; the download still works.
     }
-    const els = document.querySelectorAll(".reveal");
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) e.target.classList.add("visible");
-        });
-      },
-      { threshold: 0.12 }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
   }, []);
 
   function handleDownload(e) {
@@ -60,7 +49,7 @@ export default function Home() {
     <>
       <SiteHeader />
 
-      <main id="top">
+      <main>
         {/* HERO — Creative Shelf only */}
         <section className="hero">
           <div className="wrap hero-grid">
@@ -153,7 +142,7 @@ export default function Home() {
             </p>
 
             <div className="features-grid">
-              <article className="feature-card reveal">
+              <article className="feature-card reveal reveal-d1">
                 <div className="feature-img">
                   <img
                     src="/images/sfx.jpg"
@@ -180,7 +169,7 @@ export default function Home() {
                 </div>
               </article>
 
-              <article className="feature-card reveal">
+              <article className="feature-card reveal reveal-d2">
                 <div className="feature-img">
                   <img
                     src="/images/collections.jpg"
@@ -208,7 +197,7 @@ export default function Home() {
                 </div>
               </article>
 
-              <article className="feature-card reveal">
+              <article className="feature-card reveal reveal-d3">
                 <div className="feature-img">
                   <img
                     src="/images/hero-panel.jpg"
@@ -235,7 +224,7 @@ export default function Home() {
                 </div>
               </article>
 
-              <article className="feature-card reveal">
+              <article className="feature-card reveal reveal-d1">
                 <div className="feature-img">
                   <img
                     src="/images/notes-gradients.jpg"
@@ -261,7 +250,7 @@ export default function Home() {
                 </div>
               </article>
 
-              <article className="feature-card reveal">
+              <article className="feature-card reveal reveal-d2">
                 <div className="feature-visual">
                   <div className="star-visual">
                     <span className="star-big" aria-hidden="true">★</span>
@@ -291,7 +280,7 @@ export default function Home() {
                 </div>
               </article>
 
-              <article className="feature-card reveal">
+              <article className="feature-card reveal reveal-d3">
                 <div className="feature-visual">
                   <div className="grad-strip">
                     <span className="grad-chip"><i className="sw sw-arctic" />Arctic Focus</span>
@@ -334,7 +323,7 @@ export default function Home() {
               প্রতিটি ফিচারের ছোট্ট কাজের ধাপ — টাইমলাইন না ছেড়েই।
             </p>
             <div className="guide-grid">
-              <article className="guide-card reveal">
+              <article className="guide-card reveal reveal-d1">
                 <span className="feature-num">০১</span>
                 <span className="feature-tag">SFX</span>
                 <h3>SFX — শুনে তারপর বসান</h3>
@@ -344,7 +333,7 @@ export default function Home() {
                   <li><b>+ Add</b> চাপুন — সাউন্ড A3 ট্র্যাকে, ঠিক প্লেহেডের জায়গায় বসবে।</li>
                 </ol>
               </article>
-              <article className="guide-card reveal">
+              <article className="guide-card reveal reveal-d2">
                 <span className="feature-num">০২</span>
                 <span className="feature-tag">V-Roll / B-Roll</span>
                 <h3>V-Roll — কালেকশন থেকে ক্লিপ</h3>
@@ -354,7 +343,7 @@ export default function Home() {
                   <li>ড্র্যাগ করুন, বা <b>+ Add</b> দিন — ক্লিপ উপরের ফাঁকা জায়গায় বসবে, নিচের ফুটেজ ওভাররাইট হবে না।</li>
                 </ol>
               </article>
-              <article className="guide-card reveal">
+              <article className="guide-card reveal reveal-d3">
                 <span className="feature-num">০৩</span>
                 <span className="feature-tag">Assets</span>
                 <h3>Assets — লিংক, কপি নয়</h3>
@@ -364,7 +353,7 @@ export default function Home() {
                   <li>আসল ফাইলের শুধু ঠিকানাটা থাকে — ফাইল কখনো কপি হয় না।</li>
                 </ol>
               </article>
-              <article className="guide-card reveal">
+              <article className="guide-card reveal reveal-d1">
                 <span className="feature-num">০৪</span>
                 <span className="feature-tag">Favorites · Auto Relink</span>
                 <h3>ফেভারিট আর Auto Relink</h3>
@@ -374,7 +363,7 @@ export default function Home() {
                   <li>ফাইল সরিয়ে নিলেও Auto Relink নাম আর সাইজ মিলিয়ে নিজে থেকে খুঁজে নেয়।</li>
                 </ol>
               </article>
-              <article className="guide-card reveal">
+              <article className="guide-card reveal reveal-d2">
                 <span className="feature-num">০৫</span>
                 <span className="feature-tag">Creative Notes</span>
                 <h3>নোট — দুই অ্যাপে একই</h3>
@@ -384,7 +373,7 @@ export default function Home() {
                   <li>সব নিজে থেকেই সংরক্ষণ হয়; Premiere Pro আর After Effects — দুই প্যানেলেই একই নোট।</li>
                 </ol>
               </article>
-              <article className="guide-card reveal">
+              <article className="guide-card reveal reveal-d3">
                 <span className="feature-num">০৬</span>
                 <span className="feature-tag">After Effects</span>
                 <h3>Text FX ও গ্রেডিয়েন্ট</h3>
@@ -413,7 +402,7 @@ export default function Home() {
               কিছুই লাগে না।
             </p>
             <div className="steps">
-              <div className="step reveal">
+              <div className="step reveal reveal-d1">
                 <div className="step-num">১</div>
                 <h3>ইমেইল দিন, ডাউনলোড করুন</h3>
                 <p>
@@ -421,7 +410,7 @@ export default function Home() {
                   নতুন ভার্সনের খবর জানাতেই শুধু ইমেইলটি ব্যবহার করা হবে।
                 </p>
               </div>
-              <div className="step reveal">
+              <div className="step reveal reveal-d2">
                 <div className="step-num">২</div>
                 <h3>Adobe অ্যাপ বন্ধ করে ইনস্টলার চালান</h3>
                 <p>
@@ -429,7 +418,7 @@ export default function Home() {
                   জিপের ভেতরের Setup.exe চালিয়ে Install বেছে নিন।
                 </p>
               </div>
-              <div className="step reveal">
+              <div className="step reveal reveal-d3">
                 <div className="step-num">৩</div>
                 <h3>Adobe-তে খুলুন</h3>
                 <p>

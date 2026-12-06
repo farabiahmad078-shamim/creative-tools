@@ -1,4 +1,5 @@
 import "./globals.css";
+import Reveal from "./components/Reveal";
 
 export const metadata = {
   description:
@@ -10,7 +11,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="bn">
-      <body>{children}</body>
+      <body>
+        <Reveal />
+        {children}
+      </body>
     </html>
   );
 }

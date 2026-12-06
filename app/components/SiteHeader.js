@@ -1,8 +1,51 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+
+const LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/#plugins", label: "Plugins" },
+  { href: "/user-guide", label: "User Guide" },
+  { href: "/install-guide", label: "Install" },
+  { href: "/plugins/creative-shelf#faq", label: "FAQ" },
+];
+
 export default function SiteHeader() {
+  const pathname = usePathname() ?? "";
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  /* Header gains a stronger border + shadow once the page scrolls. */
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  /* Close the mobile menu when the route changes, or on Escape. */
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open ]);
+
+  const isActive = (href) =>
+    href === "/"
+      ? pathname === "/"
+      : pathname === href.split("#")[0] && !href.includes("#");
+
   return (
-    <header className="nav">
+    <header className={`nav${scrolled ? " scrolled" : ""}`} id="top">
       <div className="wrap nav-inner">
-        <a className="brand" href="/" aria-label="Creative Tools — হোম">
+        <a className="brand" href="/" aria-label="Creative Tools — Home">
           <img
             className="brand-logo-horizontal"
             src="/creative-tools-logo-horizontal.png"
@@ -11,12 +54,34 @@ export default function SiteHeader() {
             height={300}
           />
         </a>
-        <nav className="nav-links" aria-label="Main navigation">
-          <a href="/">Home</a>
-          <a href="/#plugins">Plugins</a>
-          <a href="/user-guide">User Guide</a>
-          <a href="/install-guide">Install</a>
-          <a href="/plugins/creative-shelf#faq">FAQ</a>
+        <button
+          type="button"
+          className="menu-toggle"
+          aria-expanded={open}
+          aria-controls="site-nav"
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+        <nav
+          className={`nav-links${open ? " open" : ""}`}
+          id="site-nav"
+          aria-label="Main navigation"
+        >
+          {LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              aria-current={isActive(link.href) ? "page" : undefined}
+              className={isActive(link.href) ? "active" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
       </div>
     </header>
