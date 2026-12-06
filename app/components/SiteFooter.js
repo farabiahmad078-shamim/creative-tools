@@ -1,3 +1,5 @@
+"use client";
+
 export default function SiteFooter({ showGuides = false }) {
   return (
     <footer className="footer">
@@ -79,9 +81,14 @@ export default function SiteFooter({ showGuides = false }) {
       </div>
       <div className="wrap footer-bottom">
         <span>© 2026 Creative Tools</span>
-        <a className="back-to-top" href="#top" aria-label="Back to top">
+        <button
+          type="button"
+          className="back-to-top"
+          aria-label="Back to top"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
           ↑ Back to top
-        </a>
+        </button>
       </div>
     </footer>
   );

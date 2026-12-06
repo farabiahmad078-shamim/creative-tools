@@ -568,7 +568,8 @@ section { scroll-margin-top: 96px; }
 }
 .back-to-top {
   display: inline-flex; align-items: center; gap: 6px;
-  font-weight: 700; color: var(--muted);
+  font: inherit; font-weight: 700; color: var(--muted);
+  background: none; border: 0; padding: 0; cursor: pointer;
   transition: color 0.2s ease, transform 0.2s ease;
 }
 .back-to-top:hover { color: var(--mint); transform: translateY(-2px); }
