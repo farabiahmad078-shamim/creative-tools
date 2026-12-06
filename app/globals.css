@@ -44,9 +44,9 @@
   --mint: #75F1CA;
   --cyan: #22D3EE;
   --star: #FFD35B;
-  --grad: linear-gradient(135deg, #7B5CF0, #2FA5EE);
-  --grad-mint: linear-gradient(135deg, #75F1CA, #2FA5EE);
-  --grad-soft: linear-gradient(135deg, rgba(123, 92, 240, 0.16), rgba(47, 165, 238, 0.1));
+  --grad: linear-gradient(115deg, #7C3AED, #4F46E5 40%, #0EA5E9 70%, #22D3EE);
+  --grad-mint: linear-gradient(115deg, #6EE7B7, #22D3EE 55%, #0EA5E9);
+  --grad-soft: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(14, 165, 233, 0.12));
   --lime: #A7DB3C;
   --radius: 18px;
 }
@@ -87,7 +87,7 @@ section { scroll-margin-top: 96px; }
   html { scroll-behavior: auto; }
   .hero h1 .grad, .hero-fx i { animation: none; }
   .store-hero .kicker, .store-hero h1, .store-hero .lede, .store-hero .hero-cta, .store-hero .trust { animation: none; }
-  .btn::after, .btn-pulse { animation: none; }
+  .btn::after, .btn.btn-ghost::after, .btn-pulse { animation: none; }
 }
 
 /* ---------- nav: minimal glass header ---------- */
@@ -180,14 +180,26 @@ section { scroll-margin-top: 96px; }
   55% { left: 135%; }
   100% { left: 135%; }
 }
-.btn:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 10px 32px rgba(123, 92, 240, 0.55), 0 0 28px rgba(117, 241, 202, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+/* Secondary (ghost) buttons sweep the opposite way — right → left —
+   so each button pair crosses in the same 3.4s loop. The band is
+   mirrored (skewX +20deg) so it leans into its travel direction. */
+.btn.btn-ghost::after {
+  transform: skewX(20deg);
+  animation: btn-shine-rev 3.4s ease-in-out infinite;
+}
+@keyframes btn-shine-rev {
+  0% { left: 135%; }
+  55% { left: -80%; }
+  100% { left: -80%; }
+}
+.btn:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 10px 32px rgba(124, 58, 237, 0.6), 0 0 28px rgba(117, 241, 202, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
 .btn:active { transform: translateY(0) scale(0.98); }
 .btn:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 /* Main download buttons: gentle glow pulse so the eye lands on them */
 .btn-pulse { animation: btn-glow 2.8s ease-in-out infinite; }
 @keyframes btn-glow {
-  0%, 100% { box-shadow: 0 4px 20px rgba(47, 165, 238, 0.3), 0 0 0 rgba(123, 92, 240, 0), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
-  50% { box-shadow: 0 4px 20px rgba(47, 165, 238, 0.3), 0 0 26px rgba(123, 92, 240, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+  0%, 100% { box-shadow: 0 4px 20px rgba(47, 165, 238, 0.3), 0 0 0 rgba(124, 58, 237, 0), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+  50% { box-shadow: 0 4px 20px rgba(47, 165, 238, 0.3), 0 0 26px rgba(124, 58, 237, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
 }
 /* Download arrow slides down on hover */
 .btn-arrow { display: inline-block; transition: transform 0.2s ease; }
@@ -270,12 +282,15 @@ section { scroll-margin-top: 96px; }
 /* With a single plugin the card centres instead of leaving an empty column. */
 .plugins-grid:has(> :only-child) { grid-template-columns: minmax(320px, 560px); justify-content: center; }
 .product-card {
-  background: var(--surface); border: 1px solid var(--border);
+  background:
+    linear-gradient(180deg, rgba(124, 58, 237, 0.07), rgba(34, 211, 238, 0.02) 42%),
+    var(--surface);
+  border: 1px solid rgba(139, 92, 246, 0.28);
   border-radius: var(--radius); overflow: hidden;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
-.product-card:hover { transform: translateY(-5px); border-color: rgba(123, 92, 240, 0.55); box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45), 0 0 36px rgba(123, 92, 240, 0.16); }
+.product-card:hover { transform: translateY(-7px); border-color: rgba(139, 92, 246, 0.7); box-shadow: 0 26px 56px rgba(0, 0, 0, 0.5), 0 0 48px rgba(124, 58, 237, 0.28), 0 0 24px rgba(34, 211, 238, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.09); }
 /* Gradient hairline that sweeps in across the card's top edge on hover. */
 .product-card, .feature-card, .guide-card, .step { position: relative; }
 .product-card::before, .feature-card::before, .guide-card::before, .step::before {
@@ -291,29 +306,39 @@ section { scroll-margin-top: 96px; }
 }
 .product-card-img { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--border); }
 .product-card-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
-.product-card:hover .product-card-img img { transform: scale(1.03); }
+/* Soft bottom fade over the image for depth — transparent at the top
+   so the "ফ্রি" badge stays crisp. */
+.product-card-img::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 52%, rgba(10, 10, 15, 0.5));
+  pointer-events: none;
+}
+.product-card:hover .product-card-img img { transform: scale(1.05); }
 .product-badge-free {
-  position: absolute; top: 14px; right: 14px;
+  position: absolute; top: 14px; right: 14px; z-index: 1;
   padding: 5px 14px; border-radius: 999px;
   background: var(--grad); color: #fff; font-weight: 800; font-size: 13px;
-  box-shadow: 0 6px 18px rgba(47, 165, 238, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.45);
 }
-.product-card-body { padding: 24px 26px 26px; }
+.product-card-body { padding: 26px 28px 28px; }
 .product-card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
-.product-card-head h3 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+.product-card-head h3 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
 .product-card-head h3 a { text-decoration: none; }
 .product-card-head h3 a:hover { color: var(--mint); }
-.product-version { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
-.product-card-body > p { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
+.product-version { display: block; color: var(--muted); font-size: 13px; letter-spacing: 0.02em; margin-top: 2px; }
+.product-card-body > p { color: var(--muted); margin: 0 0 14px; font-size: 15px; line-height: 1.65; }
 .product-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .product-chips span {
-  padding: 5px 12px; border-radius: 999px;
-  background: var(--grad-soft); border: 1px solid rgba(123, 92, 240, 0.4);
-  color: var(--mint); font-size: 12px; font-weight: 800;
+  padding: 6px 13px; border-radius: 999px;
+  background: var(--grad-soft); border: 1px solid rgba(34, 211, 238, 0.35);
+  color: var(--mint); font-size: 12px; font-weight: 800; letter-spacing: 0.02em;
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
+.product-chips span:hover { border-color: rgba(34, 211, 238, 0.65); background: rgba(117, 241, 202, 0.1); }
 .product-meta { color: var(--muted-2) !important; font-size: 13px !important; margin-bottom: 20px !important; }
 .product-card-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.product-card-actions .btn { width: auto; }
+.product-card-actions .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; padding-left: 16px; padding-right: 16px; }
 
 /* ---------- hero ---------- */
 .hero {
@@ -370,7 +395,7 @@ section { scroll-margin-top: 96px; }
 }
 .stat:hover { transform: translateY(-4px); border-color: rgba(123, 92, 240, 0.5); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), 0 0 28px rgba(123, 92, 240, 0.14); }
 .stat:first-child {
-  background: linear-gradient(135deg, #7B5CF0, #75F1CA);
+  background: linear-gradient(135deg, #8B5CF6, #22D3EE);
   border-color: transparent;
 }
 .stat:first-child b, .stat:first-child span { color: #0A0A0F; }
