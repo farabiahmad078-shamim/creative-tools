@@ -81,6 +81,14 @@ function formatDate(t) {
   return `${d.toLocaleDateString("bn-BD", { day: "numeric", month: "short", year: "numeric" })} ${d.toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })}`;
 }
 
+/* English date for the invoice (invoices are in English). */
+function formatDateEn(t) {
+  const ms = tsMillis(t);
+  if (!ms) return "—";
+  const d = new Date(ms);
+  return `${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+}
+
 async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -395,23 +403,25 @@ export default function Admin() {
   }
 
   function buildInvoiceHtml(order) {
-    const name = escapeHtml(order.name || "ক্রেতা");
+    const name = escapeHtml(order.name || "Customer");
     const product = escapeHtml(order.productName || "Creative Shelf");
     const trx = escapeHtml(order.trxId || "—");
     const email = escapeHtml(order.email || "—");
     const phone = escapeHtml(order.phone || "—");
     const amount =
       typeof order.amountBdt === "number" ? `৳${order.amountBdt}` : "—";
-    const date = escapeHtml(formatDate(order.createdAt));
+    const date = escapeHtml(formatDateEn(order.createdAt));
     const logo =
-      "https://creative-tools-shamim-ahmad.vercel.app/creative-tools-logo-horizontal.png";
-    return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>ইনভয়েস ${invoiceNumber(
+      "https://creative-tools-shamim-ahmad.vercel.app/creative-shelf-logo.png";
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Invoice ${invoiceNumber(
       order
     )}</title><style>
       *{box-sizing:border-box} body{margin:0;background:#f2f2f7;font-family:Arial,'Segoe UI',sans-serif;color:#111}
       .sheet{max-width:680px;margin:24px auto;background:#fff;border-radius:12px;overflow:hidden}
-      .head{background:#0a0a0f;padding:22px;text-align:center}
-      .head img{max-width:220px}
+      .head{display:flex;align-items:center;gap:14px;padding:22px 28px;border-bottom:1px solid #eee}
+      .head img{width:52px;height:52px}
+      .head .brand-name{font-size:26px;font-weight:800;color:#111;line-height:1.1}
+      .head .brand-tag{font-size:11px;font-weight:700;letter-spacing:.18em;color:#888;margin-top:3px}
       .body{padding:28px}
       h1{margin:0 0 4px;font-size:26px} .sub{color:#666;font-size:14px;margin:0 0 20px}
       .row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px}
@@ -421,29 +431,39 @@ export default function Admin() {
       th,td{padding:12px;border-bottom:1px solid #eee;text-align:left}
       th{background:#f7f7fa} td.num,th.num{text-align:right}
       .total td{font-weight:bold;font-size:17px;border-bottom:none}
-      .meta{font-size:14px;line-height:1.9;color:#333;background:#f7f7fa;border-radius:10px;padding:14px 16px;margin-bottom:20px}
+      .pay-card{background:linear-gradient(135deg,rgba(226,19,110,.08),rgba(124,58,237,.05));border:1px solid rgba(226,19,110,.3);border-left:4px solid #E2136E;border-radius:12px;padding:16px 18px;margin-bottom:20px}
+      .pay-card .lbl{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#888}
+      .pay-card .row2{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
+      .pay-card .method{font-size:24px;font-weight:800;color:#E2136E;line-height:1.1}
+      .pay-card .method-sub{font-size:13px;color:#666;margin-top:3px}
+      .pay-card .paid{background:#16a34a;color:#fff;font-size:13px;font-weight:800;border-radius:999px;padding:7px 16px;white-space:nowrap}
+      .pay-card .trx{font-size:14px;color:#333;margin-top:12px;padding-top:12px;border-top:1px solid rgba(226,19,110,.18)}
       .foot{text-align:center;font-size:12px;color:#888;border-top:1px solid #eee;padding:16px}
       .actions{text-align:center;padding:0 0 24px}
       .actions button{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:12px 26px;font-size:16px;font-weight:bold;cursor:pointer}
       @page{size:A4;margin:14mm}
       @media print{body{background:#fff}.sheet{margin:0;max-width:none;border-radius:0}.actions{display:none}}
     </style></head><body><div class="sheet">
-      <div class="head"><img src="${logo}" alt="Creative Tools"></div>
+      <div class="head"><img src="${logo}" alt="Creative Tools"><div><div class="brand-name">Creative Tools</div><div class="brand-tag">RESOURCE FOR EDITORS</div></div></div>
       <div class="body">
-        <h1>ইনভয়েস</h1>
-        <p class="sub">INVOICE · নম্বর: ${invoiceNumber(order)} · তারিখ: ${date}</p>
+        <h1>Invoice</h1>
+        <p class="sub">Invoice No: ${invoiceNumber(order)} · Date: ${date}</p>
         <div class="row">
-          <div class="box"><b>বিল প্রাপক / Billed To</b>${name}<br>${email}<br>${phone}</div>
-          <div class="box"><b>বিক্রেতা / From</b>Creative Tools<br>shamimahmad.assdi@gmail.com<br>+880 1843-584662</div>
+          <div class="box"><b>Billed To</b>${name}<br>${email}<br>${phone}</div>
+          <div class="box"><b>From</b>Creative Tools<br>shamimahmad.assdi@gmail.com<br>+880 1843-584662</div>
         </div>
-        <table><tr><th>বিবরণ</th><th class="num">পরিমাণ</th><th class="num">মূল্য</th></tr>
-        <tr><td>${product}</td><td class="num">১</td><td class="num">${amount}</td></tr>
-        <tr class="total"><td colspan="2">মোট / Total</td><td class="num">${amount}</td></tr></table>
-        <div class="meta">পেমেন্ট মাধ্যম: bKash (Personal) · Send Money<br>Transaction ID (TrxID): ${trx}<br>অবস্থা: পরিশোধিত (Paid) — TrxID যাচাই করা হয়েছে</div>
-        <p style="font-size:14px;line-height:1.7;color:#333">Creative Tools থেকে কেনার জন্য আন্তরিক ধন্যবাদ। ইনস্টলের আগে Premiere Pro আর After Effects বন্ধ করে নেবেন।</p>
+        <table><tr><th>Description</th><th class="num">Qty</th><th class="num">Amount</th></tr>
+        <tr><td>${product}</td><td class="num">1</td><td class="num">${amount}</td></tr>
+        <tr class="total"><td colspan="2">Total</td><td class="num">${amount}</td></tr></table>
+        <div class="pay-card">
+          <div class="lbl">Payment Method</div>
+          <div class="row2"><div><div class="method">bKash</div><div class="method-sub">Personal Account · Send Money</div></div><span class="paid">✓ PAID</span></div>
+          <div class="trx">Transaction ID (TrxID): <b>${trx}</b> — verified</div>
+        </div>
+        <p style="font-size:14px;line-height:1.7;color:#333">Thank you for purchasing from Creative Tools. Before installing, please close Premiere Pro and After Effects.</p>
       </div>
-      <div class="foot">এটি একটি কম্পিউটার-জেনারেটেড ইনভয়েস · Creative Tools · creative-tools-shamim-ahmad.vercel.app</div>
-      <div class="actions"><button onclick="window.print()">🖨 প্রিন্ট / PDF হিসেবে সেভ করুন</button></div>
+      <div class="foot">This is a computer-generated invoice · Creative Tools · creative-tools-shamim-ahmad.vercel.app</div>
+      <div class="actions"><button onclick="window.print()">🖨 Print / Save as PDF</button></div>
     </div><script>window.addEventListener('load',function(){setTimeout(function(){window.print()},700)});<\/script></body></html>`;
   }
 
@@ -459,41 +479,45 @@ export default function Admin() {
      so html2canvas can render it in a hidden div without leaking
      styles into the admin page. Same content as buildInvoiceHtml. */
   function invoiceSheetInline(order) {
-    const name = escapeHtml(order.name || "ক্রেতা");
+    const name = escapeHtml(order.name || "Customer");
     const product = escapeHtml(order.productName || "Creative Shelf");
     const trx = escapeHtml(order.trxId || "—");
     const email = escapeHtml(order.email || "—");
     const phone = escapeHtml(order.phone || "—");
     const amount =
       typeof order.amountBdt === "number" ? `৳${order.amountBdt}` : "—";
-    const date = escapeHtml(formatDate(order.createdAt));
+    const date = escapeHtml(formatDateEn(order.createdAt));
     const logo =
-      "https://creative-tools-shamim-ahmad.vercel.app/creative-tools-logo-horizontal.png";
+      "https://creative-tools-shamim-ahmad.vercel.app/creative-shelf-logo.png";
     return (
       `<div style="width:680px;background:#ffffff;color:#111111;font-family:Arial,'Segoe UI',sans-serif;">` +
-      `<div style="background:#0a0a0f;padding:22px;text-align:center;"><img src="${logo}" alt="Creative Tools" style="max-width:220px;display:block;margin:0 auto;"></div>` +
+      `<div style="display:flex;align-items:center;gap:14px;padding:22px 28px;border-bottom:1px solid #eeeeee;"><img src="${logo}" alt="Creative Tools" style="width:52px;height:52px;display:block;"><div><div style="font-size:26px;font-weight:800;color:#111111;line-height:1.1;">Creative Tools</div><div style="font-size:11px;font-weight:700;letter-spacing:0.18em;color:#888888;margin-top:3px;">RESOURCE FOR EDITORS</div></div></div>` +
       `<div style="padding:28px;">` +
-      `<div style="font-size:26px;font-weight:bold;margin:0 0 4px;">ইনভয়েস</div>` +
-      `<div style="font-size:14px;color:#666666;margin:0 0 20px;">INVOICE · নম্বর: ${invoiceNumber(order)} · তারিখ: ${date}</div>` +
+      `<div style="font-size:26px;font-weight:bold;margin:0 0 4px;">Invoice</div>` +
+      `<div style="font-size:14px;color:#666666;margin:0 0 20px;">Invoice No: ${invoiceNumber(order)} · Date: ${date}</div>` +
       `<table style="width:100%;border-collapse:collapse;margin-bottom:20px;"><tr>` +
-      `<td style="width:50%;vertical-align:top;padding-right:8px;"><div style="background:#f7f7fa;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.8;"><b style="display:block;font-size:12px;color:#666666;">বিল প্রাপক / Billed To</b>${name}<br>${email}<br>${phone}</div></td>` +
-      `<td style="width:50%;vertical-align:top;padding-left:8px;"><div style="background:#f7f7fa;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.8;"><b style="display:block;font-size:12px;color:#666666;">বিক্রেতা / From</b>Creative Tools<br>shamimahmad.assdi@gmail.com<br>+880 1843-584662</div></td>` +
+      `<td style="width:50%;vertical-align:top;padding-right:8px;"><div style="background:#f7f7fa;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.8;"><b style="display:block;font-size:12px;color:#666666;">Billed To</b>${name}<br>${email}<br>${phone}</div></td>` +
+      `<td style="width:50%;vertical-align:top;padding-left:8px;"><div style="background:#f7f7fa;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.8;"><b style="display:block;font-size:12px;color:#666666;">From</b>Creative Tools<br>shamimahmad.assdi@gmail.com<br>+880 1843-584662</div></td>` +
       `</tr></table>` +
-      `<table style="width:100%;border-collapse:collapse;font-size:15px;margin-bottom:20px;"><tr><th style="padding:12px;border-bottom:1px solid #eeeeee;background:#f7f7fa;text-align:left;">বিবরণ</th><th style="padding:12px;border-bottom:1px solid #eeeeee;background:#f7f7fa;text-align:right;">পরিমাণ</th><th style="padding:12px;border-bottom:1px solid #eeeeee;background:#f7f7fa;text-align:right;">মূল্য</th></tr>` +
-      `<tr><td style="padding:12px;border-bottom:1px solid #eeeeee;">${product}</td><td style="padding:12px;border-bottom:1px solid #eeeeee;text-align:right;">১</td><td style="padding:12px;border-bottom:1px solid #eeeeee;text-align:right;">${amount}</td></tr>` +
-      `<tr><td colspan="2" style="padding:12px;font-weight:bold;font-size:17px;">মোট / Total</td><td style="padding:12px;text-align:right;font-weight:bold;font-size:17px;">${amount}</td></tr></table>` +
-      `<div style="font-size:14px;line-height:1.9;color:#333333;background:#f7f7fa;border-radius:10px;padding:14px 16px;margin-bottom:20px;">পেমেন্ট মাধ্যম: bKash (Personal) · Send Money<br>Transaction ID (TrxID): ${trx}<br>অবস্থা: পরিশোধিত (Paid) — TrxID যাচাই করা হয়েছে</div>` +
-      `<p style="font-size:14px;line-height:1.7;color:#333333;">Creative Tools থেকে কেনার জন্য আন্তরিক ধন্যবাদ। ইনস্টলের আগে Premiere Pro আর After Effects বন্ধ করে নেবেন।</p>` +
+      `<table style="width:100%;border-collapse:collapse;font-size:15px;margin-bottom:20px;"><tr><th style="padding:12px;border-bottom:1px solid #eeeeee;background:#f7f7fa;text-align:left;">Description</th><th style="padding:12px;border-bottom:1px solid #eeeeee;background:#f7f7fa;text-align:right;">Qty</th><th style="padding:12px;border-bottom:1px solid #eeeeee;background:#f7f7fa;text-align:right;">Amount</th></tr>` +
+      `<tr><td style="padding:12px;border-bottom:1px solid #eeeeee;">${product}</td><td style="padding:12px;border-bottom:1px solid #eeeeee;text-align:right;">1</td><td style="padding:12px;border-bottom:1px solid #eeeeee;text-align:right;">${amount}</td></tr>` +
+      `<tr><td colspan="2" style="padding:12px;font-weight:bold;font-size:17px;">Total</td><td style="padding:12px;text-align:right;font-weight:bold;font-size:17px;">${amount}</td></tr></table>` +
+      `<div style="background:rgba(226,19,110,0.07);border:1px solid rgba(226,19,110,0.30);border-left:4px solid #E2136E;border-radius:12px;padding:16px 18px;margin-bottom:20px;">` +
+      `<div style="font-size:12px;font-weight:700;letter-spacing:0.1em;color:#888888;">PAYMENT METHOD</div>` +
+      `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;"><div><div style="font-size:24px;font-weight:800;color:#E2136E;line-height:1.1;">bKash</div><div style="font-size:13px;color:#666666;margin-top:3px;">Personal Account · Send Money</div></div><span style="background:#16a34a;color:#ffffff;font-size:13px;font-weight:800;border-radius:999px;padding:7px 16px;">✓ PAID</span></div>` +
+      `<div style="font-size:14px;color:#333333;margin-top:12px;padding-top:12px;border-top:1px solid rgba(226,19,110,0.18);">Transaction ID (TrxID): <b>${trx}</b> — verified</div>` +
       `</div>` +
-      `<div style="text-align:center;font-size:12px;color:#888888;border-top:1px solid #eeeeee;padding:16px;">এটি একটি কম্পিউটার-জেনারেটেড ইনভয়েস · Creative Tools · creative-tools-shamim-ahmad.vercel.app</div>` +
+      `<p style="font-size:14px;line-height:1.7;color:#333333;">Thank you for purchasing from Creative Tools. Before installing, please close Premiere Pro and After Effects.</p>` +
+      `</div>` +
+      `<div style="text-align:center;font-size:12px;color:#888888;border-top:1px solid #eeeeee;padding:16px;">This is a computer-generated invoice · Creative Tools · creative-tools-shamim-ahmad.vercel.app</div>` +
       `</div>`
     );
   }
 
-  /* Render the invoice sheet in the browser (real Bengali shaping)
-     and build a one-page A4 PDF. Returns { base64, filename } or
-     null when anything fails — the caller must still send the email
-     without the attachment. */
+  /* Render the invoice sheet in the browser and build a one-page
+     A4 PDF. Returns { base64, filename } or null when anything
+     fails — the caller must still send the email without the
+     attachment. */
   async function generateInvoicePdf(order) {
     try {
       const { jsPDF } = await import("jspdf");
@@ -517,10 +541,9 @@ export default function Admin() {
             window.setTimeout(() => resolve(false), 4000);
           });
           if (!ok) {
-            const span = document.createElement("div");
-            span.textContent = "Creative Tools";
-            span.style.cssText =
-              "color:#ffffff;font-size:28px;font-weight:bold;letter-spacing:0.02em;";
+            /* The brand name is separate HTML text, so a failed
+               icon just disappears instead of leaving a gap. */
+            const span = document.createElement("span");
             img.replaceWith(span);
           }
         }
