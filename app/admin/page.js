@@ -227,12 +227,14 @@ export default function Admin() {
   async function copyDeliveryMessage(order) {
     const link = getDeliveryLink(order);
     const msg =
-      `আসসালামু আলাইকুম প্রিয় ভাই!\n` +
-      `Creative Tools থেকে ${order.productName || "Creative Shelf"} কিনেছেন — আপনার আস্থা আর ভালোবাসার জন্য আন্তরিক ধন্যবাদ ও কৃতজ্ঞতা।\n\n` +
-      `📦 ${order.productName || "Creative Shelf"}\n` +
+      `আসসালামু আলাইকুম প্রিয় ভাই/বোন,\n` +
+      `Creative Tools থেকে ${order.productName || "Creative Shelf"} কেনার জন্য আন্তরিক ধন্যবাদ।\n\n` +
       `⬇️ ডাউনলোড লিংক: ${link}\n\n` +
-      `ইনস্টলের আগে Premiere Pro আর After Effects বন্ধ করে নেবেন।\n` +
-      `কোনো সমস্যা হলে এখানেই মেসেজ দিন — সাহায্য করতে পাশে আছি।\n` +
+      `ইনস্টল করার আগে গাইডটি পড়ে নিন:\n` +
+      `📖 https://creative-tools-shamim-ahmad.vercel.app/install-guide\n` +
+      `আর Premiere Pro ও After Effects বন্ধ করে নিন।\n\n` +
+      `কোনো সমস্যা হলে এই নাম্বারে মেসেজ দিন।\n` +
+      `ধন্যবাদ\n` +
       `— Creative Tools`;
     const ok = await copyText(msg);
     if (ok) {
