@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 
 import SiteHeader from "../../../components/SiteHeader";
@@ -34,6 +34,7 @@ export default function Checkout() {
   const [email, setEmail] = useState("");
   const [trxId, setTrxId] = useState("");
   const [error, setError] = useState("");
+  const errorRef = useRef(null);
   const [submitting, setSubmitting] = useState(false);
   const [order, setOrder] = useState(null); // submitted order (confirmation state)
   const [copied, setCopied] = useState(false);
@@ -72,24 +73,32 @@ export default function Checkout() {
     }
   }
 
+  function fail(msg) {
+    setError(msg);
+    window.setTimeout(
+      () => errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      50
+    );
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     if (!name.trim()) {
-      setError("আপনার নাম দিন।");
+      fail("আপনার নাম দিন।");
       return;
     }
     const phoneClean = phone.replace(/[\s-]/g, "");
     if (!/^01[3-9]\d{8}$/.test(phoneClean)) {
-      setError("সঠিক WhatsApp নম্বর দিন (১১ সংখ্যা, 01 দিয়ে শুরু)।");
+      fail("সঠিক WhatsApp নম্বর দিন (১১ সংখ্যা, 01 দিয়ে শুরু)।");
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError("সঠিক ইমেইল ঠিকানা দিন।");
+      fail("সঠিক ইমেইল ঠিকানা দিন।");
       return;
     }
     if (!trxId.trim()) {
-      setError("Transaction ID (TrxID) দিন।");
+      fail("Transaction ID (TrxID) দিন।");
       return;
     }
     const data = {
@@ -103,8 +112,19 @@ export default function Checkout() {
     };
     setSubmitting(true);
     /* Best effort: Firestore first, localStorage fallback — the order
-       is never lost because of a network error. */
-    const saved = await recordOrder(data);
+       is never lost because of a network error. A 12s timeout stops a
+       hung write from freezing the button forever. */
+    let saved = false;
+    try {
+      saved = await Promise.race([
+        recordOrder(data),
+        new Promise((resolve) =>
+          window.setTimeout(() => resolve(false), 12000)
+        ),
+      ]);
+    } catch {
+      saved = false;
+    }
     if (!saved) {
       try {
         const prev = JSON.parse(
@@ -173,8 +193,25 @@ export default function Checkout() {
                   bKash-এ টাকা পাঠান, তারপর নিচের ফর্মটি পূরণ করুন।
                 </p>
 
+                {/* 3 STEPS */}
+                <ol className="pay-steps">
+                  <li>
+                    <b>১</b>
+                    <span>টাকা পাঠান</span>
+                  </li>
+                  <li>
+                    <b>২</b>
+                    <span>তথ্য দিন</span>
+                  </li>
+                  <li>
+                    <b>৩</b>
+                    <span>লিংক পান</span>
+                  </li>
+                </ol>
+
                 {/* 1 — PAYMENT CARD */}
                 <div className="panel pay-card reveal">
+                  <p className="pay-step">ধাপ ১ — bKash-এ টাকা পাঠান</p>
                   <p className="pay-label">bKash (Personal)</p>
                   <div className="pay-number-row">
                     <b className="pay-number">{BKASH_NUMBER}</b>
@@ -189,8 +226,8 @@ export default function Checkout() {
                   <p className="pay-amount">
                     পাঠাবেন: <b>{priceText}</b>
                   </p>
-                  <p className="fineprint" style={{ margin: 0 }}>
-                    Send Money করুন — Payment বা Cash Out নয়।
+                  <p className="pay-warning">
+                    ⚠ Send Money করুন — Payment বা Cash Out নয়।
                   </p>
                 </div>
 
@@ -200,7 +237,7 @@ export default function Checkout() {
                   onSubmit={handleSubmit}
                   noValidate
                 >
-                  <h3>আপনার তথ্য দিন</h3>
+                  <h3>ধাপ ২ — আপনার তথ্য দিন</h3>
                   <div className="checkout-grid">
                     <label className="field">
                       <span>আপনার নাম *</span>
@@ -244,12 +281,15 @@ export default function Checkout() {
                       />
                     </label>
                   </div>
-                  {error && <p className="form-error">{error}</p>}
+                  {error && (
+                    <p ref={errorRef} className="form-error" role="alert">
+                      ⚠ {error}
+                    </p>
+                  )}
                   <button
-                    className="btn btn-pulse"
+                    className="btn btn-pulse checkout-submit"
                     type="submit"
                     disabled={submitting}
-                    style={{ marginTop: 20 }}
                   >
                     {submitting ? "জমা হচ্ছে…" : "অর্ডার সম্পূর্ণ করুন"}
                   </button>
