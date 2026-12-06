@@ -12,7 +12,14 @@ export default function SiteFooter({ showGuides = false }) {
      down, one tap scrolls smoothly back to the top. */
   const [showTop, setShowTop] = useState(false);
   useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 400);
+    const onScroll = () => {
+      /* Hide at the very bottom too — the footer "Back to top"
+         link is right there, and the fab would cover its text. */
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 80;
+      setShowTop(window.scrollY > 400 && !atBottom);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
