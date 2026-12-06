@@ -308,6 +308,81 @@ export default function Admin() {
     return { html, text };
   }
 
+  /* Printable PDF invoice for a confirmed order: opens in a new tab
+     with a print button (browser Print → Save as PDF). Attach the
+     saved PDF to the email — Gmail can't auto-attach from a copy. */
+  function invoiceNumber(order) {
+    const d = order?.createdAt?.toDate
+      ? order.createdAt.toDate()
+      : new Date(order?.createdAt || Date.now());
+    const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(
+      d.getDate()
+    ).padStart(2, "0")}`;
+    const tail = String(order?.id || "0000").slice(-6).toUpperCase();
+    return `CT-${ymd}-${tail}`;
+  }
+
+  function buildInvoiceHtml(order) {
+    const name = escapeHtml(order.name || "ক্রেতা");
+    const product = escapeHtml(order.productName || "Creative Shelf");
+    const trx = escapeHtml(order.trxId || "—");
+    const email = escapeHtml(order.email || "—");
+    const phone = escapeHtml(order.phone || "—");
+    const amount =
+      typeof order.amountBdt === "number" ? `৳${order.amountBdt}` : "—";
+    const date = escapeHtml(formatDate(order.createdAt));
+    const logo =
+      "https://creative-tools-shamim-ahmad.vercel.app/creative-tools-logo-horizontal.png";
+    return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>ইনভয়েস ${invoiceNumber(
+      order
+    )}</title><style>
+      *{box-sizing:border-box} body{margin:0;background:#f2f2f7;font-family:Arial,'Segoe UI',sans-serif;color:#111}
+      .sheet{max-width:680px;margin:24px auto;background:#fff;border-radius:12px;overflow:hidden}
+      .head{background:#0a0a0f;padding:22px;text-align:center}
+      .head img{max-width:220px}
+      .body{padding:28px}
+      h1{margin:0 0 4px;font-size:26px} .sub{color:#666;font-size:14px;margin:0 0 20px}
+      .row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+      .box{flex:1;min-width:220px;background:#f7f7fa;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.8}
+      .box b{display:block;font-size:12px;color:#666;text-transform:uppercase;letter-spacing:.08em}
+      table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:20px}
+      th,td{padding:12px;border-bottom:1px solid #eee;text-align:left}
+      th{background:#f7f7fa} td.num,th.num{text-align:right}
+      .total td{font-weight:bold;font-size:17px;border-bottom:none}
+      .meta{font-size:14px;line-height:1.9;color:#333;background:#f7f7fa;border-radius:10px;padding:14px 16px;margin-bottom:20px}
+      .foot{text-align:center;font-size:12px;color:#888;border-top:1px solid #eee;padding:16px}
+      .actions{text-align:center;padding:0 0 24px}
+      .actions button{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:12px 26px;font-size:16px;font-weight:bold;cursor:pointer}
+      @page{size:A4;margin:14mm}
+      @media print{body{background:#fff}.sheet{margin:0;max-width:none;border-radius:0}.actions{display:none}}
+    </style></head><body><div class="sheet">
+      <div class="head"><img src="${logo}" alt="Creative Tools"></div>
+      <div class="body">
+        <h1>ইনভয়েস</h1>
+        <p class="sub">INVOICE · নম্বর: ${invoiceNumber(order)} · তারিখ: ${date}</p>
+        <div class="row">
+          <div class="box"><b>বিল প্রাপক / Billed To</b>${name}<br>${email}<br>${phone}</div>
+          <div class="box"><b>বিক্রেতা / From</b>Creative Tools<br>shamimahmad.assdi@gmail.com<br>+880 1843-584662</div>
+        </div>
+        <table><tr><th>বিবরণ</th><th class="num">পরিমাণ</th><th class="num">মূল্য</th></tr>
+        <tr><td>${product}</td><td class="num">১</td><td class="num">${amount}</td></tr>
+        <tr class="total"><td colspan="2">মোট / Total</td><td class="num">${amount}</td></tr></table>
+        <div class="meta">পেমেন্ট মাধ্যম: bKash (Personal) · Send Money<br>Transaction ID (TrxID): ${trx}<br>অবস্থা: পরিশোধিত (Paid) — TrxID যাচাই করা হয়েছে</div>
+        <p style="font-size:14px;line-height:1.7;color:#333">Creative Tools থেকে কেনার জন্য আন্তরিক ধন্যবাদ। ইনস্টলের আগে Premiere Pro আর After Effects বন্ধ করে নেবেন।</p>
+      </div>
+      <div class="foot">এটি একটি কম্পিউটার-জেনারেটেড ইনভয়েস · Creative Tools · creative-tools-shamim-ahmad.vercel.app</div>
+      <div class="actions"><button onclick="window.print()">🖨 প্রিন্ট / PDF হিসেবে সেভ করুন</button></div>
+    </div><script>window.addEventListener('load',function(){setTimeout(function(){window.print()},700)});<\/script></body></html>`;
+  }
+
+  function openInvoice(order) {
+    const w = window.open("", "_blank", "width=820,height=900");
+    if (!w) return;
+    w.document.write(buildInvoiceHtml(order));
+    w.document.close();
+    w.focus();
+  }
+
   /* Copy the email as rich HTML so pasting into Gmail keeps the design
      (logo, button, colours). Falls back to plain text. */
   async function copyEmailTemplate(order) {
@@ -1124,6 +1199,16 @@ export default function Admin() {
                               >
                                 প্রিভিউ
                               </button>{" "}
+                              {o.status === "confirmed" && (
+                                <button
+                                  className="copy-btn"
+                                  type="button"
+                                  onClick={() => openInvoice(o)}
+                                  title="PDF ইনভয়েস খুলুন — প্রিন্ট করে PDF সেভ করে ইমেইলের সাথে পাঠান"
+                                >
+                                  ইনভয়েস
+                                </button>
+                              )}{" "}
                               <button
                                 className="copy-btn danger"
                                 type="button"
@@ -1154,7 +1239,9 @@ export default function Admin() {
                     কপি হবে। “ইমেইল কপি” চাপলে লোগো, ডাউনলোড বাটন আর অর্ডারের
                     বিবরণসহ সুন্দর ইমেইল কপি হবে — Gmail-এ বসালে ডিজাইনসহ
                     যাবে; “প্রিভিউ” চাপলে পাঠানোর আগে ইমেইলটা কেমন দেখাবে,
-                    দেখে নিতে পারবেন।
+                    দেখে নিতে পারবেন। অর্ডার “কনফার্মড” করার পর “ইনভয়েস”
+                    বাটন আসবে — চাপলে PDF ইনভয়েস খুলবে, প্রিন্ট করে PDF
+                    সেভ করে ইমেইলের সাথে পাঠিয়ে দিন।
                   </p>
                 </section>
               )}
