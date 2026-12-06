@@ -296,7 +296,7 @@ export default function Checkout() {
                       ⚠ {error}
                     </p>
                   )}
-                  <button className="btn btn-pulse checkout-submit" type="submit">
+                  <button className="btn btn-pulse" type="submit">
                     <span className="btn-arrow">↓</span> ফ্রি ডাউনলোড করুন
                   </button>
                   <p className="fineprint">
@@ -417,25 +417,8 @@ export default function Checkout() {
                   </p>
                 )}
 
-                {/* 3 STEPS */}
-                <ol className="pay-steps">
-                  <li>
-                    <b>১</b>
-                    <span>টাকা পাঠান</span>
-                  </li>
-                  <li>
-                    <b>২</b>
-                    <span>তথ্য দিন</span>
-                  </li>
-                  <li>
-                    <b>৩</b>
-                    <span>লিংক পান</span>
-                  </li>
-                </ol>
-
                 {/* 1 — PAYMENT CARD */}
                 <div className="panel pay-card reveal">
-                  <p className="pay-step">ধাপ ১ — bKash-এ টাকা পাঠান</p>
                   <p className="pay-label">bKash (Personal)</p>
                   <div className="pay-number-row">
                     <b className="pay-number">{BKASH_NUMBER}</b>
@@ -461,7 +444,7 @@ export default function Checkout() {
                   onSubmit={handleSubmit}
                   noValidate
                 >
-                  <h3>ধাপ ২ — আপনার তথ্য দিন</h3>
+                  <h3>আপনার তথ্য দিন</h3>
                   <div className="checkout-grid">
                     <label className="field">
                       <span>আপনার নাম *</span>
@@ -517,7 +500,7 @@ export default function Checkout() {
                     </p>
                   )}
                   <button
-                    className="btn btn-pulse checkout-submit"
+                    className="btn btn-pulse"
                     type="submit"
                     disabled={submitting}
                   >
