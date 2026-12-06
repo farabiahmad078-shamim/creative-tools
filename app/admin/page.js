@@ -314,6 +314,21 @@ export default function Admin() {
     }
   }
 
+  /* mailto: link — opens Gmail with the delivery message pre-filled
+     (plain text only; the designed HTML version comes from "ইমেইল
+     কপি"). This is the email twin of the WhatsApp wa.me button: one
+     tap on Send delivers it. Used when the Resend daily limit is
+     exhausted, or whenever he prefers to review before sending. */
+  function mailToLink(order) {
+    const { text } = buildEmailHtml(order);
+    const subject = `আপনার অর্ডার কনফার্ম হয়েছে — ${
+      order.productName || "Creative Shelf"
+    }`;
+    return `mailto:${order.email || ""}?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(text)}`;
+  }
+
   /* On-demand email send (same API as the confirm-toggle auto-send). */
   async function handleSendEmail(order) {
     setNotice("ইমেইল পাঠানো হচ্ছে…");
@@ -1514,6 +1529,13 @@ export default function Admin() {
                               >
                                 {o.emailSent ? "✓ ইমেইল পাঠানো" : "ইমেইল পাঠান"}
                               </button>{" "}
+                              <a
+                                className="copy-btn"
+                                href={mailToLink(o)}
+                                title="Gmail খুলবে, মেসেজ লেখা থাকবে — Send চাপলেই যাবে (সাদা লেখা, ডিজাইন ছাড়া)"
+                              >
+                                ইমেইল খুলুন
+                              </a>{" "}
                               <button
                                 className="copy-btn"
                                 type="button"
@@ -1562,8 +1584,12 @@ export default function Admin() {
                     “WhatsApp পাঠান” চাপলে WhatsApp খুলবে আর মেসেজ লেখা
                     থাকবে — Send চাপলেই যাবে (WhatsApp-এ পুরোপুরি অটো-পাঠানো
                     যায় না — পেইড Business API লাগে)। “ইমেইল পাঠান” চাপলে
-                    ইমেইল এখনই পাঠানো যাবে; “ইমেইল কপি” দিয়ে Gmail-এ
-                    ম্যানুয়ালিও পাঠাতে পারেন। “প্রিভিউ” চাপলে পাঠানোর আগে
+                    ইমেইল এখনই পাঠানো যাবে; Resend-এর দিনে ১০০টা লিমিট শেষ
+                    হয়ে গেলে বা মেসেজ পাঠানোর আগে দেখে নিতে চাইলে
+                    “ইমেইল খুলুন” চাপুন — Gmail খুলবে আর মেসেজ লেখা
+                    থাকবে, Send চাপলেই যাবে (এটায় ডিজাইন থাকে না, শুধু
+                    লেখা; ডিজাইনসহ পাঠাতে “ইমেইল কপি” দিয়ে Gmail-এ
+                    বসান)। “প্রিভিউ” চাপলে পাঠানোর আগে
                     ইমেইলটা কেমন দেখাবে, দেখে নিতে পারবেন। অর্ডার
                     “কনফার্মড” করার পর “ইনভয়েস” বাটন আসবে — চাপলে PDF
                     ইনভয়েস খুলবে, প্রিন্ট করে PDF সেভ করে ইমেইলের সাথে
