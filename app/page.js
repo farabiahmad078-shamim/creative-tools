@@ -113,8 +113,8 @@ export default function Home() {
                 লাগে না।
               </p>
               <div className="hero-cta">
-                <a className="btn" href="#download">
-                  Creative Shelf ডাউনলোড করুন — ফ্রি
+                <a className="btn btn-pulse" href="#download">
+                  <span className="btn-arrow">↓</span> Creative Shelf ডাউনলোড করুন — ফ্রি
                 </a>
                 <a className="btn btn-ghost" href="#features">
                   ফিচারগুলো দেখুন
@@ -590,8 +590,8 @@ export default function Home() {
                       placeholder="you@example.com"
                       autoComplete="email"
                     />
-                    <button className="btn" type="submit">
-                      ডাউনলোড
+                    <button className="btn btn-pulse" type="submit">
+                      <span className="btn-arrow">↓</span> ডাউনলোড
                     </button>
                   </div>
                   {error && <p className="form-error">{error}</p>}
