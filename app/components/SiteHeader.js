@@ -11,12 +11,12 @@ export default function SiteHeader() {
             height={300}
           />
         </a>
-        <nav className="nav-links" aria-label="মূল নেভিগেশন">
-          <a href="/">হোম</a>
-          <a href="/#plugins">প্লাগইন</a>
-          <a href="/user-guide">ব্যবহারের গাইড</a>
-          <a href="/install-guide">ইনস্টল</a>
-          <a href="/plugins/creative-shelf#faq">জিজ্ঞাসা</a>
+        <nav className="nav-links" aria-label="Main navigation">
+          <a href="/">Home</a>
+          <a href="/#plugins">Plugins</a>
+          <a href="/user-guide">User Guide</a>
+          <a href="/install-guide">Install</a>
+          <a href="/plugins/creative-shelf#faq">FAQ</a>
         </nav>
       </div>
     </header>
