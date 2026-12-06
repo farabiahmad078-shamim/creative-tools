@@ -25,6 +25,7 @@ export default function SiteFooter({ showGuides = false }) {
             <a href="/#plugins">Plugins</a>
             <a href="/#how">How it works</a>
             <a href="/#faq">FAQ</a>
+            <a href="/admin">Admin</a>
           </nav>
           {showGuides && (
             <>

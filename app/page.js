@@ -1,7 +1,39 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
+import ProductCard from "./components/ProductCard";
+import { BUILT_IN_PRODUCT, fetchProducts } from "../lib/products";
 
 export default function Home() {
+  /* First paint shows the built-in Creative Shelf (same as before);
+     when Firebase is configured the live product list replaces it. */
+  const [products, setProducts] = useState([BUILT_IN_PRODUCT]);
+  const [fresh, setFresh] = useState(false);
+  const slugsRef = useRef([BUILT_IN_PRODUCT.slug]);
+
+  useEffect(() => {
+    let alive = true;
+    fetchProducts().then((list) => {
+      if (!alive) return;
+      /* Only re-render when the live list actually differs from the
+         fallback — same single Creative Shelf means no flash, and
+         Firestore cards animate in with card-in (Reveal.js only
+         observes elements present on mount). */
+      const newSlugs = list.map((p) => p.slug);
+      if (newSlugs.join("|") !== slugsRef.current.join("|")) {
+        slugsRef.current = newSlugs;
+        setProducts(list);
+        setFresh(true);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   return (
     <>
       <SiteHeader />
@@ -36,12 +68,15 @@ export default function Home() {
               </a>
             </div>
             <p className="trust">
-              <b>1 plugin</b> · <b>Windows 10 / 11</b>
+              <b>
+                {products.length} plugin{products.length === 1 ? "" : "s"}
+              </b>{" "}
+              · <b>Windows 10 / 11</b>
             </p>
           </div>
         </section>
 
-        {/* PLUGINS GRID — one real card now, built to hold more later */}
+        {/* PLUGINS GRID — live from Firestore, built-in fallback */}
         <section className="section" id="plugins">
           <div className="wrap">
             <p className="kicker reveal">প্লাগইন</p>
@@ -52,69 +87,9 @@ export default function Home() {
             </p>
 
             <div className="plugins-grid">
-              <article className="product-card reveal">
-                <a
-                  className="product-card-img"
-                  href="/plugins/creative-shelf"
-                  aria-label="Creative Shelf — বিস্তারিত দেখুন"
-                >
-                  <img
-                    src="/images/hero-panel.jpg"
-                    alt="Premiere Pro-র ভেতরে Creative Shelf প্যানেল — অডিও আর ভিডিও কার্ডের শেলফ"
-                    width={1920}
-                    height={1280}
-                    loading="lazy"
-                  />
-                  <span className="product-badge-free">ফ্রি</span>
-                </a>
-                <div className="product-card-body">
-                  <div className="product-card-head">
-                    <img
-                      className="product-logo"
-                      src="/creative-shelf-logo.png"
-                      alt="Creative Shelf লোগো"
-                      width={56}
-                      height={56}
-                    />
-                    <div>
-                      <h3>
-                        <a href="/plugins/creative-shelf">Creative Shelf</a>
-                      </h3>
-                      <span className="product-version">
-                        v3.0.15 · Premiere Pro + After Effects
-                      </span>
-                    </div>
-                  </div>
-                  <p>
-                    SFX, বি-রোল, অ্যাসেট আর নোট — সব এক শেলফে, Adobe-র
-                    ভেতরেই। ফোল্ডার লিংক করুন, কালেকশন সাজান, আর টাইমলাইন
-                    না ছেড়েই কাজ করুন।
-                  </p>
-                  <div className="product-chips">
-                    <span>SFX লাইব্রেরি</span>
-                    <span>V-Roll কালেকশন</span>
-                    <span>Creative Notes</span>
-                    <span>Text FX ও গ্রেডিয়েন্ট</span>
-                  </div>
-                  <p className="product-meta">
-                    Windows 10 / 11 · অ্যাকাউন্ট বা সাবস্ক্রিপশন লাগে না
-                  </p>
-                  <div className="product-card-actions">
-                    <a
-                      className="btn btn-pulse"
-                      href="/plugins/creative-shelf#download"
-                    >
-                      <span className="btn-arrow">↓</span> ফ্রি ডাউনলোড
-                    </a>
-                    <a
-                      className="btn btn-ghost"
-                      href="/plugins/creative-shelf"
-                    >
-                      বিস্তারিত দেখুন →
-                    </a>
-                  </div>
-                </div>
-              </article>
+              {products.map((product, i) => (
+                <ProductCard key={product.slug} product={product} fresh={fresh} index={i} />
+              ))}
             </div>
           </div>
         </section>

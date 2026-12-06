@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
+import { BUILT_IN_PRODUCT, recordDownloadEmail } from "../../../lib/products";
+import { firebaseConfigured } from "../../../lib/firebase";
 
 const DOWNLOAD_URL = "https://github.com/farabiahmad078-shamim/creative-tools/releases/download/v3.0.15/Creative-Shelf-v3.0.15.zip";
 const SHA256 =
@@ -36,6 +38,9 @@ export default function Home() {
     } catch {
       // ignore storage failures
     }
+    /* Save the email to Firestore when configured — best effort,
+       never blocks the download. */
+    recordDownloadEmail(value, BUILT_IN_PRODUCT);
     setDone(true);
     const a = document.createElement("a");
     a.href = DOWNLOAD_URL;
@@ -544,8 +549,9 @@ export default function Home() {
                 </p>
                 <p className="fineprint">
                   ডাউনলোড এখনই শুরু হবে। নতুন ভার্সনের খবর পেতে ইমেইল দিন।
-                  আপনার ইমেইল আপাতত শুধু এই ব্রাউজারেই সংরক্ষণ করা হয় — এই
-                  পেজ থেকে কোনো ইমেইল পাঠানো হয় না।
+                  {firebaseConfigured
+                    ? " আপনার ইমেইলটি অ্যাডমিন প্যানেলে সংরক্ষণ করা হবে — নতুন ভার্সনের খবর জানাতেই শুধু ব্যবহার করা হবে।"
+                    : " আপনার ইমেইল আপাতত শুধু এই ব্রাউজারেই সংরক্ষণ করা হয় — এই পেজ থেকে কোনো ইমেইল পাঠানো হয় না।"}
                 </p>
               </div>
               <div>
@@ -576,8 +582,10 @@ export default function Home() {
                       <a href={DOWNLOAD_URL} download>
                         জিপটি আবার ডাউনলোড করতে এখানে ক্লিক করুন
                       </a>
-                      । আপনার ইমেইল শুধু এই ডিভাইসেই সংরক্ষণ করা হয়েছে —
-                      এখনো কোনো ইমেইল পাঠানো হয়নি।
+                      ।{" "}
+                      {firebaseConfigured
+                        ? "আপনার ইমেইলটি সংরক্ষণ করা হয়েছে — নতুন ভার্সনের খবর জানাতেই শুধু ব্যবহার করা হবে।"
+                        : "আপনার ইমেইল শুধু এই ডিভাইসেই সংরক্ষণ করা হয়েছে — এখনো কোনো ইমেইল পাঠানো হয়নি।"}
                       <p style={{ margin: "10px 0 0", color: "var(--muted)" }}>
                         ডাউনলোডের সাথে গাইড দুটোও রাখুন — খুলে প্রিন্ট বা PDF
                         হিসেবে সেভ করে নিতে পারবেন।

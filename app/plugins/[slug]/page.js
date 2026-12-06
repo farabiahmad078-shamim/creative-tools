@@ -1,0 +1,247 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+
+import SiteHeader from "../../components/SiteHeader";
+import SiteFooter from "../../components/SiteFooter";
+import { fetchProductBySlug, recordDownloadEmail } from "../../../lib/products";
+import { firebaseConfigured } from "../../../lib/firebase";
+
+/* Generic product page — renders any product the admin adds in
+   Firestore. /plugins/creative-shelf is a separate static page and
+   always wins for that slug; this page handles everything else. */
+export default function ProductDetail() {
+  const params = useParams();
+  const slug = params?.slug;
+  const [product, setProduct] = useState(null);
+  const [state, setState] = useState("loading"); // loading | ready | missing
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (!slug) return;
+    let alive = true;
+    fetchProductBySlug(slug).then((p) => {
+      if (!alive) return;
+      if (p) {
+        setProduct(p);
+        setState("ready");
+      } else {
+        setState("missing");
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("ct-email");
+      if (saved) setEmail(saved);
+    } catch {
+      // localStorage may be unavailable; the download still works.
+    }
+  }, []);
+
+  function handleDownload(e) {
+    e.preventDefault();
+    const value = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      setError("সঠিক ইমেইল ঠিকানা দিন।");
+      return;
+    }
+    setError("");
+    try {
+      window.localStorage.setItem("ct-email", value);
+    } catch {
+      // ignore storage failures
+    }
+    /* Save the email to Firestore when configured — best effort,
+       never blocks the download. */
+    recordDownloadEmail(value, product);
+    setDone(true);
+    const a = document.createElement("a");
+    a.href = product.downloadUrl;
+    a.download = "";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  return (
+    <>
+      <SiteHeader />
+      <main>
+        {state === "loading" && (
+          <section className="section">
+            <div className="wrap">
+              <p className="section-sub">লোড হচ্ছে…</p>
+            </div>
+          </section>
+        )}
+
+        {state === "missing" && (
+          <section className="section">
+            <div className="wrap">
+              <p className="kicker">পাওয়া যায়নি</p>
+              <h2>এই প্লাগইনটি খুঁজে পাওয়া যায়নি</h2>
+              <p className="section-sub">
+                ঠিকানাটি ভুল হতে পারে, বা প্রোডাক্টটি আর স্টোরে নেই।
+              </p>
+              <p>
+                <a className="btn btn-ghost" href="/#plugins">
+                  ← সব প্লাগইন দেখুন
+                </a>
+              </p>
+            </div>
+          </section>
+        )}
+
+        {state === "ready" && product && (
+          <>
+            {/* HERO */}
+            <section className="hero">
+              <div className="wrap hero-grid">
+                <div>
+                  <a className="back-link" href="/#plugins">← সব প্লাগইন</a>
+                  <span className="pill">
+                    <b>{product.badge || product.priceText || "নতুন"}</b> — {product.name}{" "}
+                    {product.version || ""}
+                  </span>
+                  <div className="hero-product">
+                    {product.logoUrl && (
+                      <img src={product.logoUrl} alt={`${product.name} লোগো`} width={56} height={56} />
+                    )}
+                    <div>
+                      <b>{product.name}</b>
+                      <span>{product.versionLine || product.version || ""}</span>
+                    </div>
+                  </div>
+                  <h1>{product.tagline || product.name}</h1>
+                  <p className="lede">{product.description || ""}</p>
+                  <div className="hero-cta">
+                    <a className="btn btn-pulse" href="#download">
+                      <span className="btn-arrow">↓</span> {product.name} ডাউনলোড করুন
+                      {product.priceText ? ` — ${product.priceText}` : ""}
+                    </a>
+                    <a className="btn btn-ghost" href="#features">
+                      ফিচারগুলো দেখুন
+                    </a>
+                  </div>
+                  {product.meta && (
+                    <p className="trust">
+                      <b>{product.meta}</b>
+                    </p>
+                  )}
+                </div>
+
+                <figure className="hero-img reveal" aria-label={`${product.name}-এর প্রিভিউ`}>
+                  <img
+                    src={product.imageUrl || "/images/hero-panel.jpg"}
+                    alt={`${product.name} — প্রিভিউ`}
+                    width={1920}
+                    height={1280}
+                  />
+                  <figcaption>{product.name} — প্রিভিউ</figcaption>
+                </figure>
+              </div>
+            </section>
+
+            {/* FEATURES */}
+            <section className="section" id="features">
+              <div className="wrap">
+                <p className="kicker reveal">ফিচার</p>
+                <h2 className="reveal">{product.name}-এ যা যা আছে</h2>
+                <div className="features-grid">
+                  {(product.features || []).map((feature, i) => (
+                    <article className="feature-card reveal" key={feature}>
+                      <div className="feature-body">
+                        <span className="feature-num">{String(i + 1).padStart(2, "০")}</span>
+                        <h3>{feature}</h3>
+                      </div>
+                    </article>
+                  ))}
+                  {(!product.features || product.features.length === 0) && (
+                    <p className="section-sub">এই প্রোডাক্টের ফিচারের তালিকা এখনো যোগ করা হয়নি।</p>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            {/* DOWNLOAD */}
+            <section className="section" id="download" style={{ paddingTop: 0 }}>
+              <div className="wrap">
+                <div className="download-box reveal">
+                  <div>
+                    <p className="kicker">ডাউনলোড</p>
+                    <h2>
+                      {product.name} {product.version || ""} নিন
+                    </h2>
+                    <p>{product.description || ""}</p>
+                    <p className="fineprint">
+                      ডাউনলোড এখনই শুরু হবে। নতুন ভার্সনের খবর পেতে ইমেইল
+                      দিন।
+                      {firebaseConfigured
+                        ? " আপনার ইমেইলটি অ্যাডমিন প্যানেলে সংরক্ষণ করা হবে — নতুন ভার্সনের খবর জানাতেই শুধু ব্যবহার করা হবে।"
+                        : " আপনার ইমেইল আপাতত শুধু এই ব্রাউজারেই সংরক্ষণ করা হয় — এই পেজ থেকে কোনো ইমেইল পাঠানো হয় না।"}
+                    </p>
+                  </div>
+                  <div>
+                    <form onSubmit={handleDownload} noValidate>
+                      <label htmlFor="ct-email" style={{ fontWeight: 700, fontSize: 14 }}>
+                        আপনার ইমেইল
+                      </label>
+                      <div className="form-row">
+                        <input
+                          id="ct-email"
+                          type="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="you@example.com"
+                          autoComplete="email"
+                        />
+                        <button className="btn btn-pulse" type="submit">
+                          <span className="btn-arrow">↓</span> ডাউনলোড
+                        </button>
+                      </div>
+                      {error && <p className="form-error">{error}</p>}
+                      {done && (
+                        <div className="form-ok">
+                          আপনার ডাউনলোড শুরু হয়েছে। শুরু না হলে{" "}
+                          <a href={product.downloadUrl} download>
+                            ফাইলটি আবার ডাউনলোড করতে এখানে ক্লিক করুন
+                          </a>
+                          ।
+                          <p style={{ margin: "10px 0 0", color: "var(--muted)" }}>
+                            ডাউনলোডের সাথে গাইড দুটোও রাখুন — খুলে প্রিন্ট বা PDF
+                            হিসেবে সেভ করে নিতে পারবেন।
+                          </p>
+                          <div className="guide-cta">
+                            <a className="btn btn-ghost" href="/install-guide">
+                              ইনস্টলেশন গাইড দেখুন
+                            </a>
+                            <a className="btn btn-ghost" href="/user-guide">
+                              ব্যবহারের গাইড দেখুন
+                            </a>
+                          </div>
+                        </div>
+                      )}
+                    </form>
+                    <p className="fineprint">
+                      {product.priceText ? `${product.priceText} · ` : ""}
+                      {product.meta || ""}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+      <SiteFooter showGuides />
+    </>
+  );
+}
