@@ -182,6 +182,7 @@ export default function Home() {
                   />
                 </div>
                 <div className="feature-body">
+                  <span className="feature-num">০১</span>
                   <span className="feature-tag">SFX · Premiere Pro</span>
                   <h3>SFX লাইব্রেরি</h3>
                   <p>
@@ -206,6 +207,7 @@ export default function Home() {
                   />
                 </div>
                 <div className="feature-body">
+                  <span className="feature-num">০২</span>
                   <span className="feature-tag">V-Roll / B-Roll · কালেকশন</span>
                   <h3>V-Roll / B-Roll কালেকশন</h3>
                   <p>
@@ -232,6 +234,7 @@ export default function Home() {
                   />
                 </div>
                 <div className="feature-body">
+                  <span className="feature-num">০৩</span>
                   <span className="feature-tag">Assets · ফোল্ডার লিংক</span>
                   <h3>Assets — ফাইল কপি নয়, শুধু লিংক</h3>
                   <p>
@@ -257,6 +260,7 @@ export default function Home() {
                   />
                 </div>
                 <div className="feature-body">
+                  <span className="feature-num">০৪</span>
                   <span className="feature-tag">Creative Notes · দুই অ্যাপে একই</span>
                   <h3>Creative Notes — দুই অ্যাপে একই নোট</h3>
                   <p>
@@ -284,6 +288,7 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="feature-body">
+                  <span className="feature-num">০৫</span>
                   <span className="feature-tag">Favorites · Auto Relink</span>
                   <h3>Favorites + Auto Relink</h3>
                   <p>
@@ -314,6 +319,7 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="feature-body">
+                  <span className="feature-num">০৬</span>
                   <span className="feature-tag">After Effects · Text FX</span>
                   <h3>Text FX ও Gradient স্যাম্পল</h3>
                   <p>
@@ -556,10 +562,21 @@ export default function Home() {
               height={28}
             />
             <span>
-              <b style={{ color: "var(--text)" }}>Creative Tools</b> — Made by
-              Shamim Ahmad. Plugins, presets &amp; tools for editors.
+              <b style={{ color: "var(--text)" }}>Creative Tools</b> — Developed
+              by Shamim Ahmad. Plugins, presets &amp; tools for editors.
             </span>
           </div>
+          <a
+            className="fb-link"
+            href="https://www.facebook.com/profile.php?id=100055946050027"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Shamim Ahmad on Facebook"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M13.5 21.9v-7.8h2.6l.4-3h-3V9.1c0-.9.3-1.6 1.6-1.6h1.5V4.8c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4v2.4H7.9v3h2.6v7.8h3z" />
+            </svg>
+          </a>
           <div>
             <a href="#features">Features</a>
             <a href="#how">How it works</a>
