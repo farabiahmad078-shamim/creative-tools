@@ -89,6 +89,7 @@ export default function Admin() {
   const [dataLoading, setDataLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [copiedId, setCopiedId] = useState(null);
+  const [emailPreview, setEmailPreview] = useState(null); // order or null
   const [copiedAll, setCopiedAll] = useState("");
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState(null); // null | "new" | product id
@@ -208,25 +209,124 @@ export default function Admin() {
     }
   }
 
-  /* Ready-to-send delivery message for a confirmed order: the buyer
-     gets the download link in one paste (WhatsApp or email). The link
-     comes from the ordered product, falling back to the built-in one. */
-  async function copyDeliveryMessage(order) {
+  /* Download link for an order: from the ordered product, falling back
+     to the built-in one. */
+  function getDeliveryLink(order) {
     const product = products.find((p) => p.slug === order.productSlug);
-    const link =
+    return (
       product?.downloadUrl ||
       (order.productSlug === BUILT_IN_PRODUCT.slug
         ? BUILT_IN_PRODUCT.downloadUrl
-        : "");
+        : "")
+    );
+  }
+
+  /* Ready-to-send WhatsApp message for a confirmed order: plain text,
+     download link + install guide in one paste. */
+  async function copyDeliveryMessage(order) {
+    const link = getDeliveryLink(order);
     const msg =
-      `আসসালামু আলাইকুম ${order.name || ""}, আপনার অর্ডার কনফার্ম হয়েছে।\n` +
-      `${order.productName || "Creative Shelf"} ডাউনলোড লিংক: ${link}\n` +
-      `ইনস্টল গাইড: https://creative-tools-shamim-ahmad.vercel.app/install-guide`;
+      `আসসালামু আলাইকুম ${order.name || ""}!\n` +
+      `আপনার অর্ডারটি কনফার্ম হয়েছে — ধন্যবাদ।\n\n` +
+      `📦 ${order.productName || "Creative Shelf"}\n` +
+      `⬇️ ডাউনলোড লিংক: ${link}\n` +
+      `📖 ইনস্টল গাইড: https://creative-tools-shamim-ahmad.vercel.app/install-guide\n\n` +
+      `ইনস্টলের আগে Premiere Pro আর After Effects বন্ধ করে নেবেন।\n` +
+      `কোনো সমস্যা হলে এখানেই মেসেজ দিন।\n` +
+      `— Creative Tools`;
     const ok = await copyText(msg);
     if (ok) {
       setCopiedId(`msg-${order.id}`);
       window.setTimeout(
         () => setCopiedId((v) => (v === `msg-${order.id}` ? null : v)),
+        1500
+      );
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* Professional HTML email for a confirmed order: logo, download
+     button, install guide, order summary — inline styles only, so it
+     survives Gmail. Returns { html, text }. */
+  function buildEmailHtml(order) {
+    const link = getDeliveryLink(order);
+    const name = escapeHtml(order.name || "ক্রেতা");
+    const product = escapeHtml(order.productName || "Creative Shelf");
+    const trx = escapeHtml(order.trxId || "—");
+    const amount =
+      typeof order.amountBdt === "number" ? `৳${order.amountBdt}` : "—";
+    const date = escapeHtml(formatDate(order.createdAt));
+    const installGuide =
+      "https://creative-tools-shamim-ahmad.vercel.app/install-guide";
+    const logo =
+      "https://creative-tools-shamim-ahmad.vercel.app/creative-tools-logo-horizontal.png";
+    const html =
+      `<div style="background:#f2f2f7;padding:24px 12px;font-family:Arial,'Segoe UI',sans-serif;">` +
+      `<table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;">` +
+      `<tr><td style="background:#0a0a0f;padding:22px;text-align:center;">` +
+      `<img src="${logo}" width="220" alt="Creative Tools" style="display:block;margin:0 auto;max-width:220px;">` +
+      `</td></tr>` +
+      `<tr><td style="padding:28px 28px 8px;">` +
+      `<h1 style="margin:0 0 12px;font-size:22px;color:#111111;">আসসালামু আলাইকুম ${name},</h1>` +
+      `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#333333;">আপনার অর্ডারটি কনফার্ম হয়েছে — ধন্যবাদ! নিচের বাটনে চাপ দিয়ে ${product} ডাউনলোড করুন।</p>` +
+      `<p style="text-align:center;margin:24px 0;">` +
+      `<a href="${escapeHtml(link)}" style="display:inline-block;background:#7c3aed;color:#ffffff;text-decoration:none;font-size:16px;font-weight:bold;padding:14px 32px;border-radius:10px;">⬇ ডাউনলোড করুন</a>` +
+      `</p>` +
+      `<p style="margin:0 0 16px;font-size:13px;line-height:1.6;color:#666666;text-align:center;">ফাইল: Creative-Shelf-v3.0.15.zip (362 KB) · শুধু Windows<br>বাটন কাজ না করলে এই লিংকটি কপি করে ব্রাউজারে খুলুন:<br><a href="${escapeHtml(link)}" style="color:#7c3aed;word-break:break-all;">${escapeHtml(link)}</a></p>` +
+      `<p style="text-align:center;margin:8px 0 20px;">` +
+      `<a href="${installGuide}" style="display:inline-block;border:1px solid #7c3aed;color:#7c3aed;text-decoration:none;font-size:14px;font-weight:bold;padding:10px 22px;border-radius:10px;">📖 ইনস্টলেশন গাইড দেখুন</a>` +
+      `</p>` +
+      `<table width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7fa;border-radius:10px;">` +
+      `<tr><td style="padding:14px 18px;font-size:14px;color:#555555;">প্রোডাক্ট</td><td style="padding:14px 18px;font-size:14px;color:#111111;text-align:right;font-weight:bold;">${product}</td></tr>` +
+      `<tr><td style="padding:0 18px 14px;font-size:14px;color:#555555;">মূল্য</td><td style="padding:0 18px 14px;font-size:14px;color:#111111;text-align:right;font-weight:bold;">${amount}</td></tr>` +
+      `<tr><td style="padding:0 18px 14px;font-size:14px;color:#555555;">TrxID</td><td style="padding:0 18px 14px;font-size:14px;color:#111111;text-align:right;">${trx}</td></tr>` +
+      `<tr><td style="padding:0 18px 14px;font-size:14px;color:#555555;">তারিখ</td><td style="padding:0 18px 14px;font-size:14px;color:#111111;text-align:right;">${date}</td></tr>` +
+      `</table>` +
+      `<p style="margin:20px 0 4px;font-size:13px;line-height:1.6;color:#666666;">ইনস্টলের আগে Premiere Pro আর After Effects বন্ধ করে নেবেন। কোনো সমস্যা হলে এই মেইলের উত্তর দিন।</p>` +
+      `</td></tr>` +
+      `<tr><td style="padding:16px 28px 22px;border-top:1px solid #eeeeee;text-align:center;font-size:12px;color:#999999;">Creative Tools · shamimahmad.assdi@gmail.com</td></tr>` +
+      `</table></div>`;
+    const text =
+      `আসসালামু আলাইকুম ${order.name || "ক্রেতা"},\n` +
+      `আপনার অর্ডারটি কনফার্ম হয়েছে — ধন্যবাদ!\n\n` +
+      `${order.productName || "Creative Shelf"} ডাউনলোড লিংক: ${link}\n` +
+      `ইনস্টল গাইড: ${installGuide}\n\n` +
+      `প্রোডাক্ট: ${order.productName || "Creative Shelf"}\n` +
+      `মূল্য: ${amount}\n` +
+      `TrxID: ${order.trxId || "—"}\n\n` +
+      `— Creative Tools · shamimahmad.assdi@gmail.com`;
+    return { html, text };
+  }
+
+  /* Copy the email as rich HTML so pasting into Gmail keeps the design
+     (logo, button, colours). Falls back to plain text. */
+  async function copyEmailTemplate(order) {
+    const { html, text } = buildEmailHtml(order);
+    let ok = false;
+    try {
+      if (typeof ClipboardItem !== "undefined") {
+        const item = new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([text], { type: "text/plain" }),
+        });
+        await navigator.clipboard.write([item]);
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+    if (!ok) ok = await copyText(text);
+    if (ok) {
+      setCopiedId(`email-${order.id}`);
+      window.setTimeout(
+        () => setCopiedId((v) => (v === `email-${order.id}` ? null : v)),
         1500
       );
     }
@@ -884,6 +984,55 @@ export default function Admin() {
                     </button>
                   </div>
                   {copiedOrdersAll && <p className="admin-ok">{copiedOrdersAll}</p>}
+                  {emailPreview && (
+                    <div
+                      className="panel"
+                      style={{ margin: "0 0 16px", padding: 16 }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          gap: 12,
+                          marginBottom: 12,
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <b>
+                          ইমেইল প্রিভিউ — {emailPreview.name || emailPreview.email}
+                        </b>
+                        <span style={{ display: "flex", gap: 8 }}>
+                          <button
+                            className="copy-btn"
+                            type="button"
+                            onClick={() => copyEmailTemplate(emailPreview)}
+                          >
+                            {copiedId === `email-${emailPreview.id}`
+                              ? "✓ কপি হয়েছে"
+                              : "ইমেইল কপি"}
+                          </button>
+                          <button
+                            className="copy-btn"
+                            type="button"
+                            onClick={() => setEmailPreview(null)}
+                          >
+                            বন্ধ করুন
+                          </button>
+                        </span>
+                      </div>
+                      <div
+                        style={{
+                          border: "1px solid var(--border)",
+                          borderRadius: 10,
+                          overflow: "hidden",
+                        }}
+                        dangerouslySetInnerHTML={{
+                          __html: buildEmailHtml(emailPreview).html,
+                        }}
+                      />
+                    </div>
+                  )}
                   <div className="admin-table-wrap">
                     <table className="admin-table">
                       <thead>
@@ -952,9 +1101,25 @@ export default function Admin() {
                                 className="copy-btn"
                                 type="button"
                                 onClick={() => copyDeliveryMessage(o)}
-                                title="ডাউনলোড লিংকসহ মেসেজ কপি করুন"
+                                title="WhatsApp-এ পাঠানোর মতো তৈরি মেসেজ কপি করুন"
                               >
-                                {copiedId === `msg-${o.id}` ? "✓ কপি হয়েছে" : "মেসেজ কপি"}
+                                {copiedId === `msg-${o.id}` ? "✓ কপি হয়েছে" : "WhatsApp কপি"}
+                              </button>{" "}
+                              <button
+                                className="copy-btn"
+                                type="button"
+                                onClick={() => copyEmailTemplate(o)}
+                                title="সুন্দর ডিজাইনসহ ইমেইল কপি করুন — Gmail-এ বসালে ডিজাইনসহ যাবে"
+                              >
+                                {copiedId === `email-${o.id}` ? "✓ কপি হয়েছে" : "ইমেইল কপি"}
+                              </button>{" "}
+                              <button
+                                className="copy-btn"
+                                type="button"
+                                onClick={() => setEmailPreview(o)}
+                                title="ইমেইলটা কেমন দেখাবে, আগে দেখে নিন"
+                              >
+                                প্রিভিউ
                               </button>{" "}
                               <button
                                 className="copy-btn danger"
@@ -982,8 +1147,11 @@ export default function Admin() {
                   <p className="fineprint">
                     TrxID যাচাই করে ডাউনলোড লিংক পাঠানোর পর স্ট্যাটাস চেপে
                     “কনফার্মড” করে দিন — তাতে কোন অর্ডার শেষ হয়েছে, দেখা যাবে।
-                    “মেসেজ কপি” চাপলে ডাউনলোড লিংকসহ তৈরি মেসেজ কপি হবে —
-                    WhatsApp বা ইমেইলে বসিয়ে দিলেই হবে।
+                    “WhatsApp কপি” চাপলে WhatsApp-এ পাঠানোর মতো তৈরি মেসেজ
+                    কপি হবে। “ইমেইল কপি” চাপলে লোগো, ডাউনলোড বাটন আর অর্ডারের
+                    বিবরণসহ সুন্দর ইমেইল কপি হবে — Gmail-এ বসালে ডিজাইনসহ
+                    যাবে; “প্রিভিউ” চাপলে পাঠানোর আগে ইমেইলটা কেমন দেখাবে,
+                    দেখে নিতে পারবেন।
                   </p>
                 </section>
               )}

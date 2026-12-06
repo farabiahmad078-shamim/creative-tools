@@ -81,7 +81,7 @@ export default function Checkout() {
     }
     const phoneClean = phone.replace(/[\s-]/g, "");
     if (!/^01[3-9]\d{8}$/.test(phoneClean)) {
-      setError("সঠিক মোবাইল নম্বর দিন (১১ সংখ্যা, 01 দিয়ে শুরু)।");
+      setError("সঠিক WhatsApp নম্বর দিন (১১ সংখ্যা, 01 দিয়ে শুরু)।");
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -212,7 +212,7 @@ export default function Checkout() {
                       />
                     </label>
                     <label className="field">
-                      <span>মোবাইল নম্বর *</span>
+                      <span>WhatsApp নম্বর *</span>
                       <input
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
@@ -220,6 +220,9 @@ export default function Checkout() {
                         inputMode="tel"
                         autoComplete="tel"
                       />
+                      <small style={{ color: "var(--muted)", fontSize: 13 }}>
+                        ডাউনলোড লিংক এই নম্বরে WhatsApp-এ পাঠানো হবে।
+                      </small>
                     </label>
                     <label className="field">
                       <span>ইমেইল *</span>
