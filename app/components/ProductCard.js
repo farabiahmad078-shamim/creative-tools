@@ -5,11 +5,15 @@
    scroll-reveal class (Reveal.js only observes elements present on
    mount, so late cards animate themselves). */
 
+import { isPaidProduct } from "../../lib/products";
+
 export default function ProductCard({ product, fresh = false, index = 0 }) {
   const detailHref = `/plugins/${product.slug}`;
   const img = product.imageUrl || "/images/hero-panel.jpg";
   const chips = (product.features || []).slice(0, 4);
   const style = fresh ? { animationDelay: `${index * 0.09}s` } : undefined;
+  const paid = isPaidProduct(product);
+  const priceText = product.priceText || "ফ্রি";
 
   return (
     <article className={`product-card${fresh ? " card-in" : " reveal"}`} style={style}>
@@ -59,10 +63,15 @@ export default function ProductCard({ product, fresh = false, index = 0 }) {
         )}
         {product.meta && <p className="product-meta">{product.meta}</p>}
         <div className="product-card-actions">
-          <a className="btn btn-pulse" href={`${detailHref}#download`}>
-            <span className="btn-arrow">↓</span>{" "}
-            {product.priceText === "ফ্রি" ? "ফ্রি ডাউনলোড" : "ডাউনলোড"}
-          </a>
+          {paid ? (
+            <a className="btn btn-pulse" href={`${detailHref}/checkout`}>
+              কিনুন — {priceText}
+            </a>
+          ) : (
+            <a className="btn btn-pulse" href={`${detailHref}#download`}>
+              <span className="btn-arrow">↓</span> ফ্রি ডাউনলোড
+            </a>
+          )}
           <a className="btn btn-ghost" href={detailHref}>
             বিস্তারিত দেখুন →
           </a>

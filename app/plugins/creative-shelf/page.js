@@ -1,54 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
-import { BUILT_IN_PRODUCT, recordDownloadEmail } from "../../../lib/products";
-import { firebaseConfigured } from "../../../lib/firebase";
 
-const DOWNLOAD_URL = "https://github.com/farabiahmad078-shamim/creative-tools/releases/download/v3.0.15/Creative-Shelf-v3.0.15.zip";
 const SHA256 =
   "372BC1AA1B2CC621DC4EA6B15A0D3A906077D16CB2810C5BC9C349D2C12BB635";
 
+/* Creative Shelf is a paid product (৳৪৯, manual bKash) — there is no
+   free download form on this page anymore. Buying happens at
+   /plugins/creative-shelf/checkout; the download link is sent after
+   the TrxID is verified. */
+
 export default function Home() {
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("ct-email");
-      if (saved) setEmail(saved);
-    } catch {
-      // localStorage may be unavailable; the download still works.
-    }
-  }, []);
-
-  function handleDownload(e) {
-    e.preventDefault();
-    const value = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      setError("সঠিক ইমেইল ঠিকানা দিন।");
-      return;
-    }
-    setError("");
-    try {
-      window.localStorage.setItem("ct-email", value);
-    } catch {
-      // ignore storage failures
-    }
-    /* Save the email to Firestore when configured — best effort,
-       never blocks the download. */
-    recordDownloadEmail(value, BUILT_IN_PRODUCT);
-    setDone(true);
-    const a = document.createElement("a");
-    a.href = DOWNLOAD_URL;
-    a.download = "Creative-Shelf-v3.0.15.zip";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  }
 
   return (
     <>
@@ -61,7 +24,7 @@ export default function Home() {
             <div>
               <a className="back-link" href="/#plugins">← সব প্লাগইন</a>
               <span className="pill">
-                <b>নতুন</b> — Creative Shelf v3.0.15 এখন ফ্রি
+                <b>নতুন</b> — Creative Shelf v3.0.15 · মাত্র ৳৪৯
               </span>
               <div className="hero-product">
                 <img
@@ -83,12 +46,12 @@ export default function Home() {
                 Creative Shelf হলো Premiere Pro আর After Effects-এর ভেতরে
                 থাকা একটি প্যানেল। সাউন্ড এফেক্ট, বি-রোল, অ্যাসেট আর নোট —
                 সব এক শেলফে। ফোল্ডার লিংক করুন, কালেকশন সাজান, আর টাইমলাইন
-                না ছেড়েই কাজ করুন। সম্পূর্ণ ফ্রি — অ্যাকাউন্ট বা সাবস্ক্রিপশন
-                লাগে না।
+                না ছেড়েই কাজ করুন। মাত্র ৳৪৯ — একবার কিনলেই চিরদিনের।
+                অ্যাকাউন্ট বা সাবস্ক্রিপশন লাগে না।
               </p>
               <div className="hero-cta">
-                <a className="btn btn-pulse" href="#download">
-                  <span className="btn-arrow">↓</span> Creative Shelf ডাউনলোড করুন — ফ্রি
+                <a className="btn btn-pulse" href="/plugins/creative-shelf/checkout">
+                  কিনুন — ৳৪৯
                 </a>
                 <a className="btn btn-ghost" href="#features">
                   ফিচারগুলো দেখুন
@@ -96,7 +59,7 @@ export default function Home() {
               </div>
               <p className="trust">
                 <b>Windows</b> · Premiere Pro + After Effects ·{" "}
-                <b>চিরদিনের জন্য ফ্রি</b> — Creative Shelf v3.0.15
+                <b>মাত্র ৳৪৯</b> — একবারের পেমেন্ট · Creative Shelf v3.0.15
               </p>
             </div>
 
@@ -126,8 +89,8 @@ export default function Home() {
               <span>টি গ্রেডিয়েন্ট স্যাম্পল — After Effects-এ</span>
             </div>
             <div className="stat">
-              <b>১০০% ফ্রি</b>
-              <span>Creative Shelf v3.0.15</span>
+              <b>৳৪৯</b>
+              <span>একবারের পেমেন্ট · Creative Shelf v3.0.15</span>
             </div>
             <div className="stat">
               <b>Windows</b>
@@ -536,76 +499,47 @@ export default function Home() {
           </div>
         </section>
 
-        {/* DOWNLOAD */}
+        {/* DOWNLOAD — paid: buy via checkout, no free form */}
         <section className="section" id="download" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="download-box reveal">
               <div>
-                <p className="kicker">ফ্রি ডাউনলোড</p>
+                <p className="kicker">কিনুন — ৳৪৯</p>
                 <h2>Creative Shelf v3.0.15 নিন</h2>
                 <p>
-                  Windows-এর জন্য ফ্রি — Premiere Pro + After Effects। জিপের
+                  Windows-এর জন্য — Premiere Pro + After Effects। জিপের
                   ভেতরে ইনস্টলার, বাংলায় ইনস্টল গাইড আর চেকসাম ফাইল আছে।
                 </p>
                 <p className="fineprint">
-                  ডাউনলোড এখনই শুরু হবে। নতুন ভার্সনের খবর পেতে ইমেইল দিন।
-                  {firebaseConfigured
-                    ? " আপনার ইমেইলটি অ্যাডমিন প্যানেলে সংরক্ষণ করা হবে — নতুন ভার্সনের খবর জানাতেই শুধু ব্যবহার করা হবে।"
-                    : " আপনার ইমেইল আপাতত শুধু এই ব্রাউজারেই সংরক্ষণ করা হয় — এই পেজ থেকে কোনো ইমেইল পাঠানো হয় না।"}
+                  bKash-এ Send Money করে অর্ডার করুন — TrxID যাচাই করে
+                  ডাউনলোড লিংক WhatsApp-এ বা ইমেইলে পাঠানো হবে।
                 </p>
               </div>
               <div>
-                <form onSubmit={handleDownload} noValidate>
-                  <label
-                    htmlFor="ct-email"
-                    style={{ fontWeight: 700, fontSize: 14 }}
-                  >
-                    আপনার ইমেইল
-                  </label>
-                  <div className="form-row">
-                    <input
-                      id="ct-email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      autoComplete="email"
-                    />
-                    <button className="btn btn-pulse" type="submit">
-                      <span className="btn-arrow">↓</span> ডাউনলোড
-                    </button>
-                  </div>
-                  {error && <p className="form-error">{error}</p>}
-                  {done && (
-                    <div className="form-ok">
-                      আপনার ডাউনলোড শুরু হয়েছে। শুরু না হলে{" "}
-                      <a href={DOWNLOAD_URL} download>
-                        জিপটি আবার ডাউনলোড করতে এখানে ক্লিক করুন
-                      </a>
-                      ।{" "}
-                      {firebaseConfigured
-                        ? "আপনার ইমেইলটি সংরক্ষণ করা হয়েছে — নতুন ভার্সনের খবর জানাতেই শুধু ব্যবহার করা হবে।"
-                        : "আপনার ইমেইল শুধু এই ডিভাইসেই সংরক্ষণ করা হয়েছে — এখনো কোনো ইমেইল পাঠানো হয়নি।"}
-                      <p style={{ margin: "10px 0 0", color: "var(--muted)" }}>
-                        ডাউনলোডের সাথে গাইড দুটোও রাখুন — খুলে প্রিন্ট বা PDF
-                        হিসেবে সেভ করে নিতে পারবেন।
-                      </p>
-                      <div className="guide-cta">
-                        <a className="btn btn-ghost" href="/install-guide">
-                          ইনস্টলেশন গাইড দেখুন
-                        </a>
-                        <a className="btn btn-ghost" href="/user-guide">
-                          ব্যবহারের গাইড দেখুন
-                        </a>
-                      </div>
-                    </div>
-                  )}
-                </form>
+                <a
+                  className="btn btn-pulse"
+                  href="/plugins/creative-shelf/checkout"
+                  style={{ width: "100%", justifyContent: "center" }}
+                >
+                  কিনুন — ৳৪৯
+                </a>
                 <p className="fineprint">
                   ফাইল: Creative-Shelf-v3.0.15.zip (362 KB) · শুধু Windows ·
                   প্লাগইনের ভেতরে এখনো অটো-আপডেট নেই — নতুন ভার্সনের জন্য এই
                   পেজটি দেখুন।
                 </p>
+                <p style={{ margin: "10px 0 0", color: "var(--muted)" }}>
+                  কেনার আগে গাইড দুটো দেখে নিন — খুলে প্রিন্ট বা PDF হিসেবে
+                  সেভ করে নিতে পারবেন।
+                </p>
+                <div className="guide-cta">
+                  <a className="btn btn-ghost" href="/install-guide">
+                    ইনস্টলেশন গাইড দেখুন
+                  </a>
+                  <a className="btn btn-ghost" href="/user-guide">
+                    ব্যবহারের গাইড দেখুন
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -618,10 +552,11 @@ export default function Home() {
             <h2 className="reveal">প্রশ্নের উত্তর</h2>
             <div className="faq-list">
               <details className="reveal reveal-d1">
-                <summary>Creative Shelf কি সত্যিই ফ্রি?</summary>
+                <summary>Creative Shelf-এর দাম কত?</summary>
                 <p>
-                  হ্যাঁ। Creative Shelf v3.0.15 সম্পূর্ণ ফ্রি — লাইসেন্স কী বা
-                  সাবস্ক্রিপশন নেই।
+                  Creative Shelf v3.0.15-এর দাম মাত্র ৳৪৯ — একবারের পেমেন্ট।
+                  bKash-এ Send Money করে অর্ডার করুন, TrxID যাচাই করে
+                  ডাউনলোড লিংক পাঠানো হবে। লাইসেন্স কী বা সাবস্ক্রিপশন নেই।
                 </p>
               </details>
               <details className="reveal reveal-d2">

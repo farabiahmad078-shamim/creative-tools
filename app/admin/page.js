@@ -82,6 +82,9 @@ export default function Admin() {
   const [tab, setTab] = useState("emails");
   const [emails, setEmails] = useState([]);
   const [products, setProducts] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [orderSearch, setOrderSearch] = useState("");
+  const [copiedOrdersAll, setCopiedOrdersAll] = useState("");
   const [dataLoading, setDataLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [copiedId, setCopiedId] = useState(null);
@@ -134,9 +137,10 @@ export default function Admin() {
     setNotice("");
     try {
       const { collection, getDocs } = await import("firebase/firestore");
-      const [es, ps] = await Promise.all([
+      const [es, ps, os] = await Promise.all([
         getDocs(collection(db, "emails")),
         getDocs(collection(db, "products")),
+        getDocs(collection(db, "orders")),
       ]);
       setEmails(
         es.docs
@@ -147,6 +151,11 @@ export default function Admin() {
         ps.docs
           .map((d) => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (a.order ?? 99) - (b.order ?? 99))
+      );
+      setOrders(
+        os.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => tsMillis(b.createdAt) - tsMillis(a.createdAt))
       );
     } catch {
       setNotice("ডেটা লোড করা যায়নি — Firestore Rules ঠিক আছে কি না দেখুন (FIREBASE-SETUP-BN.md)।");
@@ -232,6 +241,80 @@ export default function Admin() {
     const { doc, deleteDoc } = await import("firebase/firestore");
     await deleteDoc(doc(fb.db, "emails", id));
     setEmails((list) => list.filter((e) => e.id !== id));
+  }
+
+  /* ---- orders tab ---- */
+  const filteredOrders = useMemo(() => {
+    const q = orderSearch.trim().toLowerCase();
+    if (!q) return orders;
+    return orders.filter(
+      (o) =>
+        (o.name || "").toLowerCase().includes(q) ||
+        (o.phone || "").includes(q) ||
+        (o.email || "").toLowerCase().includes(q) ||
+        (o.trxId || "").toLowerCase().includes(q) ||
+        (o.productName || "").toLowerCase().includes(q)
+    );
+  }, [orders, orderSearch]);
+
+  async function copyAllOrders() {
+    const list = filteredOrders.map((o) => o.email).filter(Boolean);
+    if (!list.length) return;
+    const ok = await copyText(list.join(", "));
+    if (ok) {
+      setCopiedOrdersAll(
+        `${list.length}টি ক্রেতার ইমেইল কপি হয়েছে — Gmail-এ BCC-তে বসিয়ে সবাইকে একসাথে মেইল করতে পারবেন।`
+      );
+    }
+  }
+
+  function downloadOrdersCsv() {
+    const rows = [["Name", "Phone", "Email", "TrxID", "Product", "Amount (BDT)", "Status", "Date"]];
+    filteredOrders.forEach((o) =>
+      rows.push([
+        o.name || "",
+        o.phone || "",
+        o.email || "",
+        o.trxId || "",
+        o.productName || o.productSlug || "",
+        o.amountBdt ?? "",
+        o.status || "pending",
+        formatDate(o.createdAt),
+      ])
+    );
+    const csv = rows.map((r) => r.map(csvCell).join(",")).join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "creative-tools-orders.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  async function deleteOrder(id) {
+    if (!window.confirm("এই অর্ডারটি মুছে ফেলবেন?")) return;
+    const fb = await getFirebase();
+    if (!fb) return;
+    const { doc, deleteDoc } = await import("firebase/firestore");
+    await deleteDoc(doc(fb.db, "orders", id));
+    setOrders((list) => list.filter((o) => o.id !== id));
+  }
+
+  async function toggleOrderStatus(order) {
+    const next = order.status === "confirmed" ? "pending" : "confirmed";
+    const fb = await getFirebase();
+    if (!fb) return;
+    try {
+      const { doc, updateDoc } = await import("firebase/firestore");
+      await updateDoc(doc(fb.db, "orders", order.id), { status: next });
+      setOrders((list) =>
+        list.map((o) => (o.id === order.id ? { ...o, status: next } : o))
+      );
+    } catch {
+      setNotice("স্ট্যাটাস বদলানো যায়নি — Firestore Rules দেখুন।");
+    }
   }
 
   /* ---- products tab ---- */
@@ -321,12 +404,30 @@ export default function Admin() {
     const fb = await getFirebase();
     if (!fb) return;
     try {
-      const { collection, addDoc, serverTimestamp } = await import("firebase/firestore");
-      await addDoc(collection(fb.db, "products"), {
-        ...BUILT_IN_PRODUCT,
-        createdAt: serverTimestamp(),
-      });
-      setNotice("Creative Shelf যোগ হয়েছে।");
+      const { collection, doc, addDoc, updateDoc, getDocs, query, where, limit, serverTimestamp } =
+        await import("firebase/firestore");
+      /* If Creative Shelf already exists, update it in place (price
+         ৳৪৯, paid) instead of creating a duplicate. */
+      const snap = await getDocs(
+        query(
+          collection(fb.db, "products"),
+          where("slug", "==", BUILT_IN_PRODUCT.slug),
+          limit(1)
+        )
+      );
+      if (snap.empty) {
+        await addDoc(collection(fb.db, "products"), {
+          ...BUILT_IN_PRODUCT,
+          createdAt: serverTimestamp(),
+        });
+        setNotice("Creative Shelf যোগ হয়েছে।");
+      } else {
+        await updateDoc(doc(fb.db, "products", snap.docs[0].id), {
+          ...BUILT_IN_PRODUCT,
+          updatedAt: serverTimestamp(),
+        });
+        setNotice("Creative Shelf আগেই ছিল — দাম (৳৪৯) সহ আপডেট করা হয়েছে।");
+      }
       await loadData(fb.db);
     } catch {
       setNotice("সেভ করা যায়নি — Firestore Rules দেখুন।");
@@ -420,6 +521,10 @@ export default function Admin() {
                   <span>মোট প্রোডাক্ট</span>
                 </div>
                 <div className="admin-stat">
+                  <b>{orders.length}</b>
+                  <span>মোট অর্ডার</span>
+                </div>
+                <div className="admin-stat">
                   <b>{latest ? formatDate(latest.createdAt).split(" ").slice(0, 3).join(" ") : "—"}</b>
                   <span>সর্বশেষ ডাউনলোড</span>
                 </div>
@@ -444,6 +549,15 @@ export default function Admin() {
                   onClick={() => setTab("products")}
                 >
                   প্রোডাক্ট ({products.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === "orders"}
+                  className={tab === "orders" ? "active" : ""}
+                  onClick={() => setTab("orders")}
+                >
+                  অর্ডার ({orders.length})
                 </button>
               </div>
 
@@ -530,7 +644,7 @@ export default function Admin() {
               {tab === "products" && (
                 <section>
                   <div className="admin-toolbar">
-                    {products.length === 0 && (
+                    {!products.some((p) => p.slug === "creative-shelf") && (
                       <button className="btn" type="button" onClick={seedCreativeShelf}>
                         Creative Shelf যোগ করো
                       </button>
@@ -711,6 +825,101 @@ export default function Admin() {
                       </div>
                     </form>
                   )}
+                </section>
+              )}
+
+              {/* ORDERS TAB — paid bKash orders */}
+              {tab === "orders" && (
+                <section>
+                  <div className="admin-toolbar">
+                    <input
+                      className="admin-search"
+                      type="search"
+                      value={orderSearch}
+                      onChange={(e) => setOrderSearch(e.target.value)}
+                      placeholder="নাম, মোবাইল, ইমেইল বা TrxID দিয়ে খুঁজুন…"
+                      aria-label="অর্ডার খুঁজুন"
+                    />
+                    <button className="btn" type="button" onClick={copyAllOrders} disabled={!filteredOrders.length}>
+                      সব ইমেইল কপি করো ({filteredOrders.length})
+                    </button>
+                    <button className="btn btn-ghost" type="button" onClick={downloadOrdersCsv} disabled={!filteredOrders.length}>
+                      CSV ডাউনলোড
+                    </button>
+                  </div>
+                  {copiedOrdersAll && <p className="admin-ok">{copiedOrdersAll}</p>}
+                  <div className="admin-table-wrap">
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th style={{ width: 48 }}>#</th>
+                          <th>নাম</th>
+                          <th>মোবাইল</th>
+                          <th>ইমেইল</th>
+                          <th>TrxID</th>
+                          <th>প্রোডাক্ট</th>
+                          <th>টাকা</th>
+                          <th>তারিখ</th>
+                          <th>স্ট্যাটাস</th>
+                          <th style={{ width: 120 }}>কপি / মুছুন</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredOrders.map((o, i) => (
+                          <tr key={o.id}>
+                            <td>{i + 1}</td>
+                            <td>{o.name || "—"}</td>
+                            <td>{o.phone || "—"}</td>
+                            <td className="admin-email">{o.email || "—"}</td>
+                            <td>{o.trxId || "—"}</td>
+                            <td>{o.productName || o.productSlug || "—"}</td>
+                            <td>{typeof o.amountBdt === "number" ? `৳${o.amountBdt}` : "—"}</td>
+                            <td>{formatDate(o.createdAt)}</td>
+                            <td>
+                              <button
+                                className="copy-btn"
+                                type="button"
+                                onClick={() => toggleOrderStatus(o)}
+                                title="স্ট্যাটাস বদলাতে চাপ দিন"
+                              >
+                                {o.status === "confirmed" ? "✓ কনফার্মড" : "পেন্ডিং"}
+                              </button>
+                            </td>
+                            <td>
+                              <button
+                                className="copy-btn"
+                                type="button"
+                                onClick={() => copyOne(o.email, `order-${o.id}`)}
+                              >
+                                {copiedId === `order-${o.id}` ? "✓ কপি হয়েছে" : "কপি"}
+                              </button>{" "}
+                              <button
+                                className="copy-btn danger"
+                                type="button"
+                                onClick={() => deleteOrder(o.id)}
+                                aria-label={`${o.name || o.email} অর্ডার মুছুন`}
+                              >
+                                মুছুন
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                        {!filteredOrders.length && (
+                          <tr>
+                            <td colSpan={10} className="admin-empty">
+                              {orders.length === 0
+                                ? "এখনো কোনো অর্ডার আসেনি — প্রথম অর্ডার এখানে দেখা যাবে।"
+                                : "খুঁজে কিছু পাওয়া যায়নি।"}
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="fineprint">
+                    TrxID যাচাই করে ডাউনলোড লিংক পাঠানোর পর স্ট্যাটাস চেপে
+                    “কনফার্মড” করে দিন — তাতে কোন অর্ডার শেষ হয়েছে, দেখা যাবে।
+                  </p>
                 </section>
               )}
             </>

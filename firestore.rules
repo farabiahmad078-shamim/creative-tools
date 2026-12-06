@@ -8,6 +8,9 @@ rules_version = '2';
 // - emails: anyone may CREATE one document (the download form saves the
 //   downloader's email); only the admin can read or delete them.
 //   Nobody may update an email record.
+// - orders: anyone may CREATE one document (the paid checkout form saves
+//   the buyer's order); only the admin can read or delete them, and
+//   only the admin may update one (to mark it confirmed/delivered).
 // - everything else: denied by default.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -25,6 +28,11 @@ service cloud.firestore {
       allow create: if true;
       allow read, delete: if isAdmin();
       allow update: if false;
+    }
+
+    match /orders/{orderId} {
+      allow create: if true;
+      allow read, delete, update: if isAdmin();
     }
 
     match /{document=**} {

@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
-import { fetchProductBySlug, recordDownloadEmail } from "../../../lib/products";
+import { fetchProductBySlug, isPaidProduct, recordDownloadEmail } from "../../../lib/products";
 import { firebaseConfigured } from "../../../lib/firebase";
 
 /* Generic product page — renders any product the admin adds in
@@ -123,10 +123,16 @@ export default function ProductDetail() {
                   <h1>{product.tagline || product.name}</h1>
                   <p className="lede">{product.description || ""}</p>
                   <div className="hero-cta">
-                    <a className="btn btn-pulse" href="#download">
-                      <span className="btn-arrow">↓</span> {product.name} ডাউনলোড করুন
-                      {product.priceText ? ` — ${product.priceText}` : ""}
-                    </a>
+                    {isPaidProduct(product) ? (
+                      <a className="btn btn-pulse" href={`/plugins/${product.slug}/checkout`}>
+                        কিনুন — {product.priceText || "৳৪৯"}
+                      </a>
+                    ) : (
+                      <a className="btn btn-pulse" href="#download">
+                        <span className="btn-arrow">↓</span> {product.name} ডাউনলোড করুন
+                        {product.priceText ? ` — ${product.priceText}` : ""}
+                      </a>
+                    )}
                     <a className="btn btn-ghost" href="#features">
                       ফিচারগুলো দেখুন
                     </a>
@@ -176,20 +182,40 @@ export default function ProductDetail() {
               <div className="wrap">
                 <div className="download-box reveal">
                   <div>
-                    <p className="kicker">ডাউনলোড</p>
+                    <p className="kicker">
+                      {isPaidProduct(product) ? `কিনুন — ${product.priceText || "৳৪৯"}` : "ডাউনলোড"}
+                    </p>
                     <h2>
                       {product.name} {product.version || ""} নিন
                     </h2>
                     <p>{product.description || ""}</p>
-                    <p className="fineprint">
-                      ডাউনলোড এখনই শুরু হবে। নতুন ভার্সনের খবর পেতে ইমেইল
-                      দিন।
-                      {firebaseConfigured
-                        ? " আপনার ইমেইলটি অ্যাডমিন প্যানেলে সংরক্ষণ করা হবে — নতুন ভার্সনের খবর জানাতেই শুধু ব্যবহার করা হবে।"
-                        : " আপনার ইমেইল আপাতত শুধু এই ব্রাউজারেই সংরক্ষণ করা হয় — এই পেজ থেকে কোনো ইমেইল পাঠানো হয় না।"}
-                    </p>
+                    {isPaidProduct(product) ? (
+                      <p className="fineprint">
+                        bKash-এ Send Money করে অর্ডার করুন — TrxID যাচাই করে
+                        ডাউনলোড লিংক WhatsApp-এ বা ইমেইলে পাঠানো হবে।
+                      </p>
+                    ) : (
+                      <p className="fineprint">
+                        ডাউনলোড এখনই শুরু হবে। নতুন ভার্সনের খবর পেতে ইমেইল
+                        দিন।
+                        {firebaseConfigured
+                          ? " আপনার ইমেইলটি অ্যাডমিন প্যানেলে সংরক্ষণ করা হবে — নতুন ভার্সনের খবর জানাতেই শুধু ব্যবহার করা হবে।"
+                          : " আপনার ইমেইল আপাতত শুধু এই ব্রাউজারেই সংরক্ষণ করা হয় — এই পেজ থেকে কোনো ইমেইল পাঠানো হয় না।"}
+                      </p>
+                    )}
                   </div>
                   <div>
+                    {isPaidProduct(product) ? (
+                      <>
+                        <a
+                          className="btn btn-pulse"
+                          href={`/plugins/${product.slug}/checkout`}
+                          style={{ width: "100%", justifyContent: "center" }}
+                        >
+                          কিনুন — {product.priceText || "৳৪৯"}
+                        </a>
+                      </>
+                    ) : (
                     <form onSubmit={handleDownload} noValidate>
                       <label htmlFor="ct-email" style={{ fontWeight: 700, fontSize: 14 }}>
                         আপনার ইমেইল
@@ -230,6 +256,7 @@ export default function ProductDetail() {
                         </div>
                       )}
                     </form>
+                    )}
                     <p className="fineprint">
                       {product.priceText ? `${product.priceText} · ` : ""}
                       {product.meta || ""}
