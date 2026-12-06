@@ -226,13 +226,12 @@ export default function Admin() {
   async function copyDeliveryMessage(order) {
     const link = getDeliveryLink(order);
     const msg =
-      `আসসালামু আলাইকুম ${order.name || ""}!\n` +
-      `আপনার অর্ডারটি কনফার্ম হয়েছে — ধন্যবাদ।\n\n` +
+      `আসসালামু আলাইকুম প্রিয় ভাই!\n` +
+      `Creative Tools থেকে ${order.productName || "Creative Shelf"} কিনেছেন — আপনার আস্থা আর ভালোবাসার জন্য আন্তরিক ধন্যবাদ ও কৃতজ্ঞতা।\n\n` +
       `📦 ${order.productName || "Creative Shelf"}\n` +
-      `⬇️ ডাউনলোড লিংক: ${link}\n` +
-      `📖 ইনস্টল গাইড: https://creative-tools-shamim-ahmad.vercel.app/install-guide\n\n` +
+      `⬇️ ডাউনলোড লিংক: ${link}\n\n` +
       `ইনস্টলের আগে Premiere Pro আর After Effects বন্ধ করে নেবেন।\n` +
-      `কোনো সমস্যা হলে এখানেই মেসেজ দিন।\n` +
+      `কোনো সমস্যা হলে এখানেই মেসেজ দিন — সাহায্য করতে পাশে আছি।\n` +
       `— Creative Tools`;
     const ok = await copyText(msg);
     if (ok) {
@@ -275,7 +274,9 @@ export default function Admin() {
       `</td></tr>` +
       `<tr><td style="padding:28px 28px 8px;">` +
       `<h1 style="margin:0 0 12px;font-size:22px;color:#111111;">আসসালামু আলাইকুম ${name},</h1>` +
-      `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#333333;">আপনার অর্ডারটি কনফার্ম হয়েছে — ধন্যবাদ! নিচের বাটনে চাপ দিয়ে ${product} ডাউনলোড করুন।</p>` +
+      `<p style="margin:0 0 6px;font-size:15px;line-height:1.7;color:#333333;">Creative Tools থেকে ${product} কেনার জন্য আন্তরিক ধন্যবাদ ও কৃতজ্ঞতা। আপনার আস্থাই আমাদের সবচেয়ে বড় পাওয়া।</p>` +
+      `<p style="margin:0 0 16px;font-size:13px;line-height:1.6;color:#7c3aed;font-weight:bold;">Thank you for your purchase!</p>` +
+      `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#333333;">আপনার অর্ডারটি কনফার্ম হয়েছে। নিচের বাটনে চাপ দিয়ে ডাউনলোড করুন।</p>` +
       `<p style="text-align:center;margin:24px 0;">` +
       `<a href="${escapeHtml(link)}" style="display:inline-block;background:#7c3aed;color:#ffffff;text-decoration:none;font-size:16px;font-weight:bold;padding:14px 32px;border-radius:10px;">⬇ ডাউনলোড করুন</a>` +
       `</p>` +
@@ -295,7 +296,9 @@ export default function Admin() {
       `</table></div>`;
     const text =
       `আসসালামু আলাইকুম ${order.name || "ক্রেতা"},\n` +
-      `আপনার অর্ডারটি কনফার্ম হয়েছে — ধন্যবাদ!\n\n` +
+      `Creative Tools থেকে ${order.productName || "Creative Shelf"} কেনার জন্য আন্তরিক ধন্যবাদ ও কৃতজ্ঞতা। আপনার আস্থাই আমাদের সবচেয়ে বড় পাওয়া।\n` +
+      `Thank you for your purchase!\n\n` +
+      `আপনার অর্ডারটি কনফার্ম হয়েছে।\n\n` +
       `${order.productName || "Creative Shelf"} ডাউনলোড লিংক: ${link}\n` +
       `ইনস্টল গাইড: ${installGuide}\n\n` +
       `প্রোডাক্ট: ${order.productName || "Creative Shelf"}\n` +
