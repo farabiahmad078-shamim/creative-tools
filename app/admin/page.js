@@ -905,8 +905,27 @@ export default function Admin() {
                           <tr key={o.id}>
                             <td>{i + 1}</td>
                             <td>{o.name || "—"}</td>
-                            <td>{o.phone || "—"}</td>
-                            <td className="admin-email">{o.email || "—"}</td>
+                            <td>
+                              {/^01[3-9]\d{8}$/.test((o.phone || "").replace(/[\s-]/g, "")) ? (
+                                <a
+                                  href={`https://wa.me/88${(o.phone || "").replace(/[\s-]/g, "")}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title="WhatsApp-এ মেসেজ পাঠান"
+                                >
+                                  {o.phone}
+                                </a>
+                              ) : (
+                                o.phone || "—"
+                              )}
+                            </td>
+                            <td className="admin-email">
+                              {o.email ? (
+                                <a href={`mailto:${o.email}`}>{o.email}</a>
+                              ) : (
+                                "—"
+                              )}
+                            </td>
                             <td>{o.trxId || "—"}</td>
                             <td>{o.productName || o.productSlug || "—"}</td>
                             <td>{typeof o.amountBdt === "number" ? `৳${o.amountBdt}` : "—"}</td>
