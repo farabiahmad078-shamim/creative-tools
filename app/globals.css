@@ -75,17 +75,18 @@ img { max-width: 100%; }
 section { scroll-margin-top: 96px; }
 
 /* ---------- reveal animation (scroll) — snappy, CSS-only ---------- */
-.reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 .reveal.visible { opacity: 1; transform: translateY(0); }
 /* Stagger delays for card grids — applied as reveal-d1/d2/d3 in markup. */
-.reveal-d1 { transition-delay: 0.08s; }
-.reveal-d2 { transition-delay: 0.16s; }
-.reveal-d3 { transition-delay: 0.24s; }
+.reveal-d1 { transition-delay: 0.05s; }
+.reveal-d2 { transition-delay: 0.1s; }
+.reveal-d3 { transition-delay: 0.15s; }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
   .reveal-d1, .reveal-d2, .reveal-d3 { transition-delay: 0s; }
   html { scroll-behavior: auto; }
-  .hero h1 .grad, .store-hero::before { animation: none; }
+  .hero h1 .grad, .hero-fx i { animation: none; }
+  .store-hero .kicker, .store-hero h1, .store-hero .lede, .store-hero .hero-cta, .store-hero .trust { animation: none; }
   .btn::after, .btn-pulse { animation: none; }
 }
 
@@ -199,20 +200,69 @@ section { scroll-margin-top: 96px; }
 
 /* ---------- store hero (compact) ---------- */
 .store-hero { position: relative; padding: 72px 0 56px; overflow: hidden; }
-/* Slow-drifting glow orb behind the hero — pure CSS, transform only. */
-.store-hero::before {
-  content: ""; position: absolute; z-index: 0;
-  width: 520px; height: 520px; right: -140px; top: -180px;
-  background: radial-gradient(circle, rgba(123, 92, 240, 0.24), rgba(47, 165, 238, 0.08) 45%, transparent 68%);
-  filter: blur(48px); pointer-events: none;
-  animation: orb-drift 14s ease-in-out infinite alternate;
+/* Layered animated backdrop — 3 drifting gradient orbs + a faint
+   grid, all CSS-only, transform/opacity only (GPU-friendly).
+   Orbs sit behind the text (z-index 0) and fade to transparent,
+   so contrast stays high. */
+.hero-fx { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.hero-fx .fx-orb { position: absolute; display: block; border-radius: 50%; filter: blur(64px); will-change: transform; }
+.fx-a {
+  width: 560px; height: 560px; right: -160px; top: -200px;
+  background: radial-gradient(circle, rgba(123, 92, 240, 0.34), rgba(123, 92, 240, 0) 68%);
+  animation: fx-drift-a 16s ease-in-out infinite alternate;
 }
-@keyframes orb-drift {
-  from { transform: translate(0, 0) scale(1); }
-  to { transform: translate(-36px, 28px) scale(1.06); }
+.fx-b {
+  width: 460px; height: 460px; left: -150px; bottom: -230px;
+  background: radial-gradient(circle, rgba(47, 165, 238, 0.28), rgba(47, 165, 238, 0) 68%);
+  animation: fx-drift-b 13s ease-in-out -6s infinite alternate;
 }
+.fx-c {
+  width: 300px; height: 300px; right: 16%; top: 34%;
+  background: radial-gradient(circle, rgba(117, 241, 202, 0.2), rgba(117, 241, 202, 0) 68%);
+  animation: fx-drift-c 10s ease-in-out -3s infinite alternate;
+}
+@keyframes fx-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-48px, 36px, 0) scale(1.07); }
+}
+@keyframes fx-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.05); }
+  to { transform: translate3d(40px, -30px, 0) scale(1); }
+}
+@keyframes fx-drift-c {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-28px, -24px, 0) scale(1.12); }
+}
+/* Faint blueprint grid, fading out toward the edges — static, no motion. */
+.fx-grid {
+  position: absolute; inset: 0; display: block;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 85% at 50% 28%, #000 25%, transparent 75%);
+  mask-image: radial-gradient(ellipse 90% 85% at 50% 28%, #000 25%, transparent 75%);
+}
+/* Hero content rises in immediately on load — quick stagger, no JS wait. */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.store-hero .kicker, .store-hero h1, .store-hero .lede,
+.store-hero .hero-cta, .store-hero .trust {
+  animation: hero-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.store-hero h1 { animation-delay: 0.06s; }
+.store-hero .lede { animation-delay: 0.12s; }
+.store-hero .hero-cta { animation-delay: 0.18s; }
+.store-hero .trust { animation-delay: 0.24s; }
 .store-hero-inner { max-width: 760px; position: relative; z-index: 1; }
-.store-hero h1 { font-size: clamp(34px, 5.5vw, 54px); }
+.store-hero h1 {
+  font-size: clamp(34px, 5.5vw, 54px);
+  /* Fixed two-line break: "Edit Faster — Everything" / "in One Place."
+     The <br> handles desktop; on mobile it hides and text flows. */
+  max-width: 700px; text-wrap: balance;
+}
 .store-hero .lede { max-width: 60ch; }
 
 /* ---------- plugins grid + product card (reusable for future plugins) ---------- */
@@ -240,7 +290,7 @@ section { scroll-margin-top: 96px; }
   opacity: 1; transform: scaleX(1);
 }
 .product-card-img { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--border); }
-.product-card-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.product-card-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
 .product-card:hover .product-card-img img { transform: scale(1.03); }
 .product-badge-free {
   position: absolute; top: 14px; right: 14px;
@@ -286,7 +336,7 @@ section { scroll-margin-top: 96px; }
   background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   /* Slow, subtle gradient pan — the headline stays alive without shouting. */
-  animation: grad-pan 9s ease-in-out infinite alternate;
+  animation: grad-pan 8s ease-in-out infinite alternate;
 }
 @keyframes grad-pan {
   from { background-position: 0% 50%; }
@@ -347,7 +397,7 @@ section { scroll-margin-top: 96px; }
 }
 .feature-card:hover { transform: translateY(-5px); border-color: rgba(123, 92, 240, 0.55); box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45), 0 0 36px rgba(123, 92, 240, 0.16), 0 0 24px rgba(117, 241, 202, 0.06); }
 .feature-img { aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--border); }
-.feature-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.feature-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
 .feature-card:hover .feature-img img { transform: scale(1.03); }
 .feature-body { padding: 24px 26px 26px; }
 .feature-body h3 { margin: 0 0 8px; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
@@ -513,6 +563,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .section:last-of-type { padding-bottom: 40px; }
   .hero { padding: 56px 0 44px; }
   .hero h1 { font-size: 34px; }
+  /* Desktop-only headline break hides on mobile — text flows naturally. */
+  .hero-break { display: none; }
   .lede { font-size: 16px; }
   .feature-body { padding: 20px; }
   .download-box { padding: 24px 20px; }

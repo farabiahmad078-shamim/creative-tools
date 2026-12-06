@@ -9,10 +9,17 @@ export default function Home() {
       <main>
         {/* STORE HERO — short, the store first */}
         <section className="hero store-hero">
+          {/* Animated backdrop: 3 drifting orbs + faint grid (CSS-only). */}
+          <div className="hero-fx" aria-hidden="true">
+            <i className="fx-orb fx-a" />
+            <i className="fx-orb fx-b" />
+            <i className="fx-orb fx-c" />
+            <span className="fx-grid" />
+          </div>
           <div className="wrap store-hero-inner">
-            <p className="kicker reveal">Plugins, Presets &amp; Tools for Editors</p>
+            <p className="kicker">Plugins, Presets &amp; Tools for Editors</p>
             <h1>
-              Edit Faster — Everything{" "}
+              Edit Faster — Everything <br className="hero-break" />
               <span className="grad">in One Place.</span>
             </h1>
             <p className="lede">
