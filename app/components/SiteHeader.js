@@ -52,6 +52,7 @@ export default function SiteHeader() {
             alt="Creative Tools"
             width={1200}
             height={300}
+            fetchpriority="high"
           />
         </a>
         <button

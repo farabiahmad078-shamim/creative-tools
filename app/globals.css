@@ -100,9 +100,9 @@ section { scroll-margin-top: 96px; }
 }
 /* Once the page scrolls, the header firms up: stronger edge + soft shadow. */
 .nav.scrolled {
-  background: rgba(10, 10, 15, 0.86);
-  border-bottom-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  background: rgba(10, 10, 15, 0.9);
+  border-bottom-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
 }
 .nav-inner {
   display: flex; align-items: center; gap: 28px;
@@ -217,6 +217,8 @@ section { scroll-margin-top: 96px; }
 
 /* ---------- plugins grid + product card (reusable for future plugins) ---------- */
 .plugins-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+/* With a single plugin the card centres instead of leaving an empty column. */
+.plugins-grid:has(> :only-child) { grid-template-columns: minmax(320px, 560px); justify-content: center; }
 .product-card {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); overflow: hidden;
