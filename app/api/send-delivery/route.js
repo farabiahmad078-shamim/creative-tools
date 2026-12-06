@@ -49,28 +49,66 @@ export async function POST(req) {
     return Response.json({ ok: false, error: "rate-limited" }, { status: 429 });
   }
 
-  /* Verify the Firebase ID token belongs to the admin. */
+  /* Verify the Firebase ID token belongs to the admin. Primary:
+     Google tokeninfo (email + aud must match). Fallback: Identity
+     Toolkit accounts:lookup, which validates the same token against
+     this project's API key — covers tokeninfo quirks where it
+     returns no email/aud for a valid token. */
+  let authed = false;
   try {
     const check = await fetch(
       `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`
     );
     const info = await check.json();
     if (
-      !info?.email ||
-      info.email !== ADMIN_EMAIL ||
-      info.aud !== process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID
+      info?.email &&
+      info.email === ADMIN_EMAIL &&
+      info.aud === process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID
     ) {
+      authed = true;
+    } else {
       console.error(
         "[send-delivery] unauthorized: email=",
         info?.email || "(none)",
         "aud=",
-        info?.aud || "(none)"
+        info?.aud || "(none)",
+        "tokeninfo-error=",
+        info?.error || info?.error_description || "(none)"
       );
-      return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
     }
   } catch {
     console.error("[send-delivery] token-check-failed");
-    return Response.json({ ok: false, error: "token-check-failed" }, { status: 502 });
+  }
+  if (!authed) {
+    try {
+      const lookup = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(
+          process.env.NEXT_PUBLIC_FIREBASE_API_KEY || ""
+        )}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken }),
+        }
+      );
+      const data = await lookup.json();
+      const found = (data?.users || []).find((u) => u?.email === ADMIN_EMAIL);
+      if (found) {
+        authed = true;
+      } else {
+        console.error(
+          "[send-delivery] unauthorized (lookup): users=",
+          JSON.stringify((data?.users || []).map((u) => u?.email || "?")),
+          "lookup-error=",
+          data?.error?.message || "(none)"
+        );
+      }
+    } catch {
+      console.error("[send-delivery] lookup-failed");
+    }
+  }
+  if (!authed) {
+    return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
 
   if (!process.env.RESEND_API_KEY) {

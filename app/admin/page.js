@@ -804,7 +804,11 @@ export default function Admin() {
       const user = fb?.auth?.currentUser;
       if (!user) return { ok: false, attached: false };
       const { getIdToken } = await import("firebase/auth");
-      const idToken = await user.getIdToken();
+      /* Force a fresh token on every send click: a cached token can
+         go stale (expired / revoked session) and Google's tokeninfo
+         then returns no email/aud at all — which is exactly the
+         "লগইন যাচাই হয়নি" failure seen in the logs. */
+      const idToken = await user.getIdToken(true);
       const res = await fetch("/api/send-delivery", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
