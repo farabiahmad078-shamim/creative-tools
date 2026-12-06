@@ -1,4 +1,6 @@
 import PrintButton from "../components/PrintButton";
+import SiteHeader from "../components/SiteHeader";
+import SiteFooter from "../components/SiteFooter";
 
 export const metadata = {
   description:
@@ -9,23 +11,7 @@ export const metadata = {
 export default function UserGuide() {
   return (
     <>
-      <header className="nav">
-        <div className="wrap nav-inner">
-          <a className="brand" href="/">
-            <img
-              className="brand-logo"
-              src="/creative-tools-logo.png"
-              alt="Creative Tools logo"
-              width={36}
-              height={36}
-            />
-            Creative Tools <small>এডিটরদের জন্য</small>
-          </a>
-          <a className="btn btn-nav" href="/#download" style={{ marginLeft: "auto" }}>
-            ডাউনলোড — ফ্রি
-          </a>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="guide-page">
         <div className="wrap">
@@ -244,7 +230,7 @@ export default function UserGuide() {
               <a className="btn btn-ghost" href="/install-guide">
                 ইনস্টলেশন গাইড পড়ুন →
               </a>
-              <a className="btn" href="/#download">
+              <a className="btn" href="/plugins/creative-shelf#download">
                 Creative Shelf ডাউনলোড করুন — ফ্রি
               </a>
             </div>
@@ -252,29 +238,7 @@ export default function UserGuide() {
         </div>
       </main>
 
-      <footer className="footer">
-        <div className="wrap footer-inner">
-          <div className="footer-brand">
-            <img
-              className="brand-logo"
-              src="/creative-tools-logo.png"
-              alt="Creative Tools লোগো"
-              width={28}
-              height={28}
-            />
-            <span>
-              <b style={{ color: "var(--text)" }}>Creative Tools</b> — Developed
-              by Shamim Ahmad. Plugins, presets &amp; tools for editors.
-            </span>
-          </div>
-          <div>
-            <a href="/">Home</a>
-            <a href="/install-guide">Install Guide</a>
-            <a href="/user-guide">User Guide</a>
-            <a href="/#download">Download</a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
