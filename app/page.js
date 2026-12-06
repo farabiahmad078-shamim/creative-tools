@@ -5,12 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import ProductCard from "./components/ProductCard";
-import { BUILT_IN_PRODUCT, fetchProducts } from "../lib/products";
+import { BUILT_IN_PRODUCT, campaignIsLive, fetchCampaigns, fetchProducts } from "../lib/products";
 
 export default function Home() {
   /* First paint shows the built-in Creative Shelf (same as before);
      when Firebase is configured the live product list replaces it. */
   const [products, setProducts] = useState([BUILT_IN_PRODUCT]);
+  const [campaigns, setCampaigns] = useState([]);
   const [fresh, setFresh] = useState(false);
   const slugsRef = useRef([BUILT_IN_PRODUCT.slug]);
 
@@ -29,10 +30,18 @@ export default function Home() {
         setFresh(true);
       }
     });
+    /* Live campaigns (festival discounts / free offers) — public read. */
+    fetchCampaigns().then((list) => {
+      if (alive) setCampaigns(list.filter((c) => campaignIsLive(c)));
+    });
     return () => {
       alive = false;
     };
   }, []);
+
+  function liveCampaignFor(slug) {
+    return campaigns.find((c) => c.productSlug === slug) || null;
+  }
 
   return (
     <>
@@ -88,7 +97,7 @@ export default function Home() {
 
             <div className="plugins-grid">
               {products.map((product, i) => (
-                <ProductCard key={product.slug} product={product} fresh={fresh} index={i} />
+                <ProductCard key={product.slug} product={product} campaign={liveCampaignFor(product.slug)} fresh={fresh} index={i} />
               ))}
             </div>
           </div>

@@ -5,15 +5,19 @@
    scroll-reveal class (Reveal.js only observes elements present on
    mount, so late cards animate themselves). */
 
-import { isPaidProduct } from "../../lib/products";
+import { getEffectivePrice, isPaidProduct } from "../../lib/products";
 
-export default function ProductCard({ product, fresh = false, index = 0 }) {
+export default function ProductCard({ product, campaign = null, fresh = false, index = 0 }) {
   const detailHref = `/plugins/${product.slug}`;
   const img = product.imageUrl || "/images/hero-panel.jpg";
   const chips = (product.features || []).slice(0, 4);
   const style = fresh ? { animationDelay: `${index * 0.09}s` } : undefined;
   const paid = isPaidProduct(product);
-  const priceText = product.priceText || "ফ্রি";
+  /* Live campaign (if any) decides the shown price — free beats
+     percent; without a campaign the product's own price stands. */
+  const effective = getEffectivePrice(product, campaign ? [campaign] : []);
+  const priceText = effective.priceText;
+  const discounted = effective.type !== "normal";
 
   return (
     <article className={`product-card${fresh ? " card-in" : " reveal"}`} style={style}>
@@ -29,8 +33,8 @@ export default function ProductCard({ product, fresh = false, index = 0 }) {
           height={1280}
           loading="lazy"
         />
-        {(product.badge || product.priceText) && (
-          <span className="product-badge-free">{product.badge || product.priceText}</span>
+        {(product.badge || priceText) && (
+          <span className="product-badge-free">{priceText}</span>
         )}
       </a>
       <div className="product-card-body">
@@ -62,10 +66,24 @@ export default function ProductCard({ product, fresh = false, index = 0 }) {
           </div>
         )}
         {product.meta && <p className="product-meta">{product.meta}</p>}
+        {discounted && (
+          <p className="campaign-line">
+            <span className="campaign-title">🎉 {effective.campaignTitle}</span>
+            <span className="campaign-price">
+              <span className="price-old">{effective.originalPriceText}</span>
+              {priceText}
+              {effective.type === "percent" ? ` (${effective.percent}% ছাড়)` : " — ফ্রি!"}
+            </span>
+          </p>
+        )}
         <div className="product-card-actions">
-          {paid ? (
+          {paid && effective.priceBdt > 0 ? (
             <a className="btn btn-pulse" href={`${detailHref}/checkout`}>
               কিনুন — {priceText}
+            </a>
+          ) : paid ? (
+            <a className="btn btn-pulse" href={`${detailHref}/checkout`}>
+              <span className="btn-arrow">↓</span> ফ্রি ডাউনলোড
             </a>
           ) : (
             <a className="btn btn-pulse" href={`${detailHref}#download`}>

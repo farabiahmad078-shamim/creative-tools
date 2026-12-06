@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
-import { fetchProductBySlug, isPaidProduct, recordDownloadEmail } from "../../../lib/products";
+import { fetchCampaigns, fetchProductBySlug, getEffectivePrice, isPaidProduct, recordDownloadEmail } from "../../../lib/products";
 import { firebaseConfigured } from "../../../lib/firebase";
 
 /* Generic product page — renders any product the admin adds in
@@ -16,6 +16,7 @@ export default function ProductDetail() {
   const slug = params?.slug;
   const [product, setProduct] = useState(null);
   const [state, setState] = useState("loading"); // loading | ready | missing
+  const [campaigns, setCampaigns] = useState([]);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -32,10 +33,18 @@ export default function ProductDetail() {
         setState("missing");
       }
     });
+    fetchCampaigns().then((list) => {
+      if (alive) setCampaigns(list);
+    });
     return () => {
       alive = false;
     };
   }, [slug]);
+
+  /* Live campaign (if any) decides the shown price. */
+  const effective = getEffectivePrice(product, campaigns);
+  const priceText = effective.priceText;
+  const discounted = effective.type !== "normal";
 
   useEffect(() => {
     try {
@@ -108,8 +117,15 @@ export default function ProductDetail() {
                 <div>
                   <a className="back-link" href="/#plugins">← সব প্লাগইন</a>
                   <span className="pill">
-                    <b>{product.badge || product.priceText || "নতুন"}</b> — {product.name}{" "}
+                    <b>{discounted ? effective.campaignTitle : product.badge || priceText || "নতুন"}</b> — {product.name}{" "}
                     {product.version || ""}
+                    {discounted && (
+                      <>
+                        {" "}·{" "}
+                        <span className="price-old">{effective.originalPriceText}</span>
+                        {priceText}
+                      </>
+                    )}
                   </span>
                   <div className="hero-product">
                     {product.logoUrl && (
@@ -123,20 +139,30 @@ export default function ProductDetail() {
                   <h1>{product.tagline || product.name}</h1>
                   <p className="lede">{product.description || ""}</p>
                   <div className="hero-cta">
-                    {isPaidProduct(product) ? (
+                    {isPaidProduct(product) && effective.priceBdt > 0 ? (
                       <a className="btn btn-pulse" href={`/plugins/${product.slug}/checkout`}>
-                        কিনুন — {product.priceText || "৳৪৯"}
+                        কিনুন — {priceText}
                       </a>
                     ) : (
                       <a className="btn btn-pulse" href="#download">
                         <span className="btn-arrow">↓</span> {product.name} ডাউনলোড করুন
-                        {product.priceText ? ` — ${product.priceText}` : ""}
+                        {priceText && priceText !== "ফ্রি" ? ` — ${priceText}` : ""}
                       </a>
                     )}
                     <a className="btn btn-ghost" href="#features">
                       ফিচারগুলো দেখুন
                     </a>
                   </div>
+                  {discounted && (
+                    <p className="campaign-line">
+                      <span className="campaign-title">🎉 {effective.campaignTitle}</span>
+                      <span className="campaign-price">
+                        <span className="price-old">{effective.originalPriceText}</span>
+                        {priceText}
+                        {effective.type === "percent" ? ` (${effective.percent}% ছাড়)` : " — ফ্রি!"}
+                      </span>
+                    </p>
+                  )}
                   {product.meta && (
                     <p className="trust">
                       <b>{product.meta}</b>
@@ -183,16 +209,28 @@ export default function ProductDetail() {
                 <div className="download-box reveal">
                   <div>
                     <p className="kicker">
-                      {isPaidProduct(product) ? `কিনুন — ${product.priceText || "৳৪৯"}` : "ডাউনলোড"}
+                      {isPaidProduct(product) && effective.priceBdt > 0
+                        ? discounted
+                          ? `${effective.campaignTitle} — ${priceText}`
+                          : `কিনুন — ${priceText}`
+                        : "ডাউনলোড"}
                     </p>
                     <h2>
                       {product.name} {product.version || ""} নিন
                     </h2>
                     <p>{product.description || ""}</p>
-                    {isPaidProduct(product) ? (
+                    {isPaidProduct(product) && effective.priceBdt > 0 ? (
                       <p className="fineprint">
                         bKash-এ Send Money করে অর্ডার করুন — TrxID যাচাই করে
                         ডাউনলোড লিংক WhatsApp-এ বা ইমেইলে পাঠানো হবে।
+                        {discounted && (
+                          <>
+                            {" "}
+                            এখন {effective.campaignTitle} চলছে —{" "}
+                            <span className="price-old">{effective.originalPriceText}</span>
+                            {priceText}।
+                          </>
+                        )}
                       </p>
                     ) : (
                       <p className="fineprint">
@@ -205,14 +243,14 @@ export default function ProductDetail() {
                     )}
                   </div>
                   <div>
-                    {isPaidProduct(product) ? (
+                    {isPaidProduct(product) && effective.priceBdt > 0 ? (
                       <>
                         <a
                           className="btn btn-pulse"
                           href={`/plugins/${product.slug}/checkout`}
                           style={{ width: "100%", justifyContent: "center" }}
                         >
-                          কিনুন — {product.priceText || "৳৪৯"}
+                          কিনুন — {priceText}
                         </a>
                       </>
                     ) : (
@@ -258,7 +296,7 @@ export default function ProductDetail() {
                     </form>
                     )}
                     <p className="fineprint">
-                      {product.priceText ? `${product.priceText} · ` : ""}
+                      {priceText ? `${priceText} · ` : ""}
                       {product.meta || ""}
                     </p>
                   </div>

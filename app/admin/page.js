@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import { ADMIN_EMAIL, firebaseConfigured, getFirebase } from "../../lib/firebase";
-import { BUILT_IN_PRODUCT, normalise, slugify } from "../../lib/products";
+import { BUILT_IN_PRODUCT, campaignIsLive, normalise, normaliseCampaign, slugify } from "../../lib/products";
 import { buildDeliveryEmail } from "../../lib/email";
 
 /* Admin panel — /admin. Firebase Auth (email + password) gates entry,
@@ -40,6 +40,38 @@ function tsMillis(t) {
   } catch {
     return 0;
   }
+}
+
+const EMPTY_CAMPAIGN_FORM = {
+  title: "",
+  productSlug: "creative-shelf",
+  type: "percent",
+  percent: 10,
+  startsAt: "",
+  endsAt: "",
+  active: true,
+};
+
+const EMPTY_OFFER_FORM = {
+  email: "",
+  productSlug: "creative-shelf",
+  type: "percent",
+  percent: 10,
+  note: "",
+};
+
+/* ms → datetime-local input value (YYYY-MM-DDTHH:mm). */
+function toLocalInput(ms) {
+  if (!ms) return "";
+  const d = new Date(ms);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function formatMs(ms) {
+  if (!ms) return "—";
+  const d = new Date(ms);
+  return `${d.toLocaleDateString("bn-BD", { day: "numeric", month: "short", year: "numeric" })} ${d.toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })}`;
 }
 
 function formatDate(t) {
@@ -85,6 +117,13 @@ export default function Admin() {
   const [emails, setEmails] = useState([]);
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [campaigns, setCampaigns] = useState([]);
+  const [offers, setOffers] = useState([]);
+  const [editingCampaign, setEditingCampaign] = useState(null); // null | "new" | id
+  const [campaignForm, setCampaignForm] = useState(EMPTY_CAMPAIGN_FORM);
+  const [savingCampaign, setSavingCampaign] = useState(false);
+  const [offerForm, setOfferForm] = useState(EMPTY_OFFER_FORM);
+  const [savingOffer, setSavingOffer] = useState(false);
   const [orderSearch, setOrderSearch] = useState("");
   const [copiedOrdersAll, setCopiedOrdersAll] = useState("");
   const [dataLoading, setDataLoading] = useState(false);
@@ -140,10 +179,12 @@ export default function Admin() {
     setNotice("");
     try {
       const { collection, getDocs } = await import("firebase/firestore");
-      const [es, ps, os] = await Promise.all([
+      const [es, ps, os, cs, ofs] = await Promise.all([
         getDocs(collection(db, "emails")),
         getDocs(collection(db, "products")),
         getDocs(collection(db, "orders")),
+        getDocs(collection(db, "campaigns")),
+        getDocs(collection(db, "offers")),
       ]);
       setEmails(
         es.docs
@@ -157,6 +198,16 @@ export default function Admin() {
       );
       setOrders(
         os.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => tsMillis(b.createdAt) - tsMillis(a.createdAt))
+      );
+      setCampaigns(
+        cs.docs
+          .map((d) => normaliseCampaign(d))
+          .sort((a, b) => (b.startsAt || 0) - (a.startsAt || 0))
+      );
+      setOffers(
+        ofs.docs
           .map((d) => ({ id: d.id, ...d.data() }))
           .sort((a, b) => tsMillis(b.createdAt) - tsMillis(a.createdAt))
       );
@@ -700,6 +751,170 @@ export default function Admin() {
     }
   }
 
+  /* ---- campaigns + personal offers tab ---- */
+  const productOptions = products.length ? products : [BUILT_IN_PRODUCT];
+
+  function startNewCampaign() {
+    setEditingCampaign("new");
+    setCampaignForm(EMPTY_CAMPAIGN_FORM);
+    setNotice("");
+  }
+
+  function startEditCampaign(c) {
+    setEditingCampaign(c.id);
+    setCampaignForm({
+      title: c.title || "",
+      productSlug: c.productSlug || "creative-shelf",
+      type: c.type || "percent",
+      percent: c.percent || 10,
+      startsAt: toLocalInput(c.startsAt),
+      endsAt: toLocalInput(c.endsAt),
+      active: c.active !== false,
+    });
+    setNotice("");
+  }
+
+  function setCampaignField(key, value) {
+    setCampaignForm((f) => ({ ...f, [key]: value }));
+  }
+
+  async function saveCampaign(e) {
+    e.preventDefault();
+    if (!campaignForm.title.trim() || !campaignForm.productSlug.trim()) {
+      setNotice("ক্যাম্পেইনের শিরোনাম আর প্রোডাক্ট — দুটোই দিতে হবে।");
+      return;
+    }
+    if (
+      campaignForm.type === "percent" &&
+      !(Number(campaignForm.percent) > 0 && Number(campaignForm.percent) <= 100)
+    ) {
+      setNotice("ছাড়ের শতাংশ ১ থেকে ১০০-এর মধ্যে দিন।");
+      return;
+    }
+    setSavingCampaign(true);
+    setNotice("");
+    try {
+      const fb = await getFirebase();
+      if (!fb) throw new Error("no-firebase");
+      const { collection, doc, addDoc, updateDoc, Timestamp, serverTimestamp } =
+        await import("firebase/firestore");
+      const data = {
+        title: campaignForm.title.trim(),
+        productSlug: campaignForm.productSlug.trim(),
+        type: campaignForm.type,
+        percent:
+          campaignForm.type === "percent"
+            ? Math.min(100, Math.max(1, Number(campaignForm.percent) || 0))
+            : 0,
+        startsAt: campaignForm.startsAt
+          ? Timestamp.fromDate(new Date(campaignForm.startsAt))
+          : null,
+        endsAt: campaignForm.endsAt
+          ? Timestamp.fromDate(new Date(campaignForm.endsAt))
+          : null,
+        active: !!campaignForm.active,
+        updatedAt: serverTimestamp(),
+      };
+      if (editingCampaign === "new") {
+        await addDoc(collection(fb.db, "campaigns"), {
+          ...data,
+          createdAt: serverTimestamp(),
+        });
+        setNotice("ক্যাম্পেইন যোগ হয়েছে — স্টোরে এখনই দেখা যাবে।");
+      } else {
+        await updateDoc(doc(fb.db, "campaigns", editingCampaign), data);
+        setNotice("ক্যাম্পেইন আপডেট হয়েছে।");
+      }
+      setEditingCampaign(null);
+      await loadData(fb.db);
+    } catch {
+      setNotice("সেভ করা যায়নি — ইন্টারনেট বা Firestore Rules দেখুন।");
+    }
+    setSavingCampaign(false);
+  }
+
+  async function toggleCampaign(c) {
+    const fb = await getFirebase();
+    if (!fb) return;
+    try {
+      const { doc, updateDoc } = await import("firebase/firestore");
+      await updateDoc(doc(fb.db, "campaigns", c.id), { active: !c.active });
+      setCampaigns((list) =>
+        list.map((x) => (x.id === c.id ? { ...x, active: !c.active } : x))
+      );
+    } catch {
+      setNotice("বদলানো যায়নি — Firestore Rules দেখুন।");
+    }
+  }
+
+  async function deleteCampaign(id, title) {
+    if (!window.confirm(`"${title}" ক্যাম্পেইনটি মুছে ফেলবেন?`)) return;
+    const fb = await getFirebase();
+    if (!fb) return;
+    const { doc, deleteDoc } = await import("firebase/firestore");
+    await deleteDoc(doc(fb.db, "campaigns", id));
+    setCampaigns((list) => list.filter((c) => c.id !== id));
+  }
+
+  function setOfferField(key, value) {
+    setOfferForm((f) => ({ ...f, [key]: value }));
+  }
+
+  async function saveOffer(e) {
+    e.preventDefault();
+    const cleanEmail = offerForm.email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setNotice("সঠিক ইমেইল ঠিকানা দিন।");
+      return;
+    }
+    if (!offerForm.productSlug.trim()) {
+      setNotice("প্রোডাক্ট বেছে নিন।");
+      return;
+    }
+    if (
+      offerForm.type === "percent" &&
+      !(Number(offerForm.percent) > 0 && Number(offerForm.percent) <= 100)
+    ) {
+      setNotice("ছাড়ের শতাংশ ১ থেকে ১০০-এর মধ্যে দিন।");
+      return;
+    }
+    setSavingOffer(true);
+    setNotice("");
+    try {
+      const fb = await getFirebase();
+      if (!fb) throw new Error("no-firebase");
+      const { collection, addDoc, serverTimestamp } = await import("firebase/firestore");
+      await addDoc(collection(fb.db, "offers"), {
+        email: cleanEmail,
+        productSlug: offerForm.productSlug.trim(),
+        type: offerForm.type,
+        percent:
+          offerForm.type === "percent"
+            ? Math.min(100, Math.max(1, Number(offerForm.percent) || 0))
+            : 0,
+        note: offerForm.note.trim(),
+        createdAt: serverTimestamp(),
+      });
+      setNotice(
+        `অফার যোগ হয়েছে — ${cleanEmail} এই ইমেইল দিয়ে চেকআউটে “যাচাই করুন” চাপলেই ছাড় পাবে।`
+      );
+      setOfferForm(EMPTY_OFFER_FORM);
+      await loadData(fb.db);
+    } catch {
+      setNotice("সেভ করা যায়নি — ইন্টারনেট বা Firestore Rules দেখুন।");
+    }
+    setSavingOffer(false);
+  }
+
+  async function deleteOffer(id, email) {
+    if (!window.confirm(`"${email}"-এর অফারটি মুছে ফেলবেন?`)) return;
+    const fb = await getFirebase();
+    if (!fb) return;
+    const { doc, deleteDoc } = await import("firebase/firestore");
+    await deleteDoc(doc(fb.db, "offers", id));
+    setOffers((list) => list.filter((o) => o.id !== id));
+  }
+
   const latest = emails.length ? emails[0] : null;
 
   return (
@@ -824,6 +1039,15 @@ export default function Admin() {
                   onClick={() => setTab("orders")}
                 >
                   অর্ডার ({orders.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === "campaigns"}
+                  className={tab === "campaigns" ? "active" : ""}
+                  onClick={() => setTab("campaigns")}
+                >
+                  ক্যাম্পেইন ({campaigns.length})
                 </button>
               </div>
 
@@ -1344,6 +1568,300 @@ export default function Admin() {
                     “কনফার্মড” করার পর “ইনভয়েস” বাটন আসবে — চাপলে PDF
                     ইনভয়েস খুলবে, প্রিন্ট করে PDF সেভ করে ইমেইলের সাথে
                     পাঠিয়ে দিন।
+                  </p>
+                </section>
+              )}
+
+              {/* CAMPAIGNS TAB — festival discounts + personal offers */}
+              {tab === "campaigns" && (
+                <section>
+                  <h3 style={{ marginTop: 0 }}>ক্যাম্পেইন (ছাড় / ফ্রি)</h3>
+                  <p className="section-sub">
+                    নির্দিষ্ট দিন বা উৎসবে সবাইকে ছাড় বা ফ্রি দিন — ক্যাম্পেইন
+                    চালু থাকলে দাম আপনা-আপনি কমে যাবে, আর প্রোডাক্ট কার্ডে
+                    অফারটি দেখা যাবে। সময় শেষ হলে দাম আগের মতো হয়ে যাবে।
+                  </p>
+                  <div className="admin-toolbar">
+                    <button className="btn" type="button" onClick={startNewCampaign}>
+                      + নতুন ক্যাম্পেইন
+                    </button>
+                  </div>
+
+                  {editingCampaign && (
+                    <form className="admin-form panel" onSubmit={saveCampaign}>
+                      <h3>{editingCampaign === "new" ? "নতুন ক্যাম্পেইন" : "ক্যাম্পেইন এডিট"}</h3>
+                      <div className="admin-form-grid">
+                        <label className="field">
+                          <span>শিরোনাম * (যেমন: ঈদ অফার)</span>
+                          <input
+                            value={campaignForm.title}
+                            onChange={(e) => setCampaignField("title", e.target.value)}
+                            placeholder="ঈদ অফার"
+                          />
+                        </label>
+                        <label className="field">
+                          <span>প্রোডাক্ট *</span>
+                          <select
+                            value={campaignForm.productSlug}
+                            onChange={(e) => setCampaignField("productSlug", e.target.value)}
+                          >
+                            {productOptions.map((p) => (
+                              <option key={p.slug} value={p.slug}>
+                                {p.name} ({p.slug})
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="field">
+                          <span>ধরন *</span>
+                          <select
+                            value={campaignForm.type}
+                            onChange={(e) => setCampaignField("type", e.target.value)}
+                          >
+                            <option value="percent">শতাংশ ছাড় (%)</option>
+                            <option value="free">সম্পূর্ণ ফ্রি</option>
+                          </select>
+                        </label>
+                        {campaignForm.type === "percent" && (
+                          <label className="field">
+                            <span>ছাড় (%) *</span>
+                            <input
+                              type="number"
+                              min={1}
+                              max={100}
+                              value={campaignForm.percent}
+                              onChange={(e) => setCampaignField("percent", e.target.value)}
+                            />
+                          </label>
+                        )}
+                        <label className="field">
+                          <span>শুরু (খালি রাখলে এখনই শুরু)</span>
+                          <input
+                            type="datetime-local"
+                            value={campaignForm.startsAt}
+                            onChange={(e) => setCampaignField("startsAt", e.target.value)}
+                          />
+                        </label>
+                        <label className="field">
+                          <span>শেষ (খালি রাখলে শেষ নেই)</span>
+                          <input
+                            type="datetime-local"
+                            value={campaignForm.endsAt}
+                            onChange={(e) => setCampaignField("endsAt", e.target.value)}
+                          />
+                        </label>
+                        <label className="field">
+                          <span>চালু</span>
+                          <select
+                            value={campaignForm.active ? "on" : "off"}
+                            onChange={(e) => setCampaignField("active", e.target.value === "on")}
+                          >
+                            <option value="on">চালু</option>
+                            <option value="off">বন্ধ</option>
+                          </select>
+                        </label>
+                      </div>
+                      <div style={{ display: "flex", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
+                        <button className="btn" type="submit" disabled={savingCampaign}>
+                          {savingCampaign ? "সেভ হচ্ছে…" : "সেভ করুন"}
+                        </button>
+                        <button
+                          className="btn btn-ghost"
+                          type="button"
+                          onClick={() => setEditingCampaign(null)}
+                        >
+                          বাতিল
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  <div className="admin-table-wrap">
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th>শিরোনাম</th>
+                          <th>প্রোডাক্ট</th>
+                          <th>ধরন</th>
+                          <th>শুরু</th>
+                          <th>শেষ</th>
+                          <th>অবস্থা</th>
+                          <th style={{ width: 160 }}>চালু / এডিট / মুছুন</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {campaigns.map((c) => (
+                          <tr key={c.id}>
+                            <td>{c.title || "—"}</td>
+                            <td>{c.productSlug || "—"}</td>
+                            <td>
+                              {c.type === "free" ? "ফ্রি" : `${c.percent}% ছাড়`}
+                            </td>
+                            <td>{c.startsAt ? formatMs(c.startsAt) : "এখনই"}</td>
+                            <td>{c.endsAt ? formatMs(c.endsAt) : "শেষ নেই"}</td>
+                            <td>
+                              {campaignIsLive(c) ? (
+                                <span className="badge-live">● চলছে</span>
+                              ) : (
+                                <span className="badge-off">বন্ধ</span>
+                              )}
+                            </td>
+                            <td>
+                              <button
+                                className="copy-btn"
+                                type="button"
+                                onClick={() => toggleCampaign(c)}
+                              >
+                                {c.active ? "বন্ধ করুন" : "চালু করুন"}
+                              </button>{" "}
+                              <button
+                                className="copy-btn"
+                                type="button"
+                                onClick={() => startEditCampaign(c)}
+                              >
+                                এডিট
+                              </button>{" "}
+                              <button
+                                className="copy-btn danger"
+                                type="button"
+                                onClick={() => deleteCampaign(c.id, c.title)}
+                              >
+                                মুছুন
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                        {!campaigns.length && (
+                          <tr>
+                            <td colSpan={7} className="admin-empty">
+                              এখনো কোনো ক্যাম্পেইন নেই — “+ নতুন ক্যাম্পেইন”
+                              চাপুন।
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <h3 style={{ marginTop: 32 }}>ব্যক্তিগত অফার (ইমেইল দিয়ে)</h3>
+                  <p className="section-sub">
+                    একজনকে ফ্রি, আরেকজনকে ১০% ছাড় — ইমেইল দিয়ে আলাদা অফার
+                    দিন। ক্রেতা চেকআউটে সেই ইমেইল দিয়ে “যাচাই করুন” চাপলেই
+                    ছাড়টি লাগবে। ব্যক্তিগত অফার ক্যাম্পেইনের চেয়ে বেশি
+                    প্রাধান্য পায়।
+                  </p>
+                  <form className="admin-form panel" onSubmit={saveOffer}>
+                    <div className="admin-form-grid">
+                      <label className="field">
+                        <span>ইমেইল *</span>
+                        <input
+                          type="email"
+                          value={offerForm.email}
+                          onChange={(e) => setOfferField("email", e.target.value)}
+                          placeholder="buyer@example.com"
+                          autoComplete="off"
+                        />
+                      </label>
+                      <label className="field">
+                        <span>প্রোডাক্ট *</span>
+                        <select
+                          value={offerForm.productSlug}
+                          onChange={(e) => setOfferField("productSlug", e.target.value)}
+                        >
+                          {productOptions.map((p) => (
+                            <option key={p.slug} value={p.slug}>
+                              {p.name} ({p.slug})
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="field">
+                        <span>ধরন *</span>
+                        <select
+                          value={offerForm.type}
+                          onChange={(e) => setOfferField("type", e.target.value)}
+                        >
+                          <option value="percent">শতাংশ ছাড় (%)</option>
+                          <option value="free">সম্পূর্ণ ফ্রি</option>
+                        </select>
+                      </label>
+                      {offerForm.type === "percent" && (
+                        <label className="field">
+                          <span>ছাড় (%) *</span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={100}
+                            value={offerForm.percent}
+                            onChange={(e) => setOfferField("percent", e.target.value)}
+                          />
+                        </label>
+                      )}
+                      <label className="field">
+                        <span>নোট (ক্রেতা দেখবে, ঐচ্ছিক)</span>
+                        <input
+                          value={offerForm.note}
+                          onChange={(e) => setOfferField("note", e.target.value)}
+                          placeholder="যেমন: বন্ধুর জন্য বিশেষ ছাড়"
+                        />
+                      </label>
+                    </div>
+                    <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
+                      <button className="btn" type="submit" disabled={savingOffer}>
+                        {savingOffer ? "সেভ হচ্ছে…" : "অফার যোগ করুন"}
+                      </button>
+                    </div>
+                  </form>
+
+                  <div className="admin-table-wrap">
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th>ইমেইল</th>
+                          <th>প্রোডাক্ট</th>
+                          <th>ধরন</th>
+                          <th>নোট</th>
+                          <th>তারিখ</th>
+                          <th style={{ width: 90 }}>মুছুন</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {offers.map((o) => (
+                          <tr key={o.id}>
+                            <td className="admin-email">{o.email || "—"}</td>
+                            <td>{o.productSlug || "—"}</td>
+                            <td>
+                              {o.type === "free" ? "ফ্রি" : `${o.percent}% ছাড়`}
+                            </td>
+                            <td>{o.note || "—"}</td>
+                            <td>{formatDate(o.createdAt)}</td>
+                            <td>
+                              <button
+                                className="copy-btn danger"
+                                type="button"
+                                onClick={() => deleteOffer(o.id, o.email)}
+                              >
+                                মুছুন
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                        {!offers.length && (
+                          <tr>
+                            <td colSpan={6} className="admin-empty">
+                              এখনো কোনো ব্যক্তিগত অফার নেই — উপরের ফর্ম থেকে
+                              যোগ করুন।
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="fineprint">
+                    ফ্রি হলে (ক্যাম্পেইন বা অফার — যেটাই হোক) ক্রেতা শুধু
+                    ইমেইল দিয়ে ডাউনলোড পাবে — কোনো যাচাই লাগে না, কারণ
+                    পেমেন্টের কিছু নেই। ইমেইলটি অ্যাডমিনের Emails ট্যাবে জমা
+                    হয়।
                   </p>
                 </section>
               )}

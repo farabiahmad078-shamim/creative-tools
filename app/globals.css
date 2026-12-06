@@ -1048,3 +1048,59 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .theme-toggle { margin-left: 18px; order: 3; }
   .nav-links { order: 2; }
 }
+
+/* ---------- campaigns + offers ---------- */
+
+/* Struck-through original price next to the discounted one. */
+.price-old {
+  text-decoration: line-through;
+  color: var(--muted-2);
+  font-weight: 400;
+  margin-right: 8px;
+}
+
+/* Campaign banner on cards and detail pages: title + old → new price. */
+.campaign-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--grad-soft);
+  border: 1px solid rgba(124, 58, 237, 0.45);
+  font-size: 14px;
+  font-weight: 700;
+}
+.campaign-line .campaign-title { color: var(--mint); }
+.campaign-line .campaign-price { color: var(--text); }
+
+/* "অফার আছে?" box on the checkout page. */
+.offer-box { margin-bottom: 20px; }
+.offer-box h3 { margin-top: 0; }
+.offer-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.offer-row input { flex: 1; min-width: 200px; }
+.offer-ok {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(167, 219, 60, 0.1);
+  border: 1px solid rgba(167, 219, 60, 0.4);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+.offer-note { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+
+/* Small live/off badges in the admin campaigns table. */
+.badge-live {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  background: rgba(167, 219, 60, 0.14); color: var(--lime);
+  font-size: 12px; font-weight: 800;
+}
+.badge-off {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  background: rgba(255, 138, 128, 0.12); color: var(--muted);
+  font-size: 12px; font-weight: 800;
+}

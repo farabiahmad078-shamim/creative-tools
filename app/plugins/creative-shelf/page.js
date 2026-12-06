@@ -1,7 +1,16 @@
 "use client";
 
+"use client";
+
+import { useEffect, useState } from "react";
+
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
+import {
+  BUILT_IN_PRODUCT,
+  fetchCampaigns,
+  getEffectivePrice,
+} from "../../../lib/products";
 
 const SHA256 =
   "372BC1AA1B2CC621DC4EA6B15A0D3A906077D16CB2810C5BC9C349D2C12BB635";
@@ -12,6 +21,21 @@ const SHA256 =
    the TrxID is verified. */
 
 export default function Home() {
+  /* Live campaign (if any) decides the shown price — without one the
+     base price ৳৪৯ stands. */
+  const [campaigns, setCampaigns] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    fetchCampaigns().then((list) => {
+      if (alive) setCampaigns(list);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const effective = getEffectivePrice(BUILT_IN_PRODUCT, campaigns);
+  const priceText = effective.priceText;
+  const discounted = effective.type !== "normal";
 
   return (
     <>
@@ -24,7 +48,16 @@ export default function Home() {
             <div>
               <a className="back-link" href="/#plugins">← সব প্লাগইন</a>
               <span className="pill">
-                <b>নতুন</b> — Creative Shelf v3.0.15 · মাত্র ৳৪৯
+                <b>{discounted ? effective.campaignTitle : "নতুন"}</b> — Creative
+                Shelf v3.0.15 ·{" "}
+                {discounted ? (
+                  <>
+                    <span className="price-old">{effective.originalPriceText}</span>
+                    মাত্র {priceText}
+                  </>
+                ) : (
+                  `মাত্র ${priceText}`
+                )}
               </span>
               <div className="hero-product">
                 <img
@@ -46,20 +79,54 @@ export default function Home() {
                 Creative Shelf হলো Premiere Pro আর After Effects-এর ভেতরে
                 থাকা একটি প্যানেল। সাউন্ড এফেক্ট, বি-রোল, অ্যাসেট আর নোট —
                 সব এক শেলফে। ফোল্ডার লিংক করুন, কালেকশন সাজান, আর টাইমলাইন
-                না ছেড়েই কাজ করুন। মাত্র ৳৪৯ — একবার কিনলেই চিরদিনের।
+                না ছেড়েই কাজ করুন।{" "}
+                {discounted ? (
+                  <>
+                    এখন <span className="price-old">{effective.originalPriceText}</span>{" "}
+                    <b>{priceText}</b> — {effective.campaignTitle} চলছে!
+                  </>
+                ) : (
+                  <>মাত্র ৳৪৯ — একবার কিনলেই চিরদিনের।</>
+                )}{" "}
                 অ্যাকাউন্ট বা সাবস্ক্রিপশন লাগে না।
               </p>
               <div className="hero-cta">
                 <a className="btn btn-pulse" href="/plugins/creative-shelf/checkout">
-                  কিনুন — ৳৪৯
+                  {effective.priceBdt > 0 ? (
+                    `কিনুন — ${priceText}`
+                  ) : (
+                    <>
+                      <span className="btn-arrow">↓</span> ফ্রি ডাউনলোড
+                    </>
+                  )}
                 </a>
                 <a className="btn btn-ghost" href="#features">
                   ফিচারগুলো দেখুন
                 </a>
               </div>
+              {discounted && (
+                <p className="campaign-line">
+                  <span className="campaign-title">🎉 {effective.campaignTitle}</span>
+                  <span className="campaign-price">
+                    <span className="price-old">{effective.originalPriceText}</span>
+                    {priceText}
+                    {effective.type === "percent" ? ` (${effective.percent}% ছাড়)` : " — ফ্রি!"}
+                  </span>
+                </p>
+              )}
               <p className="trust">
                 <b>Windows</b> · Premiere Pro + After Effects ·{" "}
-                <b>মাত্র ৳৪৯</b> — একবারের পেমেন্ট · Creative Shelf v3.0.15
+                {discounted ? (
+                  <>
+                    <span className="price-old">{effective.originalPriceText}</span>{" "}
+                    <b>{priceText}</b> · {effective.campaignTitle}
+                  </>
+                ) : (
+                  <>
+                    <b>মাত্র ৳৪৯</b> — একবারের পেমেন্ট
+                  </>
+                )}{" "}
+                · Creative Shelf v3.0.15
               </p>
             </div>
 
@@ -504,15 +571,34 @@ export default function Home() {
           <div className="wrap">
             <div className="download-box reveal">
               <div>
-                <p className="kicker">কিনুন — ৳৪৯</p>
+                <p className="kicker">
+                  {discounted ? (
+                    <>
+                      {effective.campaignTitle} —{" "}
+                      <span className="price-old">{effective.originalPriceText}</span>
+                      {priceText}
+                    </>
+                  ) : (
+                    `কিনুন — ${priceText}`
+                  )}
+                </p>
                 <h2>Creative Shelf v3.0.15 নিন</h2>
                 <p>
                   Windows-এর জন্য — Premiere Pro + After Effects। জিপের
                   ভেতরে ইনস্টলার, বাংলায় ইনস্টল গাইড আর চেকসাম ফাইল আছে।
                 </p>
                 <p className="fineprint">
-                  bKash-এ Send Money করে অর্ডার করুন — TrxID যাচাই করে
-                  ডাউনলোড লিংক WhatsApp-এ বা ইমেইলে পাঠানো হবে।
+                  {effective.priceBdt > 0 ? (
+                    <>
+                      bKash-এ Send Money করে অর্ডার করুন — TrxID যাচাই করে
+                      ডাউনলোড লিংক WhatsApp-এ বা ইমেইলে পাঠানো হবে।
+                    </>
+                  ) : (
+                    <>
+                      এখন ফ্রি — ইমেইল দিলেই ডাউনলোড শুরু হবে, কোনো পেমেন্ট
+                      লাগবে না।
+                    </>
+                  )}
                 </p>
               </div>
               <div>
@@ -521,7 +607,13 @@ export default function Home() {
                   href="/plugins/creative-shelf/checkout"
                   style={{ width: "100%", justifyContent: "center" }}
                 >
-                  কিনুন — ৳৪৯
+                  {effective.priceBdt > 0 ? (
+                    `কিনুন — ${priceText}`
+                  ) : (
+                    <>
+                      <span className="btn-arrow">↓</span> ফ্রি ডাউনলোড
+                    </>
+                  )}
                 </a>
                 <p className="fineprint">
                   ফাইল: Creative-Shelf-v3.0.15.zip (362 KB) · শুধু Windows ·
