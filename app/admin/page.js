@@ -444,14 +444,14 @@ export default function Admin() {
       typeof order.amountBdt === "number" ? `৳${order.amountBdt}` : "—";
     const date = escapeHtml(formatDateEn(order.createdAt));
     const logo =
-      "https://creative-tools-shamim-ahmad.vercel.app/creative-shelf-logo.png";
+      "https://creative-tools-shamim-ahmad.vercel.app/creative-tools-logo.png";
     return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Invoice ${invoiceNumber(
       order
     )}</title><style>
       *{box-sizing:border-box} body{margin:0;background:#f2f2f7;font-family:Arial,'Segoe UI',sans-serif;color:#111}
       .sheet{max-width:680px;margin:24px auto;background:#fff;border-radius:12px;overflow:hidden}
       .head{display:flex;align-items:center;gap:14px;padding:22px 28px;border-bottom:1px solid #eee}
-      .head img{width:52px;height:52px}
+      .head img{width:52px;height:52px;border-radius:12px}
       .head .brand-name{font-size:26px;font-weight:800;color:#111;line-height:1.1}
       .head .brand-tag{font-size:11px;font-weight:700;letter-spacing:.18em;color:#888;margin-top:3px}
       .body{padding:28px}
@@ -520,10 +520,10 @@ export default function Admin() {
       typeof order.amountBdt === "number" ? `৳${order.amountBdt}` : "—";
     const date = escapeHtml(formatDateEn(order.createdAt));
     const logo =
-      "https://creative-tools-shamim-ahmad.vercel.app/creative-shelf-logo.png";
+      "https://creative-tools-shamim-ahmad.vercel.app/creative-tools-logo.png";
     return (
       `<div style="width:680px;background:#ffffff;color:#111111;font-family:Arial,'Segoe UI',sans-serif;">` +
-      `<div style="display:flex;align-items:center;gap:14px;padding:22px 28px;border-bottom:1px solid #eeeeee;"><img src="${logo}" alt="Creative Tools" style="width:52px;height:52px;display:block;"><div><div style="font-size:26px;font-weight:800;color:#111111;line-height:1.1;">Creative Tools</div><div style="font-size:11px;font-weight:700;letter-spacing:0.18em;color:#888888;margin-top:3px;">RESOURCE FOR EDITORS</div></div></div>` +
+      `<div style="display:flex;align-items:center;gap:14px;padding:22px 28px;border-bottom:1px solid #eeeeee;"><img src="${logo}" alt="Creative Tools" style="width:52px;height:52px;border-radius:12px;display:block;"><div><div style="font-size:26px;font-weight:800;color:#111111;line-height:1.1;">Creative Tools</div><div style="font-size:11px;font-weight:700;letter-spacing:0.18em;color:#888888;margin-top:3px;">RESOURCE FOR EDITORS</div></div></div>` +
       `<div style="padding:28px;">` +
       `<div style="font-size:26px;font-weight:bold;margin:0 0 4px;">Invoice</div>` +
       `<div style="font-size:14px;color:#666666;margin:0 0 20px;">Invoice No: ${invoiceNumber(order)} · Date: ${date}</div>` +
