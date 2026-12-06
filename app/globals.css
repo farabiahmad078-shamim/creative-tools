@@ -160,7 +160,7 @@ section { scroll-margin-top: 96px; }
 .menu-toggle {
   display: none;
   width: 44px; height: 44px; flex-shrink: 0;
-  margin-left: auto; padding: 0;
+  padding: 0;
   flex-direction: column; align-items: center; justify-content: center; gap: 5px;
   background: transparent; border: 1px solid var(--border-strong); border-radius: 12px;
   cursor: pointer;
@@ -1031,21 +1031,25 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 [data-theme="light"] .pay-warning { color: #8A6D00; background: rgba(255, 193, 7, 0.16); }
 
 /* Theme toggle button (header, next to the hamburger). */
+/* Theme toggle + hamburger travel as one unit, glued to the menu bar. */
+.header-actions {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-left: auto; flex: 0 0 auto;
+}
 .theme-toggle {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 40px; height: 40px; flex: 0 0 auto;
-  margin-left: auto;
+  width: 44px; height: 44px; flex: 0 0 auto;
   color: var(--text);
   background: transparent;
   border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border-radius: 12px;
   cursor: pointer;
 }
 .theme-toggle:hover { border-color: var(--violet); background: rgba(123, 92, 240, 0.08); }
 .theme-toggle:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 .theme-toggle svg { width: 19px; height: 19px; }
 @media (min-width: 861px) {
-  .theme-toggle { margin-left: 18px; order: 3; }
+  .header-actions { order: 3; margin-left: 18px; }
   .nav-links { order: 2; }
 }
 
