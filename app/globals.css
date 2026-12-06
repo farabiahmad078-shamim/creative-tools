@@ -167,29 +167,30 @@ section { scroll-margin-top: 96px; }
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
   box-shadow: 0 4px 20px rgba(47, 165, 238, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
-/* Shine sweep across the button — same colours, just alive */
+/* Shine sweep across the button — bright enough to read clearly
+   against the vivid gradient, and frequent so the crossing is seen */
 .btn::after {
   content: ""; position: absolute; top: 0; left: -80%;
-  width: 45%; height: 100%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  width: 60%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75), transparent);
   transform: skewX(-20deg); pointer-events: none;
-  animation: btn-shine 3.4s ease-in-out infinite;
+  animation: btn-shine 2.8s ease-in-out infinite;
 }
 @keyframes btn-shine {
   0% { left: -80%; }
-  55% { left: 135%; }
+  65% { left: 135%; }
   100% { left: 135%; }
 }
 /* Secondary (ghost) buttons sweep the opposite way — right → left —
-   so each button pair crosses in the same 3.4s loop. The band is
+   so each button pair crosses in the same 2.8s loop. The band is
    mirrored (skewX +20deg) so it leans into its travel direction. */
 .btn.btn-ghost::after {
   transform: skewX(20deg);
-  animation: btn-shine-rev 3.4s ease-in-out infinite;
+  animation: btn-shine-rev 2.8s ease-in-out infinite;
 }
 @keyframes btn-shine-rev {
   0% { left: 135%; }
-  55% { left: -80%; }
+  65% { left: -80%; }
   100% { left: -80%; }
 }
 .btn:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 10px 32px rgba(124, 58, 237, 0.6), 0 0 28px rgba(117, 241, 202, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
