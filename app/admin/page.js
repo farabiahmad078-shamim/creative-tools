@@ -224,9 +224,10 @@ export default function Admin() {
 
   /* Ready-to-send WhatsApp message for a confirmed order: plain text,
      download link + install guide in one paste. */
-  async function copyDeliveryMessage(order) {
+  /* The WhatsApp delivery message — shared by Copy and the wa.me link. */
+  function deliveryMessage(order) {
     const link = getDeliveryLink(order);
-    const msg =
+    return (
       `আসসালামু আলাইকুম প্রিয় ভাই/বোন,\n` +
       `Creative Tools থেকে ${order.productName || "Creative Shelf"} কেনার জন্য আন্তরিক ধন্যবাদ।\n\n` +
       `⬇️ ডাউনলোড লিংক: ${link}\n\n` +
@@ -235,13 +236,52 @@ export default function Admin() {
       `আর Premiere Pro ও After Effects বন্ধ করে নিন।\n\n` +
       `কোনো সমস্যা হলে এই নাম্বারে মেসেজ দিন।\n` +
       `ধন্যবাদ\n` +
-      `— Creative Tools`;
-    const ok = await copyText(msg);
+      `— Creative Tools`
+    );
+  }
+
+  /* wa.me link to the buyer with the message pre-filled — WhatsApp
+     opens with the text ready, one tap on Send delivers it. This is
+     the closest to auto-send WhatsApp allows without the paid
+     Business API; no app can send a WhatsApp message fully by itself. */
+  function buyerWhatsAppLink(order) {
+    const digits = (order.phone || "").replace(/\D/g, "");
+    if (!/^01[3-9]\d{8}$/.test(digits)) return "";
+    return `https://wa.me/88${digits}?text=${encodeURIComponent(
+      deliveryMessage(order)
+    )}`;
+  }
+
+  async function copyDeliveryMessage(order) {
+    const ok = await copyText(deliveryMessage(order));
     if (ok) {
       setCopiedId(`msg-${order.id}`);
       window.setTimeout(
         () => setCopiedId((v) => (v === `msg-${order.id}` ? null : v)),
         1500
+      );
+    }
+  }
+
+  /* On-demand email send (same API as the confirm-toggle auto-send). */
+  async function handleSendEmail(order) {
+    setNotice("ইমেইল পাঠানো হচ্ছে…");
+    const sent = await sendDeliveryEmail(order);
+    if (sent) {
+      try {
+        const fb = await getFirebase();
+        const { doc, updateDoc } = await import("firebase/firestore");
+        await updateDoc(doc(fb.db, "orders", order.id), { emailSent: true });
+        setOrders((list) =>
+          list.map((o) => (o.id === order.id ? { ...o, emailSent: true } : o))
+        );
+      } catch {
+        // email went out; only the flag failed to save.
+      }
+      setNotice(`✓ ${order.email}-এ ডেলিভারি ইমেইল পাঠানো হয়েছে।`);
+    } else {
+      setNotice(
+        "ইমেইল পাঠানো যায়নি — Resend চাবি যুক্ত আছে কি না দেখুন, অথবা “ইমেইল কপি” দিয়ে ম্যানুয়ালি পাঠান।"
       );
     }
   }
@@ -1139,7 +1179,7 @@ export default function Admin() {
                           <th>টাকা</th>
                           <th>তারিখ</th>
                           <th>স্ট্যাটাস</th>
-                          <th style={{ width: 120 }}>কপি / মুছুন</th>
+                          <th style={{ width: 120 }}>ডেলিভারি</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1149,21 +1189,41 @@ export default function Admin() {
                             <td>{o.name || "—"}</td>
                             <td>
                               {/^01[3-9]\d{8}$/.test((o.phone || "").replace(/[\s-]/g, "")) ? (
-                                <a
-                                  href={`https://wa.me/88${(o.phone || "").replace(/[\s-]/g, "")}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  title="WhatsApp-এ মেসেজ পাঠান"
-                                >
-                                  {o.phone}
-                                </a>
+                                <>
+                                  <a
+                                    href={`https://wa.me/88${(o.phone || "").replace(/[\s-]/g, "")}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="WhatsApp-এ মেসেজ পাঠান"
+                                  >
+                                    {o.phone}
+                                  </a>{" "}
+                                  <button
+                                    className="copy-btn"
+                                    type="button"
+                                    onClick={() => copyOne(o.phone, `phone-${o.id}`)}
+                                    title="নম্বরটি কপি করুন"
+                                  >
+                                    {copiedId === `phone-${o.id}` ? "✓ কপি হয়েছে" : "কপি"}
+                                  </button>
+                                </>
                               ) : (
                                 o.phone || "—"
                               )}
                             </td>
                             <td className="admin-email">
                               {o.email ? (
-                                <a href={`mailto:${o.email}`}>{o.email}</a>
+                                <>
+                                  <a href={`mailto:${o.email}`}>{o.email}</a>{" "}
+                                  <button
+                                    className="copy-btn"
+                                    type="button"
+                                    onClick={() => copyOne(o.email, `mail-${o.id}`)}
+                                    title="ইমেইলটি কপি করুন"
+                                  >
+                                    {copiedId === `mail-${o.id}` ? "✓ কপি হয়েছে" : "কপি"}
+                                  </button>
+                                </>
                               ) : (
                                 "—"
                               )}
@@ -1203,6 +1263,17 @@ export default function Admin() {
                               >
                                 {copiedId === `msg-${o.id}` ? "✓ কপি হয়েছে" : "WhatsApp কপি"}
                               </button>{" "}
+                              {buyerWhatsAppLink(o) && (
+                                <a
+                                  className="copy-btn"
+                                  href={buyerWhatsAppLink(o)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title="WhatsApp খুলবে, মেসেজ লেখা থাকবে — Send চাপলেই যাবে"
+                                >
+                                  WhatsApp পাঠান
+                                </a>
+                              )}{" "}
                               <button
                                 className="copy-btn"
                                 type="button"
@@ -1210,6 +1281,14 @@ export default function Admin() {
                                 title="সুন্দর ডিজাইনসহ ইমেইল কপি করুন — Gmail-এ বসালে ডিজাইনসহ যাবে"
                               >
                                 {copiedId === `email-${o.id}` ? "✓ কপি হয়েছে" : "ইমেইল কপি"}
+                              </button>{" "}
+                              <button
+                                className="copy-btn"
+                                type="button"
+                                onClick={() => handleSendEmail(o)}
+                                title="ডেলিভারি ইমেইল এখনই পাঠান (Resend চাবি লাগবে)"
+                              >
+                                {o.emailSent ? "✓ ইমেইল পাঠানো" : "ইমেইল পাঠান"}
                               </button>{" "}
                               <button
                                 className="copy-btn"
@@ -1253,15 +1332,18 @@ export default function Admin() {
                     </table>
                   </div>
                   <p className="fineprint">
-                    TrxID যাচাই করে ডাউনলোড লিংক পাঠানোর পর স্ট্যাটাস চেপে
-                    “কনফার্মড” করে দিন — তাতে কোন অর্ডার শেষ হয়েছে, দেখা যাবে।
-                    “WhatsApp কপি” চাপলে WhatsApp-এ পাঠানোর মতো তৈরি মেসেজ
-                    কপি হবে। “ইমেইল কপি” চাপলে লোগো, ডাউনলোড বাটন আর অর্ডারের
-                    বিবরণসহ সুন্দর ইমেইল কপি হবে — Gmail-এ বসালে ডিজাইনসহ
-                    যাবে; “প্রিভিউ” চাপলে পাঠানোর আগে ইমেইলটা কেমন দেখাবে,
-                    দেখে নিতে পারবেন। অর্ডার “কনফার্মড” করার পর “ইনভয়েস”
-                    বাটন আসবে — চাপলে PDF ইনভয়েস খুলবে, প্রিন্ট করে PDF
-                    সেভ করে ইমেইলের সাথে পাঠিয়ে দিন।
+                    TrxID যাচাই করে স্ট্যাটাস চেপে “কনফার্মড” করে দিন — তাতে
+                    কোন অর্ডার শেষ হয়েছে, দেখা যাবে। কনফার্ম করলেই ডেলিভারি
+                    ইমেইল আপনা-আপনি চলে যাবে (Resend চাবি বসানো থাকলে)।
+                    “WhatsApp পাঠান” চাপলে WhatsApp খুলবে আর মেসেজ লেখা
+                    থাকবে — Send চাপলেই যাবে (WhatsApp-এ পুরোপুরি অটো-পাঠানো
+                    যায় না — পেইড Business API লাগে)। “ইমেইল পাঠান” চাপলে
+                    ইমেইল এখনই পাঠানো যাবে; “ইমেইল কপি” দিয়ে Gmail-এ
+                    ম্যানুয়ালিও পাঠাতে পারেন। “প্রিভিউ” চাপলে পাঠানোর আগে
+                    ইমেইলটা কেমন দেখাবে, দেখে নিতে পারবেন। অর্ডার
+                    “কনফার্মড” করার পর “ইনভয়েস” বাটন আসবে — চাপলে PDF
+                    ইনভয়েস খুলবে, প্রিন্ট করে PDF সেভ করে ইমেইলের সাথে
+                    পাঠিয়ে দিন।
                   </p>
                 </section>
               )}

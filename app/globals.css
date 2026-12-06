@@ -946,6 +946,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .admin-empty { text-align: center; color: var(--muted-2); padding: 28px 16px !important; }
 
 .copy-btn {
+  display: inline-block; text-decoration: none; cursor: pointer;
   display: inline-block; padding: 6px 14px; border-radius: 999px; cursor: pointer;
   background: var(--surface-2); color: var(--text); text-decoration: none;
   border: 1px solid var(--border-strong); font-family: inherit;
