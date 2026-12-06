@@ -4,9 +4,15 @@ import { useEffect, useState } from "react";
 import { ADMIN_EMAIL, getFirebase } from "../../lib/firebase";
 
 export default function SiteFooter({ showGuides = false }) {
-  /* Admin link shows ONLY when the signed-in Firebase user is the
-     admin email. Anyone else (or not signed in) never sees it. */
-  const [showAdmin, setShowAdmin] = useState(false);
+  /* Floating back-to-top arrow: appears once the page is scrolled
+     down, one tap scrolls smoothly back to the top. */
+  const [showTop, setShowTop] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 400);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   useEffect(() => {
     let unsub = null;
     let alive = true;
@@ -25,6 +31,7 @@ export default function SiteFooter({ showGuides = false }) {
     };
   }, []);
   return (
+    <>
     <footer className="footer">
       <div className="wrap footer-inner">
         <div className="footer-col footer-brand">
@@ -115,5 +122,27 @@ export default function SiteFooter({ showGuides = false }) {
         </button>
       </div>
     </footer>
+    <button
+      type="button"
+      className={`to-top-fab${showTop ? " visible" : ""}`}
+      aria-label="Back to top"
+      title="উপরে যান"
+      tabIndex={showTop ? 0 : -1}
+      onClick={() =>
+        window.scrollTo({
+          top: 0,
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
+            ? "auto"
+            : "smooth",
+        })
+      }
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 19V5" />
+        <path d="m5 12 7-7 7 7" />
+      </svg>
+    </button>
+    </>
   );
 }

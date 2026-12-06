@@ -574,6 +574,23 @@ section { scroll-margin-top: 96px; }
 }
 .back-to-top:hover { color: var(--mint); transform: translateY(-2px); }
 
+/* Floating back-to-top arrow — hidden until the page is scrolled. */
+.to-top-fab {
+  position: fixed; right: 20px; bottom: 20px; z-index: 60;
+  width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text);
+  background: rgba(20, 20, 28, 0.85);
+  border: 1px solid rgba(139, 92, 246, 0.5);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(124, 58, 237, 0.25);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(12px);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease, box-shadow 0.2s ease;
+}
+.to-top-fab.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+.to-top-fab:hover { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 26px rgba(124, 58, 237, 0.5); transform: translateY(-2px); }
+.to-top-fab:active { transform: translateY(0) scale(0.96); }
+
 /* Keyboard focus, everywhere. */
 a:focus-visible, button:focus-visible, summary:focus-visible {
   outline: 2px solid var(--mint); outline-offset: 3px; border-radius: 4px;
