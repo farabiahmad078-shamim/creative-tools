@@ -955,3 +955,44 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .product-card.card-in { animation: none; }
 }
+
+/* ---------- light mode (header toggle; dark is the default) ---------- */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F6FA;
+  --bg-2: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-2: #EDEFf5;
+  --border: rgba(15, 15, 30, 0.10);
+  --border-strong: rgba(15, 15, 30, 0.18);
+  --text: #16171D;
+  --muted: #565B67;
+  --muted-2: #8B90A0;
+  --grad-soft: linear-gradient(135deg, rgba(124, 58, 237, 0.10), rgba(14, 165, 233, 0.08));
+}
+[data-theme="light"] .nav,
+[data-theme="light"] .nav.scrolled { background: rgba(255, 255, 255, 0.86); }
+[data-theme="light"] .nav-links { background: #FFFFFF; box-shadow: 0 24px 48px rgba(15, 15, 30, 0.12); }
+[data-theme="light"] .hero-fx .fx-orb { opacity: 0.5; }
+[data-theme="light"] .to-top-fab { background: rgba(255, 255, 255, 0.92); }
+/* The horizontal logo sits on a dark-navy slab — keep it on one in light mode. */
+[data-theme="light"] .brand-logo-horizontal { background: #0A0A0F; border-radius: 8px; padding: 3px 8px; }
+
+/* Theme toggle button (header, next to the hamburger). */
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--violet); background: rgba(123, 92, 240, 0.08); }
+.theme-toggle:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+.theme-toggle svg { width: 19px; height: 19px; }
+@media (min-width: 861px) {
+  .theme-toggle { margin-left: 18px; order: 3; }
+  .nav-links { order: 2; }
+}

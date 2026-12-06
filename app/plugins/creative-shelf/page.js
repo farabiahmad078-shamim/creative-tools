@@ -85,8 +85,8 @@ export default function Home() {
               <span>টি Adobe অ্যাপ — Premiere Pro + After Effects</span>
             </div>
             <div className="stat">
-              <b>৮</b>
-              <span>টি গ্রেডিয়েন্ট স্যাম্পল — After Effects-এ</span>
+              <b>৬</b>
+              <span>টি মূল ফিচার — এক শেলফে সবকিছু</span>
             </div>
             <div className="stat">
               <b>৳৪৯</b>
