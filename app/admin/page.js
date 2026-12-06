@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import { ADMIN_EMAIL, firebaseConfigured, getFirebase } from "../../lib/firebase";
-import { BUILT_IN_PRODUCT, slugify } from "../../lib/products";
+import { BUILT_IN_PRODUCT, normalise, slugify } from "../../lib/products";
 
 /* Admin panel — /admin. Firebase Auth (email + password) gates entry,
    and only shamim.visuals.bd@gmail.com is allowed in (the Firestore
@@ -20,6 +20,7 @@ const EMPTY_FORM = {
   description: "",
   priceText: "ফ্রি",
   badge: "ফ্রি",
+  priceBdt: 0,
   downloadUrl: "",
   imageUrl: "",
   logoUrl: "",
@@ -149,7 +150,7 @@ export default function Admin() {
       );
       setProducts(
         ps.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
+          .map((d) => normalise(d))
           .sort((a, b) => (a.order ?? 99) - (b.order ?? 99))
       );
       setOrders(
@@ -354,12 +355,17 @@ export default function Admin() {
     setForm({
       ...EMPTY_FORM,
       ...p,
+      priceBdt: typeof p.priceBdt === "number" ? p.priceBdt : 0,
       featuresText: (p.features || []).join("\n"),
       order: typeof p.order === "number" ? p.order : 99,
       published: p.published !== false,
     });
     setSlugTouched(true);
     setNotice("");
+  }
+
+  function bnDigits(s) {
+    return String(s ?? "").replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
   }
 
   function setField(key, value) {
@@ -382,6 +388,7 @@ export default function Admin() {
       const fb = await getFirebase();
       if (!fb) throw new Error("no-firebase");
       const { collection, doc, addDoc, updateDoc, serverTimestamp } = await import("firebase/firestore");
+      const priceBdt = Number(form.priceBdt) || 0;
       const data = {
         name: form.name.trim(),
         slug: form.slug.trim(),
@@ -389,8 +396,10 @@ export default function Admin() {
         versionLine: form.version.trim(),
         tagline: form.tagline.trim(),
         description: form.description.trim(),
-        priceText: form.priceText.trim() || "ফ্রি",
-        badge: form.badge.trim() || form.priceText.trim() || "ফ্রি",
+        priceBdt,
+        isPaid: priceBdt > 0,
+        priceText: priceBdt > 0 ? `৳${bnDigits(priceBdt)}` : "ফ্রি",
+        badge: priceBdt > 0 ? `৳${bnDigits(priceBdt)}` : "ফ্রি",
         downloadUrl: form.downloadUrl.trim(),
         imageUrl: form.imageUrl.trim(),
         logoUrl: form.logoUrl.trim(),
@@ -668,9 +677,13 @@ export default function Admin() {
               {tab === "products" && (
                 <section>
                   <div className="admin-toolbar">
-                    {!products.some((p) => p.slug === "creative-shelf") && (
+                    {!products.some((p) => p.slug === "creative-shelf") ? (
                       <button className="btn" type="button" onClick={seedCreativeShelf}>
                         Creative Shelf যোগ করো
+                      </button>
+                    ) : (
+                      <button className="btn" type="button" onClick={seedCreativeShelf}>
+                        Creative Shelf আপডেট করো (৳৪৯)
                       </button>
                     )}
                     <button className="btn btn-ghost" type="button" onClick={startNew}>
@@ -750,14 +763,13 @@ export default function Admin() {
                           />
                         </label>
                         <label className="field">
-                          <span>দাম / ব্যাজ</span>
+                          <span>দাম (টাকা — ০ মানে ফ্রি)</span>
                           <input
-                            value={form.priceText}
-                            onChange={(e) => {
-                              setField("priceText", e.target.value);
-                              setField("badge", e.target.value);
-                            }}
-                            placeholder="ফ্রি"
+                            type="number"
+                            min="0"
+                            value={form.priceBdt ?? 0}
+                            onChange={(e) => setField("priceBdt", e.target.value)}
+                            placeholder="0"
                           />
                         </label>
                         <label className="field field-wide">
