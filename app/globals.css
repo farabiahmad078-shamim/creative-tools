@@ -1,4 +1,8 @@
-/* Creative Tools v8.1.1 — deep violet-navy dark + soft gradient-mesh light.
+/* Creative Tools v8.2 — deep violet-navy dark + soft gradient-mesh light.
+   Light is now the default theme; dark stays one toggle away. Latin type:
+   Raleway (brand + big headings), TeX Gyre Adventor (nav/buttons/stats/
+   kickers), Liberation Sans (body/UI Latin) — all self-hosted woff2,
+   latin subset only. Bangla stays UN Bangla + Li Abu J M Akkas.
    Dark is never flat black: a violet-navy canvas with ambient light in
    every section (DP Market dark-mode spirit). v8.1.1: the section glow
    now reaches right up to the section edges, so the gaps between
@@ -24,6 +28,51 @@
 @font-face {
   font-family: "UN Bangla";
   src: url("/fonts/un-bangla-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Latin display/UI type (v8.2): Raleway ExtraBold for the brand + big
+   headings, TeX Gyre Adventor Bold for nav/buttons/stats/kickers,
+   Liberation Sans for body/UI Latin text. All self-hosted woff2,
+   latin subset only, font-display: swap. Bangla glyphs fall through
+   to UN Bangla / Li Abu J M Akkas in the stacks below, so Bangla
+   text is untouched.
+   NOTE: Greater Theory is NOT used — it is licensed "free for personal
+   use" only and commercial use is strictly prohibited, so the tagline
+   uses Raleway Bold instead (same as the blog header). */
+@font-face {
+  font-family: "Raleway";
+  src: url("/fonts/raleway-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Raleway";
+  src: url("/fonts/raleway-800.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "TeX Gyre Adventor";
+  src: url("/fonts/tex-gyre-adventor-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Liberation Sans";
+  src: url("/fonts/liberation-sans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Liberation Sans";
+  src: url("/fonts/liberation-sans-700.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -68,14 +117,17 @@ body {
     radial-gradient(900px 480px at -8% 34%, rgba(47, 165, 238, 0.14), transparent 62%),
     radial-gradient(760px 420px at 55% 108%, rgba(34, 211, 238, 0.12), transparent 62%);
   color: var(--text);
-  font-family: "UN Bangla", "Noto Sans Bengali", "Hind Siliguri", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Liberation Sans", "UN Bangla", "Noto Sans Bengali", "Hind Siliguri", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-/* Display headings in Li Abu J M Akkas (decorative), body in UN Bangla. */
-h1, h2, h3 { font-family: "Li Abu J M Akkas", "UN Bangla", "Noto Sans Bengali", sans-serif; }
+/* Display headings: Latin in Raleway ExtraBold, Bangla falls through
+   per-glyph to Li Abu J M Akkas (its only face is 400, so the explicit
+   font-weight: 400 rules below keep Bangla headings exactly as before;
+   Latin words inside them render Raleway Bold, the nearest loaded face). */
+h1, h2, h3 { font-family: "Raleway", "Li Abu J M Akkas", "UN Bangla", "Noto Sans Bengali", sans-serif; font-weight: 800; }
 
 a { color: inherit; }
 img { max-width: 100%; }
@@ -156,12 +208,16 @@ section { scroll-margin-top: 96px; }
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-name {
+  font-family: "Raleway", "UN Bangla", sans-serif;
   font-size: 19px; font-weight: 800; letter-spacing: -0.01em;
   color: var(--text); white-space: nowrap;
 }
 /* Tagline from the old horizontal logo, now as real text so it stays
-   readable in both themes with no dark shape behind it. */
+   readable in both themes with no dark shape behind it. Raleway Bold:
+   Greater Theory (caps-only display face) is personal-use-only, so it
+   is not used here. */
 .brand-tagline {
+  font-family: "Raleway", "UN Bangla", sans-serif;
   font-size: 10px; font-weight: 700; letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--muted); white-space: nowrap;
@@ -173,6 +229,7 @@ section { scroll-margin-top: 96px; }
 .nav-links a {
   position: relative;
   color: var(--muted); text-decoration: none;
+  font-family: "TeX Gyre Adventor", "Liberation Sans", "UN Bangla", sans-serif;
   font-size: 12px; font-weight: 700;
   text-transform: uppercase; letter-spacing: 0.14em;
   padding: 10px 2px;
@@ -215,7 +272,7 @@ section { scroll-margin-top: 96px; }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   padding: 11px 32px; border-radius: 999px;
   background: var(--grad);
-  color: #fff; font-weight: 700; font-size: 15px; letter-spacing: 0.01em; text-decoration: none;
+  color: #fff; font-family: "TeX Gyre Adventor", "Liberation Sans", "UN Bangla", sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.01em; text-decoration: none;
   border: 1px solid rgba(255, 255, 255, 0.22); cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
   box-shadow: 0 4px 20px rgba(47, 165, 238, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
@@ -521,7 +578,7 @@ section { scroll-margin-top: 96px; }
   border-color: transparent;
 }
 .stat:first-child b, .stat:first-child span { color: #0A0A0F; }
-.stat b { display: block; font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.stat b { display: block; font-family: "TeX Gyre Adventor", "Liberation Sans", "UN Bangla", sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
 .stat span { color: var(--muted); font-size: 13px; display: block; margin-top: 6px; }
 
 /* ---------- sections: hairline rules, generous spacing ---------- */
@@ -557,7 +614,8 @@ section { scroll-margin-top: 96px; }
 .kicker {
   background: var(--grad-mint);
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; margin: 0 0 8px;
+  font-family: "TeX Gyre Adventor", "Liberation Sans", "UN Bangla", sans-serif;
+  font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; margin: 0 0 8px;
 }
 
 /* ---------- feature showcase (single product) ---------- */

@@ -12,10 +12,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="bn" suppressHydrationWarning>
       <head>
-        {/* Apply the saved theme before first paint (avoids a dark flash). */}
+        {/* Apply the theme before first paint (avoids a flash): light is
+            the default; only a saved "dark" choice stays dark. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('ct-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light')}}catch(e){}`,
+            __html: `try{var t=localStorage.getItem('ct-theme');if(t!=='dark'){document.documentElement.setAttribute('data-theme','light')}}catch(e){document.documentElement.setAttribute('data-theme','light')}`,
           }}
         />
       </head>

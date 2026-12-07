@@ -15,7 +15,7 @@ export default function SiteHeader() {
   const pathname = usePathname() ?? "";
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [theme, setTheme] = useState("dark"); // dark is the default
+  const [theme, setTheme] = useState("light"); // light is the default; a saved "dark" overrides it
 
   /* Theme: read the saved choice once, then keep <html data-theme>
      and localStorage in sync. */
