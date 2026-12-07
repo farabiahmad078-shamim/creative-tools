@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
+import AnnouncementBar from "../../components/AnnouncementBar";
 import { fetchCampaigns, fetchProductBySlug, getEffectivePrice, isPaidProduct, recordDownloadEmail } from "../../../lib/products";
 import { firebaseConfigured } from "../../../lib/firebase";
 
@@ -82,6 +83,7 @@ export default function ProductDetail() {
 
   return (
     <>
+      <AnnouncementBar campaigns={campaigns} href="#download" />
       <SiteHeader />
       <main>
         {state === "loading" && (

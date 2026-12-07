@@ -66,6 +66,21 @@ export default function ProductCard({ product, campaign = null, fresh = false, i
           </div>
         )}
         {product.meta && <p className="product-meta">{product.meta}</p>}
+        <div className="product-price-row">
+          <span className="product-price">
+            {discounted && (
+              <span className="price-old">{effective.originalPriceText}</span>
+            )}
+            {priceText}
+          </span>
+          <span className="product-price-note">
+            {paid && effective.priceBdt > 0
+              ? "একবারের পেমেন্ট"
+              : paid
+                ? "কোনো পেমেন্ট লাগবে না"
+                : "ফ্রি ডাউনলোড"}
+          </span>
+        </div>
         {discounted && (
           <p className="campaign-line">
             <span className="campaign-title">🎉 {effective.campaignTitle}</span>

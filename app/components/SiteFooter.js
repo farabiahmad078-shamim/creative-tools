@@ -46,13 +46,20 @@ export default function SiteFooter({ showGuides = false }) {
     <footer className="footer">
       <div className="wrap footer-inner">
         <div className="footer-col footer-brand">
-          <img
-            className="brand-logo-horizontal footer-logo"
-            src="/creative-tools-logo-horizontal.png"
-            alt="Creative Tools"
-            width={1200}
-            height={300}
-          />
+          <a className="brand footer-brand-lockup" href="/" aria-label="Creative Tools — Home">
+            <img
+              className="brand-mark"
+              src="/creative-tools-mark.png"
+              alt="Creative Tools"
+              width={257}
+              height={256}
+              loading="lazy"
+            />
+            <span className="brand-text">
+              <span className="brand-name">Creative Tools</span>
+              <span className="brand-tagline">Resource for Editors</span>
+            </span>
+          </a>
           <p>
             <b style={{ color: "var(--text)" }}>Creative Tools</b> —
             Developed by Shamim Ahmad. Plugins, presets &amp; tools for

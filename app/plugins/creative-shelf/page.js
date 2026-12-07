@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
+import AnnouncementBar from "../../components/AnnouncementBar";
 import {
   BUILT_IN_PRODUCT,
   fetchCampaigns,
@@ -39,6 +40,7 @@ export default function Home() {
 
   return (
     <>
+      <AnnouncementBar campaigns={campaigns} href="#download" />
       <SiteHeader />
 
       <main>

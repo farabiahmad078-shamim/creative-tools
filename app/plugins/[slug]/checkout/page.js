@@ -376,9 +376,12 @@ export default function Checkout() {
             )}
 
             {state === "ready" && product && paid && showFree && freeDone && (
-              <>
-                <div className="panel form-ok" style={{ marginTop: 8 }}>
-                  <h2 style={{ marginTop: 0 }}>✓ ডাউনলোড শুরু হয়েছে</h2>
+              <div className="order-success-wrap">
+                <div className="panel form-ok order-success">
+                  <div className="success-check" aria-hidden="true">
+                    ✓
+                  </div>
+                  <h2>ডাউনলোড শুরু হয়েছে</h2>
                   <p>
                     {product.name} ডাউনলোড হচ্ছে। শুরু না হলে{" "}
                     <a href={product.downloadUrl} download>
@@ -404,7 +407,7 @@ export default function Checkout() {
                     </a>
                   </p>
                 </div>
-              </>
+              </div>
             )}
 
             {state === "ready" && product && paid && !showFree && !order && (
@@ -457,77 +460,131 @@ export default function Checkout() {
                   </p>
                 )}
 
-                {/* 1 — PAYMENT CARD */}
-                <div className="panel pay-card">
-                  <p className="pay-label">bKash (Personal)</p>
-                  <div className="pay-number-row">
-                    <b className="pay-number">{BKASH_NUMBER}</b>
-                    <button
-                      className="copy-btn"
-                      type="button"
-                      onClick={copyNumber}
-                    >
-                      {copied ? "✓ কপি হয়েছে" : "কপি"}
-                    </button>
-                  </div>
-                  <p className="pay-amount">
-                    পাঠাবেন: <b>{priceText}</b>
-                  </p>
-                  <p className="pay-warning">
-                    ⚠ Send Money করুন — Payment বা Cash Out নয়।
-                  </p>
-                </div>
-
-                {/* PROMO CODE — shows ONLY while the owner has a live
-                    promo code switched on in the admin panel; otherwise
-                    the box is hidden and buyers never learn codes exist. */}
-                {campaignOnly.priceBdt > 0 && !offer && promoAvailable && (
-                  <div className="panel offer-box">
-                    <h3>প্রোমো কোড</h3>
-                    {!promo ? (
-                      <div className="offer-row">
-                        <input
-                          value={promoCode}
-                          onChange={(e) => setPromoCode(e.target.value)}
-                          placeholder="যেমন: EID50"
-                          autoComplete="off"
-                          aria-label="প্রোমো কোড"
-                        />
-                        <button
-                          className="btn"
-                          type="button"
-                          onClick={applyPromo}
-                          disabled={promoChecking}
-                        >
-                          {promoChecking ? "যাচাই হচ্ছে…" : "প্রয়োগ করুন"}
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="offer-ok">
-                        ✓ প্রোমো কোড {promo.code} লেগেছে —{" "}
-                        {promo.type === "free"
-                          ? "সম্পূর্ণ ফ্রি!"
-                          : `${promo.percent}% ছাড়`}{" "}
+                {/* Two-column checkout: form left, payment + summary
+                    right on desktop. The sidebar comes first in the DOM
+                    so on mobile the bKash number is seen before the
+                    form. The pay card and promo box never carry .reveal
+                    (the void bug) — same as before. */}
+                <div className="checkout-layout">
+                  <aside className="checkout-side">
+                    {/* 1 — PAYMENT CARD */}
+                    <div className="panel pay-card">
+                      <p className="pay-label">১ · bKash (Personal) — টাকা পাঠান</p>
+                      <div className="pay-number-row">
+                        <b className="pay-number">{BKASH_NUMBER}</b>
                         <button
                           className="copy-btn"
                           type="button"
-                          onClick={clearPromo}
+                          onClick={copyNumber}
                         >
-                          বাতিল
+                          {copied ? "✓ কপি হয়েছে" : "কপি"}
                         </button>
+                      </div>
+                      <p className="pay-amount">
+                        পাঠাবেন: <b>{priceText}</b>
                       </p>
+                      <p className="pay-warning">
+                        ⚠ Send Money করুন — Payment বা Cash Out নয়।
+                      </p>
+                    </div>
+
+                    {/* ORDER SUMMARY */}
+                    <div className="panel checkout-summary">
+                      <h3>অর্ডারের বিবরণ</h3>
+                      <div className="summary-row">
+                        <span>প্রোডাক্ট</span>
+                        <b>
+                          {product.name} {product.version || ""}
+                        </b>
+                      </div>
+                      <div className="summary-row">
+                        <span>মূল্য</span>
+                        <span>
+                          {discounted ? (
+                            <>
+                              <span className="price-old">
+                                {effective.originalPriceText}
+                              </span>{" "}
+                              {priceText}
+                            </>
+                          ) : (
+                            priceText
+                          )}
+                        </span>
+                      </div>
+                      {discounted && (
+                        <div className="summary-row">
+                          <span>ছাড়</span>
+                          <b className="summary-discount">
+                            {effective.type === "free"
+                              ? "সম্পূর্ণ ফ্রি!"
+                              : `${effective.percent}% ছাড়`}
+                            {effective.campaignTitle
+                              ? ` · ${effective.campaignTitle}`
+                              : ""}
+                          </b>
+                        </div>
+                      )}
+                      <div className="summary-row summary-total">
+                        <span>মোট</span>
+                        <b>{priceText}</b>
+                      </div>
+                      <p className="fineprint">
+                        একবারের পেমেন্ট — লাইসেন্স কী বা সাবস্ক্রিপশন নেই।
+                      </p>
+                    </div>
+
+                    {/* PROMO CODE — shows ONLY while the owner has a live
+                        promo code switched on in the admin panel; otherwise
+                        the box is hidden and buyers never learn codes exist. */}
+                    {campaignOnly.priceBdt > 0 && !offer && promoAvailable && (
+                      <div className="panel offer-box">
+                        <h3>প্রোমো কোড</h3>
+                        {!promo ? (
+                          <div className="offer-row">
+                            <input
+                              value={promoCode}
+                              onChange={(e) => setPromoCode(e.target.value)}
+                              placeholder="যেমন: EID50"
+                              autoComplete="off"
+                              aria-label="প্রোমো কোড"
+                            />
+                            <button
+                              className="btn"
+                              type="button"
+                              onClick={applyPromo}
+                              disabled={promoChecking}
+                            >
+                              {promoChecking ? "যাচাই হচ্ছে…" : "প্রয়োগ করুন"}
+                            </button>
+                          </div>
+                        ) : (
+                          <p className="offer-ok">
+                            ✓ প্রোমো কোড {promo.code} লেগেছে —{" "}
+                            {promo.type === "free"
+                              ? "সম্পূর্ণ ফ্রি!"
+                              : `${promo.percent}% ছাড়`}{" "}
+                            <button
+                              className="copy-btn"
+                              type="button"
+                              onClick={clearPromo}
+                            >
+                              বাতিল
+                            </button>
+                          </p>
+                        )}
+                        {promoMsg && <p className="offer-note">{promoMsg}</p>}
+                      </div>
                     )}
-                    {promoMsg && <p className="offer-note">{promoMsg}</p>}
-                  </div>
-                )}
+                  </aside>
 
                 {/* 2 — ORDER FORM */}
                 <form
-                  className="panel checkout-form"
+                  className="panel checkout-form checkout-main"
                   onSubmit={handleSubmit}
                   noValidate
                 >
-                  <h3>আপনার তথ্য দিন</h3>
+                  <h3>২ · আপনার তথ্য দিন</h3>
                   <div className="checkout-grid">
                     <label className="field">
                       <span>আপনার নাম *</span>
@@ -591,7 +648,7 @@ export default function Checkout() {
                     </p>
                   )}
                   <button
-                    className="btn btn-pulse"
+                    className="btn btn-pulse checkout-submit"
                     type="submit"
                     disabled={submitting}
                   >
@@ -601,17 +658,35 @@ export default function Checkout() {
                     টাকা পাঠানোর পর মেসেজে আসা TrxID-টি উপরে দিন।
                   </p>
                 </form>
+                </div>
               </>
             )}
 
             {state === "ready" && product && paid && order && (
-              <>
-                <div className="panel form-ok" style={{ marginTop: 8 }}>
-                  <h2 style={{ marginTop: 0 }}>✓ অর্ডার জমা হয়েছে</h2>
+              <div className="order-success-wrap">
+                <div className="panel order-success">
+                  <div className="success-check" aria-hidden="true">
+                    ✓
+                  </div>
+                  <h2>অর্ডার জমা হয়েছে</h2>
                   <p>
                     আপনার TrxID যাচাই করে ডাউনলোড লিংক WhatsApp-এ বা ইমেইলে
                     পাঠানো হবে।
                   </p>
+                  <div className="summary-rows">
+                    <div className="summary-row">
+                      <span>প্রোডাক্ট</span>
+                      <b>{order.productName}</b>
+                    </div>
+                    <div className="summary-row">
+                      <span>মোট</span>
+                      <b>{bnDigits(order.amountBdt)} টাকা</b>
+                    </div>
+                    <div className="summary-row">
+                      <span>TrxID</span>
+                      <b>{order.trxId}</b>
+                    </div>
+                  </div>
                   <p>
                     আরও তাড়াতাড়ি পেতে নিচের বাটনে চাপ দিয়ে WhatsApp-এ
                     মেসেজ পাঠান — আপনার নাম আর TrxID আগে থেকেই লেখা থাকবে।
@@ -627,19 +702,27 @@ export default function Checkout() {
                     </svg>
                     WhatsApp-এ মেসেজ পাঠান
                   </a>
-                  <p className="fineprint" style={{ marginTop: 16 }}>
-                    অর্ডার: {order.productName} · {bnDigits(order.amountBdt)}{" "}
-                    টাকা · TrxID: {order.trxId}
-                    {!firebaseConfigured &&
-                      " · নোট: এই ব্রাউজারে Firebase যুক্ত নেই, তাই অর্ডারটি আপাতত এই ডিভাইসেই সংরক্ষণ করা হয়েছে।"}
-                  </p>
+                  <div className="guide-cta order-success-guides">
+                    <a className="btn btn-ghost" href="/install-guide">
+                      ইনস্টলেশন গাইড দেখুন
+                    </a>
+                    <a className="btn btn-ghost" href="/user-guide">
+                      ব্যবহারের গাইড দেখুন
+                    </a>
+                  </div>
+                  {!firebaseConfigured && (
+                    <p className="fineprint">
+                      নোট: এই ব্রাউজারে Firebase যুক্ত নেই, তাই অর্ডারটি
+                      আপাতত এই ডিভাইসেই সংরক্ষণ করা হয়েছে।
+                    </p>
+                  )}
                   <p>
                     <a className="btn btn-ghost" href="/#plugins">
                       ← স্টোরে ফিরুন
                     </a>
                   </p>
                 </div>
-              </>
+              </div>
             )}
           </div>
         </section>

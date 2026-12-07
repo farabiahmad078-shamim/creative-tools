@@ -5,7 +5,19 @@ import { useEffect, useRef, useState } from "react";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import ProductCard from "./components/ProductCard";
-import { BUILT_IN_PRODUCT, campaignIsLive, fetchCampaigns, fetchProducts } from "../lib/products";
+import AnnouncementBar from "./components/AnnouncementBar";
+import { BUILT_IN_PRODUCT, bnDigits, campaignIsLive, fetchCampaigns, fetchProducts } from "../lib/products";
+
+/* The 6 real Creative Shelf features, as marketplace category cards —
+   each links to the full feature list on the detail page. */
+const FEATURE_CATEGORIES = [
+  { num: "০১", tag: "SFX", name: "SFX লাইব্রেরি", text: "শুনে তারপর A3 ট্র্যাকে বসান — ব্যবহারের আগেই অডিও শুনে নিন।" },
+  { num: "০২", tag: "V-Roll", name: "V-Roll কালেকশন", text: "ড্র্যাগ করুন, ক্লিপ উপরে বসে — নিচের ফুটেজ ওভাররাইট হয় না।" },
+  { num: "০৩", tag: "Assets", name: "Assets", text: "ফাইল কপি নয়, শুধু লিংক — আসল ফাইলের ঠিকানাটাই থাকে।" },
+  { num: "০৪", tag: "Notes", name: "Creative Notes", text: "Premiere Pro আর After Effects — দুই অ্যাপে একই নোট।" },
+  { num: "০৫", tag: "★ Favorites", name: "Favorites + Auto Relink", text: "তারকা দিন, সরানো ফাইল নিজে থেকে খুঁজে নেয়।" },
+  { num: "০৬", tag: "Text FX", name: "Text FX ও গ্রেডিয়েন্ট", text: "After Effects-এ ৮টি তৈরি গ্রেডিয়েন্ট স্যাম্পল।" },
+];
 
 export default function Home() {
   /* First paint shows the built-in Creative Shelf (same as before);
@@ -45,10 +57,11 @@ export default function Home() {
 
   return (
     <>
+      <AnnouncementBar campaigns={campaigns} href="/plugins/creative-shelf" />
       <SiteHeader />
 
       <main>
-        {/* STORE HERO — short, the store first */}
+        {/* STORE HERO — text + the real panel visual, marketplace style */}
         <section className="hero store-hero">
           {/* Animated backdrop: 3 drifting orbs + faint grid (CSS-only). */}
           <div className="hero-fx" aria-hidden="true">
@@ -58,30 +71,66 @@ export default function Home() {
             <span className="fx-grid" />
           </div>
           <div className="wrap store-hero-inner">
-            <p className="kicker">Plugins, Presets &amp; Tools for Editors</p>
-            <h1>
-              Edit Faster — Everything <br className="hero-break" />
-              <span className="grad">in One Place.</span>
-            </h1>
-            <p className="lede">
-              Creative Tools is a store of plugins built for editors —
-              carefully crafted to work right inside Premiere Pro and After
-              Effects, so your workflow stays fast and smooth.
-            </p>
-            <div className="hero-cta">
-              <a className="btn btn-pulse" href="#plugins">
-                <span className="btn-arrow">↓</span> Browse Plugins
-              </a>
-              <a className="btn btn-ghost" href="/plugins/creative-shelf">
-                See Creative Shelf
-              </a>
+            <div className="store-hero-copy">
+              <p className="kicker">Plugins, Presets &amp; Tools for Editors</p>
+              <h1>
+                Edit Faster — Everything <br className="hero-break" />
+                <span className="grad">in One Place.</span>
+              </h1>
+              <p className="lede">
+                Creative Tools is a store of plugins built for editors —
+                carefully crafted to work right inside Premiere Pro and After
+                Effects, so your workflow stays fast and smooth.
+              </p>
+              <div className="hero-cta">
+                <a className="btn btn-pulse" href="#plugins">
+                  <span className="btn-arrow">↓</span> Browse Plugins
+                </a>
+                <a className="btn btn-ghost" href="/plugins/creative-shelf">
+                  See Creative Shelf
+                </a>
+              </div>
+              <p className="trust">
+                <b>
+                  {products.length} plugin{products.length === 1 ? "" : "s"}
+                </b>{" "}
+                · <b>Windows 10 / 11</b>
+              </p>
             </div>
-            <p className="trust">
-              <b>
-                {products.length} plugin{products.length === 1 ? "" : "s"}
-              </b>{" "}
-              · <b>Windows 10 / 11</b>
-            </p>
+            <figure className="hero-img store-hero-img" aria-label="Premiere Pro-র ভেতরে Creative Shelf প্যানেলের প্রিভিউ">
+              <img
+                src="/images/hero-panel.jpg"
+                alt="Premiere Pro-র ভেতরে Creative Shelf প্যানেল — অডিও আর ভিডিও কার্ডের শেলফ"
+                width={1920}
+                height={1280}
+                fetchpriority="high"
+              />
+              <figcaption>
+                Creative Shelf প্যানেল — Adobe-র ভেতরেই আপনার পুরো লাইব্রেরি
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        {/* STATS — real numbers only, no invented customers/downloads */}
+        <section className="stats">
+          <div className="wrap stats-grid">
+            <div className="stat">
+              <b>{bnDigits(products.length)}</b>
+              <span>টি প্লাগইন — Premiere Pro + After Effects</span>
+            </div>
+            <div className="stat">
+              <b>৳৪৯</b>
+              <span>একবারের পেমেন্ট · Creative Shelf v3.0.15</span>
+            </div>
+            <div className="stat">
+              <b>২</b>
+              <span>টি Adobe অ্যাপ — Premiere Pro + After Effects</span>
+            </div>
+            <div className="stat">
+              <b>৬</b>
+              <span>টি মূল ফিচার — এক শেলফে সবকিছু</span>
+            </div>
           </div>
         </section>
 
@@ -98,6 +147,33 @@ export default function Home() {
             <div className="plugins-grid">
               {products.map((product, i) => (
                 <ProductCard key={product.slug} product={product} campaign={liveCampaignFor(product.slug)} fresh={fresh} index={i} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* FEATURE CATEGORIES — the 6 real Creative Shelf features */}
+        <section className="section" id="features">
+          <div className="wrap">
+            <p className="kicker reveal">ফিচার ক্যাটাগরি</p>
+            <h2 className="reveal">এক শেলফে এডিটের সবকিছু</h2>
+            <p className="section-sub reveal">
+              Creative Shelf-এর ৬টি মূল ফিচার — যেকোনো কার্ডে ক্লিক করলেই
+              বিস্তারিত আর ব্যবহারের ধাপ দেখতে পাবেন।
+            </p>
+            <div className="cat-grid">
+              {FEATURE_CATEGORIES.map((cat, i) => (
+                <a
+                  key={cat.name}
+                  className={`cat-card reveal reveal-d${(i % 3) + 1}`}
+                  href="/plugins/creative-shelf#features"
+                >
+                  <span className="feature-num">{cat.num}</span>
+                  <span className="feature-tag">{cat.tag}</span>
+                  <h3>{cat.name}</h3>
+                  <p>{cat.text}</p>
+                  <span className="cat-more">বিস্তারিত দেখুন →</span>
+                </a>
               ))}
             </div>
           </div>
