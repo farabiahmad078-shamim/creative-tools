@@ -1,8 +1,8 @@
-/* Creative Tools v8.1 — deep violet-navy dark + soft gradient-mesh light.
+/* Creative Tools v8.1.1 — deep violet-navy dark + soft gradient-mesh light.
    Dark is never flat black: a violet-navy canvas with ambient light in
-   every section (DP Market dark-mode spirit). One restrained neon accent
-   family anchored to the real plugin colours:
-   violet #7B5CF0, mint #75F1CA, blue #2FA5EE. No external fonts. */
+   every section (DP Market dark-mode spirit). v8.1.1: the section glow
+   now reaches right up to the section edges, so the gaps between
+   sections (plugin card → features, FAQ → footer) stay lit too. */
 
 /* Self-hosted Bangla type: Li Abu J M Akkas for display headings,
    UN Bangla (Regular/Bold) for body + UI. Noto Sans Bengali stays
@@ -527,20 +527,23 @@ section { scroll-margin-top: 96px; }
 /* ---------- sections: hairline rules, generous spacing ---------- */
 .section { padding: 84px 0; border-top: 1px solid rgba(167, 139, 250, 0.14); }
 /* Ambient light per section — one slow-drifting layer (violet glow
-   top-left, cyan glow bottom-right, faint grid) sits behind the
-   content, so no section ever reads as a flat black void. The layer
-   fades out toward the edges and never overflows the section. */
+   top-left, cyan glow bottom-right, a soft mid-section wash, faint
+   grid) sits behind the content, so no section ever reads as a flat
+   black void. v8.1.1: the mask now stays solid to 48% and only fades
+   out at 92%, so the light reaches right up to the section edges —
+   the gaps between sections stay lit instead of going dark. */
 .section, .stats { position: relative; }
 .section::before, .stats::before {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background-image:
-    radial-gradient(640px 320px at 10% 0%, rgba(124, 58, 237, 0.10), transparent 65%),
-    radial-gradient(560px 300px at 92% 100%, rgba(34, 211, 238, 0.08), transparent 65%),
+    radial-gradient(640px 320px at 10% 0%, rgba(124, 58, 237, 0.12), transparent 65%),
+    radial-gradient(560px 300px at 92% 100%, rgba(34, 211, 238, 0.10), transparent 65%),
+    radial-gradient(900px 280px at 50% 52%, rgba(124, 58, 237, 0.05), transparent 70%),
     linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: auto, auto, 56px 56px, 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 28%, transparent 78%);
-  mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 28%, transparent 78%);
+  background-size: auto, auto, auto, 56px 56px, 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 48%, transparent 92%);
+  mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 48%, transparent 92%);
   animation: section-glow-drift 26s ease-in-out infinite alternate;
   will-change: transform;
 }
@@ -769,9 +772,12 @@ section { scroll-margin-top: 96px; }
 .footer {
   border-top: 1px solid rgba(167, 139, 250, 0.16); padding: 56px 0 44px;
   color: var(--muted); font-size: 14px;
-  /* Faint violet light washing down from the top edge. */
+  /* Violet light washing down from the top edge + a faint blue wash,
+     so the gap above the footer (after the FAQ) stays lit too. */
   background-color: var(--bg-2);
-  background-image: radial-gradient(900px 220px at 50% 0%, rgba(124, 58, 237, 0.14), transparent 70%);
+  background-image:
+    radial-gradient(900px 260px at 50% 0%, rgba(124, 58, 237, 0.18), transparent 70%),
+    radial-gradient(700px 280px at 50% 0%, rgba(47, 165, 238, 0.07), transparent 70%);
 }
 .footer-inner { display: grid; grid-template-columns: 1.4fr 0.8fr 1.2fr; gap: 48px; align-items: start; }
 .footer-col { min-width: 0; }
@@ -804,6 +810,18 @@ section { scroll-margin-top: 96px; }
   transition: color 0.2s ease, transform 0.2s ease;
 }
 .back-to-top:hover { color: var(--mint); transform: translateY(-2px); }
+
+/* ---------- 404 page: same violet-navy canvas, never a black void ----------
+   app/not-found.js renders inside the root layout, so it gets the theme
+   script and these variables; the .section glow layer lights it like
+   every other section. Centred, generous height, one clear way home. */
+.not-found {
+  text-align: center; min-height: 52vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.not-found h1 { font-size: clamp(30px, 4.5vw, 44px); font-weight: 400; line-height: 1.4; margin: 0 0 10px; }
+.not-found .section-sub { margin-left: auto; margin-right: auto; }
+.not-found .btn { margin-top: 8px; }
 
 /* Floating back-to-top arrow — hidden until the page is scrolled. */
 .to-top-fab {
