@@ -110,23 +110,27 @@ section { scroll-margin-top: 96px; }
   .btn::after, .btn.btn-ghost::after, .btn-pulse { animation: none; }
 }
 
-/* ---------- nav: minimal glass header ---------- */
-/* Glassmorphism, portfolio style: translucent + strong blur + soft
-   shadow, in both themes. The header firms up further on scroll. */
+/* ---------- nav: floating glass header ---------- */
+/* Glassmorphism exactly like the portfolio header: a floating rounded
+   glass bar — translucent gradient + strong blur + soft shadow — in
+   both themes. The header firms up further once the page scrolls. */
 .nav {
-  position: sticky; top: 0; z-index: 50;
-  background: rgba(10, 10, 15, 0.78);
-  backdrop-filter: blur(20px) saturate(1.5);
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  position: sticky; top: 10px; z-index: 50;
+  width: min(1180px, calc(100% - 32px));
+  margin: 10px auto 0;
+  background: linear-gradient(115deg, rgba(13, 13, 22, 0.78), rgba(22, 17, 44, 0.66));
+  backdrop-filter: blur(28px) saturate(1.75);
+  -webkit-backdrop-filter: blur(28px) saturate(1.75);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 23px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.14), 0 12px 45px rgba(0, 0, 0, 0.36);
   transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
 }
-/* Once the page scrolls, the header firms up: stronger edge + soft shadow. */
+/* Once the page scrolls, the glass bar firms up: stronger edge + soft shadow. */
 .nav.scrolled {
-  background: rgba(10, 10, 15, 0.9);
-  border-bottom-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+  background: linear-gradient(115deg, rgba(13, 13, 22, 0.9), rgba(22, 17, 44, 0.8));
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.16), 0 16px 50px rgba(0, 0, 0, 0.5);
 }
 .nav-inner {
   display: flex; align-items: center; gap: 28px;
@@ -685,17 +689,19 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .footer { padding: 32px 0 36px; }
   .footer-nav a { padding: 12px 0; }
   /* Mobile menu: hamburger + slide-down glass panel. */
+  .nav { top: 7px; width: calc(100% - 16px); margin: 7px auto 0; border-radius: 18px; }
   .nav-inner { gap: 12px; height: 60px; }
   .brand-logo-horizontal { height: 30px; }
   .brand-mark { height: 36px; }
   .brand-name { font-size: 17px; }
   .menu-toggle { display: inline-flex; }
   .nav-links {
-    position: absolute; top: 100%; left: 0; right: 0;
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0;
     flex-direction: column; align-items: stretch; gap: 0;
     margin: 0; padding: 8px 24px 16px;
     background: #0a0a0f;
-    border-bottom: 1px solid var(--border-strong);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
     opacity: 0; visibility: hidden; transform: translateY(-8px);
     transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
@@ -1012,9 +1018,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 [data-theme="light"] .kicker { background: none; -webkit-text-fill-color: #007A5E; color: #007A5E; }
 [data-theme="light"] .nav,
 [data-theme="light"] .nav.scrolled {
-  background: rgba(250, 248, 255, 0.82);
-  border-bottom-color: rgba(22, 23, 29, 0.08);
-  box-shadow: 0 10px 32px rgba(15, 15, 30, 0.10);
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.82), rgba(241, 238, 252, 0.75));
+  border-color: rgba(22, 23, 29, 0.10);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.8), 0 12px 40px rgba(15, 15, 30, 0.14);
 }
 [data-theme="light"] .nav-links { background: #FFFFFF; box-shadow: 0 24px 48px rgba(15, 15, 30, 0.12); }
 [data-theme="light"] .hero-fx .fx-orb { opacity: 0.5; }
