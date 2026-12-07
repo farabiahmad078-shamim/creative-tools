@@ -1263,18 +1263,25 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   }
 }
 [data-theme="light"] .nav-links a { border-bottom-color: rgba(22, 23, 29, 0.07); }
-/* Light header: NO white/solid fill — transparent bar, strong blur +
-   violet hairline, so the lavender page shows through and no white
-   shape sits behind the header text. Scrolled: a touch more tint. */
+/* Light header — v8.1.3 diagnosis: the v8.1.2 fill used rgba(248,246,253),
+   which IS the light page colour, so any alpha of it over the page was
+   invisible and the bar read as a solid white pill; and 0.32 alpha
+   scrolled was far too weak over the dark hero image, so dark text lost
+   contrast. The JS .scrolled logic was correct (class only while
+   scrollY > 8) and the v8.1.2 CSS was live — the VALUES were wrong for
+   the real backgrounds, not the wiring. Fix: at top the tint is a
+   visibly-lavender veil (deeper than the page colour) so the bar reads
+   as translucent glass, never white; scrolled it firms up to ~0.85
+   lavender so dark text stays readable over dark content. Never white. */
 [data-theme="light"] .nav {
-  background: linear-gradient(115deg, rgba(248, 246, 253, 0.10), rgba(248, 246, 253, 0.05));
-  border-color: rgba(124, 58, 237, 0.22);
+  background: linear-gradient(115deg, rgba(226, 216, 250, 0.32), rgba(236, 230, 252, 0.22));
+  border-color: rgba(124, 58, 237, 0.28);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.55), 0 12px 40px rgba(15, 15, 30, 0.12);
 }
 [data-theme="light"] .nav.scrolled {
-  background: linear-gradient(115deg, rgba(248, 246, 253, 0.32), rgba(241, 238, 252, 0.24));
-  border-color: rgba(124, 58, 237, 0.30);
-  box-shadow: inset 0 1px rgba(255, 255, 255, 0.6), 0 16px 44px rgba(15, 15, 30, 0.16);
+  background: linear-gradient(115deg, rgba(248, 246, 253, 0.86), rgba(242, 238, 252, 0.82));
+  border-color: rgba(124, 58, 237, 0.38);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.6), 0 16px 44px rgba(15, 15, 30, 0.18);
 }
 [data-theme="light"] .hero-fx .fx-orb { opacity: 0.65; }
 [data-theme="light"] .to-top-fab { background: rgba(255, 255, 255, 0.92); }
