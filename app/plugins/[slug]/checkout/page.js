@@ -8,6 +8,7 @@ import SiteFooter from "../../../components/SiteFooter";
 import {
   BUILT_IN_PRODUCT,
   fetchCampaigns,
+  fetchLivePromos,
   fetchOfferForEmail,
   fetchProductBySlug,
   fetchPromoByCode,
@@ -42,6 +43,7 @@ export default function Checkout() {
   const offerCheckTimer = useRef(null);
   const offerCheckSeq = useRef(0);
   const [promo, setPromo] = useState(null); // applied promo code
+  const [promoAvailable, setPromoAvailable] = useState(false); // any live code for this product?
   const [promoCode, setPromoCode] = useState("");
   const [promoChecking, setPromoChecking] = useState(false);
   const [promoMsg, setPromoMsg] = useState("");
@@ -72,6 +74,12 @@ export default function Checkout() {
     })();
     fetchCampaigns().then((list) => {
       if (alive) setCampaigns(list);
+    });
+    /* Promo box visibility: it shows only while the owner has a live
+       promo code switched on for this product (see fetchLivePromos).
+       No live code → no box at all. */
+    fetchLivePromos(slug).then((live) => {
+      if (alive) setPromoAvailable(live);
     });
     return () => {
       alive = false;
@@ -470,8 +478,10 @@ export default function Checkout() {
                   </p>
                 </div>
 
-                {/* PROMO CODE — visible to everyone; codes are meant to be shared */}
-                {campaignOnly.priceBdt > 0 && !offer && (
+                {/* PROMO CODE — shows ONLY while the owner has a live
+                    promo code switched on in the admin panel; otherwise
+                    the box is hidden and buyers never learn codes exist. */}
+                {campaignOnly.priceBdt > 0 && !offer && promoAvailable && (
                   <div className="panel offer-box">
                     <h3>প্রোমো কোড</h3>
                     {!promo ? (
