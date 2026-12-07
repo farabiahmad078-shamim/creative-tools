@@ -1,6 +1,7 @@
-/* Creative Tools v4 — dark minimal + dark neon.
-   Near-black canvas, charcoal surfaces, hairline rules, one restrained
-   neon accent family anchored to the real plugin colours:
+/* Creative Tools v8.1 — deep violet-navy dark + soft gradient-mesh light.
+   Dark is never flat black: a violet-navy canvas with ambient light in
+   every section (DP Market dark-mode spirit). One restrained neon accent
+   family anchored to the real plugin colours:
    violet #7B5CF0, mint #75F1CA, blue #2FA5EE. No external fonts. */
 
 /* Self-hosted Bangla type: Li Abu J M Akkas for display headings,
@@ -29,15 +30,17 @@
 }
 
 :root {
-  --bg: #0A0A0F;
-  --bg-2: #101014;
-  --surface: #14141C;
-  --surface-2: #1A1A24;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
+  --bg: #0D0B1E;
+  --bg-2: #14112B;
+  --surface: #181430;
+  --surface-2: #211B47;
+  --border: rgba(167, 139, 250, 0.16);
+  --border-strong: rgba(167, 139, 250, 0.28);
   --text: #E1E8E9;
-  --muted: #A7AEB8;
-  --muted-2: #6E7681;
+  --muted: #AEB4C0;
+  --muted-2: #939AA8;
+  /* Faint grid-line colour, per theme (dark: white, light: violet). */
+  --grid-line: rgba(255, 255, 255, 0.05);
   --violet: #7B5CF0;
   --violet-deep: #6847E5;
   --blue: #2FA5EE;
@@ -57,7 +60,13 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  background: var(--bg);
+  /* Deep violet-navy canvas with ambient light top, middle and bottom —
+     the page is never a flat black void. */
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 88% -6%, rgba(124, 58, 237, 0.14), transparent 62%),
+    radial-gradient(900px 480px at -8% 34%, rgba(47, 165, 238, 0.09), transparent 62%),
+    radial-gradient(760px 420px at 55% 108%, rgba(34, 211, 238, 0.07), transparent 62%);
   color: var(--text);
   font-family: "UN Bangla", "Noto Sans Bengali", "Hind Siliguri", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.7;
@@ -106,6 +115,7 @@ section { scroll-margin-top: 96px; }
   .product-card.reveal:not(.visible) { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
   html { scroll-behavior: auto; }
   .hero h1 .grad, .hero-fx i, .store-hero-img { animation: none; }
+  .section::before, .stats::before { animation: none; }
   .store-hero .kicker, .store-hero h1, .store-hero .lede, .store-hero .hero-cta, .store-hero .trust { animation: none; }
   .btn::after, .btn.btn-ghost::after, .btn-pulse { animation: none; }
 }
@@ -118,7 +128,7 @@ section { scroll-margin-top: 96px; }
   position: sticky; top: 10px; z-index: 50;
   width: min(1400px, calc(100% - 32px));
   margin: 10px auto 0;
-  background: linear-gradient(115deg, rgba(13, 13, 22, 0.78), rgba(22, 17, 44, 0.66));
+  background: linear-gradient(115deg, rgba(16, 13, 32, 0.78), rgba(26, 19, 52, 0.66));
   backdrop-filter: blur(28px) saturate(1.75);
   -webkit-backdrop-filter: blur(28px) saturate(1.75);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -128,7 +138,7 @@ section { scroll-margin-top: 96px; }
 }
 /* Once the page scrolls, the glass bar firms up: stronger edge + soft shadow. */
 .nav.scrolled {
-  background: linear-gradient(115deg, rgba(13, 13, 22, 0.9), rgba(22, 17, 44, 0.8));
+  background: linear-gradient(115deg, rgba(16, 13, 32, 0.92), rgba(26, 19, 52, 0.84));
   border-color: rgba(255, 255, 255, 0.22);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.16), 0 16px 50px rgba(0, 0, 0, 0.5);
 }
@@ -308,8 +318,8 @@ section { scroll-margin-top: 96px; }
 .fx-grid {
   position: absolute; inset: 0; display: block;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 56px 56px;
   -webkit-mask-image: radial-gradient(ellipse 90% 85% at 50% 28%, #000 25%, transparent 75%);
   mask-image: radial-gradient(ellipse 90% 85% at 50% 28%, #000 25%, transparent 75%);
@@ -381,7 +391,7 @@ section { scroll-margin-top: 96px; }
    so the "ফ্রি" badge stays crisp. */
 .product-card-img::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, transparent 52%, rgba(10, 10, 15, 0.5));
+  background: linear-gradient(180deg, transparent 52%, rgba(13, 11, 30, 0.5));
   pointer-events: none;
 }
 .product-card:hover .product-card-img img { transform: scale(1.05); }
@@ -441,6 +451,16 @@ section { scroll-margin-top: 96px; }
 .cat-card h3 { margin: 14px 0 8px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
 .cat-card p { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
 .cat-more { color: var(--mint); font-size: 14px; font-weight: 800; }
+
+/* Cards sit on slightly lighter glass: a faint violet wash over the
+   surface so they read as lit panels, never flat black slabs.
+   (Product card + pay card + download box already carry their own
+   gradient wash and are left out.) */
+.feature-card, .guide-card, .cat-card, .step, .panel, .stat,
+.admin-stat, .admin-product-row, .faq-list details,
+.checkout-summary, .checkout-form {
+  background-image: linear-gradient(180deg, rgba(139, 92, 246, 0.07), rgba(139, 92, 246, 0.015) 55%);
+}
 
 /* ---------- hero ---------- */
 .hero {
@@ -505,7 +525,30 @@ section { scroll-margin-top: 96px; }
 .stat span { color: var(--muted); font-size: 13px; display: block; margin-top: 6px; }
 
 /* ---------- sections: hairline rules, generous spacing ---------- */
-.section { padding: 84px 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.section { padding: 84px 0; border-top: 1px solid rgba(167, 139, 250, 0.14); }
+/* Ambient light per section — one slow-drifting layer (violet glow
+   top-left, cyan glow bottom-right, faint grid) sits behind the
+   content, so no section ever reads as a flat black void. The layer
+   fades out toward the edges and never overflows the section. */
+.section, .stats { position: relative; }
+.section::before, .stats::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(640px 320px at 10% 0%, rgba(124, 58, 237, 0.10), transparent 65%),
+    radial-gradient(560px 300px at 92% 100%, rgba(34, 211, 238, 0.08), transparent 65%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: auto, auto, 56px 56px, 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 28%, transparent 78%);
+  mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 28%, transparent 78%);
+  animation: section-glow-drift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes section-glow-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(22px, -16px, 0); }
+}
+.section > *, .stats > * { position: relative; z-index: 1; }
 .section h2 { font-size: clamp(30px, 4.5vw, 42px); font-weight: 400; letter-spacing: -0.01em; line-height: 1.4; margin: 0 0 10px; }
 .section-sub { color: var(--muted); font-weight: 300; margin: 0 0 40px; max-width: 64ch; }
 .kicker {
@@ -723,7 +766,13 @@ section { scroll-margin-top: 96px; }
 .faq-list p { color: var(--muted); margin: 10px 0 0; }
 
 /* ---------- footer ---------- */
-.footer { border-top: 1px solid rgba(255, 255, 255, 0.08); padding: 56px 0 44px; color: var(--muted); font-size: 14px; background: var(--bg-2); }
+.footer {
+  border-top: 1px solid rgba(167, 139, 250, 0.16); padding: 56px 0 44px;
+  color: var(--muted); font-size: 14px;
+  /* Faint violet light washing down from the top edge. */
+  background-color: var(--bg-2);
+  background-image: radial-gradient(900px 220px at 50% 0%, rgba(124, 58, 237, 0.14), transparent 70%);
+}
 .footer-inner { display: grid; grid-template-columns: 1.4fr 0.8fr 1.2fr; gap: 48px; align-items: start; }
 .footer-col { min-width: 0; }
 .footer-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
@@ -744,7 +793,7 @@ section { scroll-margin-top: 96px; }
 .footer-bottom {
   display: flex; justify-content: space-between; align-items: center;
   gap: 16px; flex-wrap: wrap;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(167, 139, 250, 0.12);
   margin-top: 44px; padding-top: 20px;
   font-size: 13px; color: var(--muted-2);
 }
@@ -762,7 +811,7 @@ section { scroll-margin-top: 96px; }
   width: 48px; height: 48px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   color: var(--text);
-  background: rgba(20, 20, 28, 0.85);
+  background: rgba(24, 20, 48, 0.88);
   border: 1px solid rgba(139, 92, 246, 0.5);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(124, 58, 237, 0.25);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -829,7 +878,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
     position: absolute; top: calc(100% + 8px); left: 0; right: 0;
     flex-direction: column; align-items: stretch; gap: 0;
     margin: 0; padding: 8px 24px 16px;
-    background: #0a0a0f;
+    /* Glass panel in the new violet-navy surface, not flat black. */
+    background: rgba(20, 17, 43, 0.97);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
     border: 1px solid var(--border-strong);
     border-radius: 18px;
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
@@ -848,9 +900,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .nav-links a:last-child { border-bottom: 0; }
   .nav-links a::after { display: none; }
   .nav-links a:hover, .nav-links a.active { color: var(--mint); }
+  /* Phones: smaller, calmer glows — drift off so nothing shifts at the edges. */
+  .hero-fx .fx-a { width: 380px; height: 380px; }
+  .hero-fx .fx-b { width: 320px; height: 320px; }
+  .hero-fx .fx-c { width: 220px; height: 220px; }
+  .section::before, .stats::before { animation: none; }
 }
 @media (max-width: 480px) {
   .wrap { padding: 0 16px; }
+  .section { padding: 52px 0; }
   .nav-inner { gap: 12px; height: 56px; }
   .brand-mark { height: 34px; }
   .store-hero { padding: 48px 0 40px; }
@@ -1131,29 +1189,65 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 /* ---------- light mode (header toggle; dark is the default) ---------- */
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #F5F6FA;
+  --bg: #F8F6FD;
   --bg-2: #FFFFFF;
   --surface: #FFFFFF;
-  --surface-2: #EDEFf5;
+  --surface-2: #EFEBF9;
   --border: rgba(15, 15, 30, 0.10);
   --border-strong: rgba(15, 15, 30, 0.18);
   --text: #16171D;
   --muted: #565B67;
   --muted-2: #6B7080;
+  --grid-line: rgba(124, 58, 237, 0.07);
   /* Mint/lime go darker in light mode — the bright neon shades wash out on white. */
   --mint: #007A5E;
   --lime: #4E7A00;
   --grad-soft: linear-gradient(135deg, rgba(124, 58, 237, 0.10), rgba(14, 165, 233, 0.08));
 }
-[data-theme="light"] .kicker { background: none; -webkit-text-fill-color: #007A5E; color: #007A5E; }
+[data-theme="light"] .kicker {
+  background: linear-gradient(115deg, #6D28D9, #0369A1);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+/* Soft gradient-mesh background tints (lavender → pale mint → white). */
+[data-theme="light"] body {
+  background-image:
+    radial-gradient(900px 420px at 88% -8%, rgba(124, 58, 237, 0.10), transparent 65%),
+    radial-gradient(720px 380px at -8% 24%, rgba(34, 211, 238, 0.10), transparent 65%),
+    radial-gradient(820px 420px at 50% 108%, rgba(117, 241, 202, 0.12), transparent 65%);
+}
+[data-theme="light"] .section, [data-theme="light"] .footer { border-top-color: rgba(22, 23, 29, 0.07); }
+[data-theme="light"] .footer-bottom { border-top-color: rgba(22, 23, 29, 0.07); }
+/* White glass cards with soft colourful shadows, not grey ones. */
+[data-theme="light"] .product-card, [data-theme="light"] .feature-card,
+[data-theme="light"] .guide-card, [data-theme="light"] .cat-card,
+[data-theme="light"] .step, [data-theme="light"] .panel,
+[data-theme="light"] .stat, [data-theme="light"] .admin-stat,
+[data-theme="light"] .admin-table-wrap, [data-theme="light"] .admin-product-row,
+[data-theme="light"] .faq-list details, [data-theme="light"] .checkout-summary,
+[data-theme="light"] .checkout-form, [data-theme="light"] .download-box {
+  border-color: rgba(124, 58, 237, 0.16);
+  box-shadow: 0 14px 34px rgba(124, 58, 237, 0.10), 0 4px 14px rgba(15, 15, 30, 0.05);
+}
+[data-theme="light"] .product-card:hover, [data-theme="light"] .feature-card:hover,
+[data-theme="light"] .guide-card:hover, [data-theme="light"] .cat-card:hover,
+[data-theme="light"] .step:hover, [data-theme="light"] .stat:hover {
+  box-shadow: 0 22px 48px rgba(124, 58, 237, 0.16), 0 6px 18px rgba(15, 15, 30, 0.07);
+}
+[data-theme="light"] .nav-links {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 24px 48px rgba(124, 58, 237, 0.14);
+}
+[data-theme="light"] .nav-links a { border-bottom-color: rgba(22, 23, 29, 0.07); }
 [data-theme="light"] .nav,
 [data-theme="light"] .nav.scrolled {
   background: linear-gradient(115deg, rgba(255, 255, 255, 0.82), rgba(241, 238, 252, 0.75));
   border-color: rgba(22, 23, 29, 0.10);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.8), 0 12px 40px rgba(15, 15, 30, 0.14);
 }
-[data-theme="light"] .nav-links { background: #FFFFFF; box-shadow: 0 24px 48px rgba(15, 15, 30, 0.12); }
-[data-theme="light"] .hero-fx .fx-orb { opacity: 0.5; }
+[data-theme="light"] .hero-fx .fx-orb { opacity: 0.65; }
 [data-theme="light"] .to-top-fab { background: rgba(255, 255, 255, 0.92); }
 [data-theme="light"] .form-error { color: #B3261E; background: rgba(179, 38, 30, 0.08); border-color: rgba(179, 38, 30, 0.35); }
 [data-theme="light"] .pay-warning { color: #8A6D00; }
