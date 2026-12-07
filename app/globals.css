@@ -144,9 +144,17 @@ section { scroll-margin-top: 96px; }
   display: block; height: 42px; width: auto;
   background: transparent; border: 0; border-radius: 0; box-shadow: none;
 }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-name {
   font-size: 19px; font-weight: 800; letter-spacing: -0.01em;
   color: var(--text); white-space: nowrap;
+}
+/* Tagline from the old horizontal logo, now as real text so it stays
+   readable in both themes with no dark shape behind it. */
+.brand-tagline {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted); white-space: nowrap;
 }
 .brand-logo-horizontal {
   display: block; height: 34px; width: auto;
@@ -694,6 +702,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .brand-logo-horizontal { height: 30px; }
   .brand-mark { height: 36px; }
   .brand-name { font-size: 17px; }
+  .brand-tagline { font-size: 9px; letter-spacing: 0.18em; }
   .menu-toggle { display: inline-flex; }
   .nav-links {
     position: absolute; top: calc(100% + 8px); left: 0; right: 0;

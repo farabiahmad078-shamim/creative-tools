@@ -93,7 +93,10 @@ export default function SiteHeader() {
             height={256}
             fetchpriority="high"
           />
-          <span className="brand-name">Creative Tools</span>
+          <span className="brand-text">
+            <span className="brand-name">Creative Tools</span>
+            <span className="brand-tagline">Resource for Editors</span>
+          </span>
         </a>
         <div className="header-actions">
           <button
