@@ -86,13 +86,14 @@ export default function SiteHeader() {
           onClick={handleBrandClick}
         >
           <img
-            className="brand-logo-horizontal"
-            src="/creative-tools-logo-horizontal.png"
+            className="brand-mark"
+            src="/creative-tools-mark.png"
             alt="Creative Tools"
-            width={1200}
-            height={300}
+            width={257}
+            height={256}
             fetchpriority="high"
           />
+          <span className="brand-name">Creative Tools</span>
         </a>
         <div className="header-actions">
           <button
