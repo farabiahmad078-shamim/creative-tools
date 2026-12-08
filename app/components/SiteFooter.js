@@ -72,7 +72,7 @@ export default function SiteFooter({ showGuides = false }) {
             <a href="/">Home</a>
             <a href="/#plugins">Plugins</a>
             <a href="/#how">How it works</a>
-            <a href="/#faq">FAQ</a>
+            <a href="/plugins/creative-shelf#faq">FAQ</a>
             {showAdmin && <a href="/admin">Admin</a>}
           </nav>
           {showGuides && (

@@ -79,7 +79,7 @@ export default function Home() {
               </h1>
               <p className="lede">
                 Creative Shelf হলো Premiere Pro আর After Effects-এর ভেতরে
-                থাকা একটি প্যানেল। সাউন্ড এফেক্ট, বি-রোল, অ্যাসেট আর নোট —
+                থাকা একটি প্যানেল। সাউন্ড এফেক্ট, বি-রোল, অ্যাসেট, নোট আর LUT কালার প্রিভিউ —
                 সব এক শেলফে। ফোল্ডার লিংক করুন, কালেকশন সাজান, আর টাইমলাইন
                 না ছেড়েই কাজ করুন।{" "}
                 {discounted ? (
@@ -154,7 +154,7 @@ export default function Home() {
               <span>টি Adobe অ্যাপ — Premiere Pro + After Effects</span>
             </div>
             <div className="stat">
-              <b>৬</b>
+              <b>৭</b>
               <span>টি মূল ফিচার — এক শেলফে সবকিছু</span>
             </div>
             <div className="stat">
@@ -168,7 +168,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* FEATURES — 6 blocks, Creative Shelf only */}
+        {/* FEATURES — 7 blocks, Creative Shelf only */}
         <section className="section" id="features">
           <div className="wrap">
             <p className="kicker reveal">ফিচার</p>
@@ -347,6 +347,32 @@ export default function Home() {
                   </p>
                 </div>
               </article>
+
+              <article className="feature-card reveal reveal-d1">
+                <div className="feature-img">
+                  <img
+                    src="/images/lumetri.jpg"
+                    alt="Lumetri Preview — LUT কার্ড আর Before/After প্রিভিউ"
+                    width={1920}
+                    height={1280}
+                    loading="lazy"
+                  />
+                </div>
+                <div className="feature-body">
+                  <span className="feature-num">০৭</span>
+                  <span className="feature-tag">Lumetri · Premiere Pro</span>
+                  <h3>Lumetri Preview</h3>
+                  <p>
+                    LUT-এর preview আগেই দেখে নিন, পছন্দ হলে এক ক্লিকেই
+                    ফুটেজে কালার অ্যাপ্লাই করুন।
+                  </p>
+                  <p>
+                    Lumetri ট্যাব খুলুন — LUT কার্ডে হোভার করলেই Before/After
+                    প্রিভিউতে ফুটেজের রঙ বদলে যাবে। পছন্দ হলে Apply চাপুন,
+                    এক ক্লিকেই ফুটেজে কালার বসবে।
+                  </p>
+                </div>
+              </article>
             </div>
           </div>
         </section>
@@ -418,6 +444,16 @@ export default function Home() {
                   <li><b>Add Text FX Folder</b> চাপুন — Explorer উইন্ডো খুলবে, FFX প্রিসেটের ফোল্ডারটি বেছে নিন; সব প্রিসেট নিজে থেকে লিংক হয়ে যাবে।</li>
                   <li>প্রিসেটে ক্লিক করে প্রিভিউ দেখুন, তারপর এক ক্লিকে সিলেক্ট করা লেয়ারে বসান। Text Style আর Text Preset ট্যাবেও একইভাবে ফোল্ডার লিংক করুন।</li>
                   <li>Arctic Focus, Sunset Ember, Midnight Violet-সহ সব স্যাম্পল তৈরি আছে।</li>
+                </ol>
+              </article>
+              <article className="guide-card reveal reveal-d1">
+                <span className="feature-num">০৭</span>
+                <span className="feature-tag">Lumetri Preview</span>
+                <h3>Lumetri — LUT দেখে তারপর বসান</h3>
+                <ol>
+                  <li>Premiere Pro প্যানেলে <b>Lumetri</b> ট্যাব খুলুন — LUT কার্ডগুলো দেখা যাবে।</li>
+                  <li>LUT কার্ডে <b>হোভার করুন</b> — Before/After প্রিভিউতে ফুটেজের রঙ বদলে যাবে; LUT-এর preview আগেই দেখে নিন।</li>
+                  <li>পছন্দ হলে <b>Apply</b> চাপুন — এক ক্লিকেই ফুটেজে কালার বসবে।</li>
                 </ol>
               </article>
             </div>
@@ -537,6 +573,7 @@ export default function Home() {
                 <h3>মূল ফিচার</h3>
                 <ul>
                   <li>Premiere Pro-তে SFX, V-Roll, Assets আর Notes ট্যাব; After Effects-এ আরও Text FX আর Style ট্যাব।</li>
+                  <li>Premiere Pro-তে Lumetri Preview — LUT-এর preview আগেই দেখে নিন, পছন্দ হলে এক ক্লিকেই ফুটেজে কালার অ্যাপ্লাই করুন।</li>
                   <li>ফোল্ডার লিংক করুন বা কালেকশন বানান — ফাইল কখনো কপি হয় না, শুধু ঠিকানাটা থাকে।</li>
                   <li>ফেভারিটে হলুদ তারকা, Auto Relink আর Auto cleanup।</li>
                   <li>Creative Notes দুই অ্যাপে একই — রং আর শব্দ-সংখ্যাসহ।</li>
@@ -686,6 +723,15 @@ export default function Home() {
                   দেখুন, তারপর Premiere Pro বা After Effects খুলে Window
                   &gt; Extensions &gt; Creative Shelf দেখুন। তবু না পেলে
                   ইনস্টলার আবার চালিয়ে Repair বেছে নিন।
+                </p>
+              </details>
+              <details className="reveal reveal-d1">
+                <summary>Lumetri Preview কীভাবে কাজ করে?</summary>
+                <p>
+                  LUT-এর preview আগেই দেখে নিন, পছন্দ হলে এক ক্লিকেই ফুটেজে
+                  কালার অ্যাপ্লাই করুন। Lumetri ট্যাব খুলুন — LUT কার্ডে
+                  হোভার করলেই Before/After প্রিভিউ দেখাবে; পছন্দ হলে Apply
+                  চাপুন, এক ক্লিকেই ফুটেজে কালার বসবে।
                 </p>
               </details>
             </div>

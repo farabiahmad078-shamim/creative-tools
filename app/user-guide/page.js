@@ -4,7 +4,7 @@ import SiteFooter from "../components/SiteFooter";
 
 export const metadata = {
   description:
-    "Creative Shelf v3.0.15 ব্যবহারের গাইড — SFX, V-Roll কালেকশন, Assets, Favorites, Auto Relink, Creative Notes, Text FX ও গ্রেডিয়েন্ট।",
+    "Creative Shelf v3.0.15 ব্যবহারের গাইড — SFX, V-Roll কালেকশন, Assets, Favorites, Auto Relink, Creative Notes, Text FX, গ্রেডিয়েন্ট আর Lumetri Preview।",
   title: "ব্যবহারের গাইড — Creative Shelf v3.0.15 | Creative Tools",
 };
 
@@ -46,8 +46,8 @@ export default function UserGuide() {
                 হয় না।
               </p>
               <p>
-                উপরে ট্যাব আছে — Premiere Pro-তে SFX, V-Roll, Assets আর
-                Notes; After Effects-এ আরও Text FX আর Style ট্যাব। নিচে
+                উপরে ট্যাব আছে — Premiere Pro-তে SFX, V-Roll, Assets,
+                Lumetri আর Notes; After Effects-এ আরও Text FX আর Style ট্যাব। নিচে
                 সার্চ বাক্স, ফোল্ডার বাছাইয়ের ড্রপডাউন, All / Favorites
                 ফিল্টার আর গ্রিড/লিস্ট ভিউ আছে।
               </p>
@@ -241,6 +241,29 @@ export default function UserGuide() {
                 <li>Sunset Ember</li>
               </ul>
               <p>স্যাম্পল দেখে পছন্দেরটি এক ক্লিকে ব্যবহার করুন।</p>
+            </div>
+
+            <div className="panel">
+              <h2>Lumetri Preview (Premiere Pro)</h2>
+              <p>
+                LUT-এর preview আগেই দেখে নিন, পছন্দ হলে এক ক্লিকেই ফুটেজে
+                কালার অ্যাপ্লাই করুন।
+              </p>
+              <ol className="install-steps">
+                <li>
+                  <b>Lumetri ট্যাব খুলুন</b> — Premiere Pro প্যানেলে Lumetri
+                  ট্যাবে যান; LUT কার্ডগুলো দেখা যাবে।
+                </li>
+                <li>
+                  <b>Before/After দেখুন</b> — LUT কার্ডে হোভার করলেই ফুটেজের
+                  Before/After প্রিভিউ দেখাবে — কালার কেমন বসবে, আগেই বুঝে
+                  নিন।
+                </li>
+                <li>
+                  <b>Apply চাপুন</b> — পছন্দের LUT-এ Apply চাপলেই এক ক্লিকেই
+                  ফুটেজে কালার বসে যাবে।
+                </li>
+              </ol>
             </div>
 
             <div className="panel">

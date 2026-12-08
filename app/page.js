@@ -8,17 +8,6 @@ import ProductCard from "./components/ProductCard";
 import AnnouncementBar from "./components/AnnouncementBar";
 import { BUILT_IN_PRODUCT, bnDigits, campaignIsLive, fetchCampaigns, fetchProducts } from "../lib/products";
 
-/* The 6 real Creative Shelf features, as marketplace category cards —
-   each links to the full feature list on the detail page. */
-const FEATURE_CATEGORIES = [
-  { num: "০১", tag: "SFX", name: "SFX লাইব্রেরি", text: "শুনে তারপর A3 ট্র্যাকে বসান — ব্যবহারের আগেই অডিও শুনে নিন।" },
-  { num: "০২", tag: "V-Roll", name: "V-Roll কালেকশন", text: "ড্র্যাগ করুন, ক্লিপ উপরে বসে — নিচের ফুটেজ ওভাররাইট হয় না।" },
-  { num: "০৩", tag: "Assets", name: "Assets", text: "ফাইল কপি নয়, শুধু লিংক — আসল ফাইলের ঠিকানাটাই থাকে।" },
-  { num: "০৪", tag: "Notes", name: "Creative Notes", text: "Premiere Pro আর After Effects — দুই অ্যাপে একই নোট।" },
-  { num: "০৫", tag: "★ Favorites", name: "Favorites + Auto Relink", text: "তারকা দিন, সরানো ফাইল নিজে থেকে খুঁজে নেয়।" },
-  { num: "০৬", tag: "Text FX", name: "Text FX ও গ্রেডিয়েন্ট", text: "After Effects-এ ৮টি তৈরি গ্রেডিয়েন্ট স্যাম্পল।" },
-];
-
 export default function Home() {
   /* First paint shows the built-in Creative Shelf (same as before);
      when Firebase is configured the live product list replaces it. */
@@ -128,7 +117,7 @@ export default function Home() {
               <span>টি Adobe অ্যাপ — Premiere Pro + After Effects</span>
             </div>
             <div className="stat">
-              <b>৬</b>
+              <b>৭</b>
               <span>টি মূল ফিচার — এক শেলফে সবকিছু</span>
             </div>
           </div>
@@ -152,49 +141,23 @@ export default function Home() {
           </div>
         </section>
 
-        {/* FEATURE CATEGORIES — the 6 real Creative Shelf features */}
-        <section className="section" id="features">
-          <div className="wrap">
-            <p className="kicker reveal">ফিচার ক্যাটাগরি</p>
-            <h2 className="reveal">এক শেলফে এডিটের সবকিছু</h2>
-            <p className="section-sub reveal">
-              Creative Shelf-এর ৬টি মূল ফিচার — যেকোনো কার্ডে ক্লিক করলেই
-              বিস্তারিত আর ব্যবহারের ধাপ দেখতে পাবেন।
-            </p>
-            <div className="cat-grid">
-              {FEATURE_CATEGORIES.map((cat, i) => (
-                <a
-                  key={cat.name}
-                  className={`cat-card reveal reveal-d${(i % 3) + 1}`}
-                  href="/plugins/creative-shelf#features"
-                >
-                  <span className="feature-num">{cat.num}</span>
-                  <span className="feature-tag">{cat.tag}</span>
-                  <h3>{cat.name}</h3>
-                  <p>{cat.text}</p>
-                  <span className="cat-more">বিস্তারিত দেখুন →</span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* HOW IT WORKS — short strip */}
         <section className="section" id="how" style={{ background: "var(--bg-2)" }}>
           <div className="wrap">
             <p className="kicker reveal">কীভাবে কাজ করে</p>
             <h2 className="reveal">ডাউনলোড থেকে এডিট — মিনিটেই</h2>
             <p className="section-sub reveal">
-              প্রতিটি প্লাগইনের জন্যই একই সহজ প্রক্রিয়া — অ্যাকাউন্ট,
-              লাইসেন্স কী বা পেমেন্ট কিছুই লাগে না।
+              প্রতিটি প্লাগইনের জন্যই একই সহজ প্রক্রিয়া — অ্যাকাউন্ট
+              বা লাইসেন্স কী লাগে না।
             </p>
             <div className="steps">
               <div className="step reveal reveal-d1">
                 <div className="step-num">১</div>
-                <h3>প্লাগইন বেছে নিন</h3>
+                <h3>চেকআউটে অর্ডার করুন</h3>
                 <p>
-                  পছন্দের প্লাগইনের পেজে গিয়ে ইমেইল দিন — ডাউনলোড এখনই
-                  শুরু হবে।
+                  পছন্দের প্লাগইনের পেজ থেকে চেকআউটে গিয়ে bKash-এ ৳৪৯ Send
+                  Money করে নাম, মোবাইল, ইমেইল আর TrxID দিন — যাচাই করে
+                  ডাউনলোড লিংক পাঠানো হবে।
                 </p>
               </div>
               <div className="step reveal reveal-d2">
@@ -217,59 +180,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* FAQ */}
-        <section className="section" id="faq" style={{ paddingTop: 0 }}>
-          <div className="wrap">
-            <p className="kicker reveal">জিজ্ঞাসা</p>
-            <h2 className="reveal">প্রশ্নের উত্তর</h2>
-            <div className="faq-list">
-              <details className="reveal reveal-d1">
-                <summary>Creative Shelf-এর দাম কত?</summary>
-                <p>
-                  Creative Shelf v3.0.15-এর দাম মাত্র ৳৪৯ — একবারের পেমেন্ট।
-                  bKash-এ Send Money করে অর্ডার করুন, TrxID যাচাই করে
-                  ডাউনলোড লিংক পাঠানো হবে। লাইসেন্স কী বা সাবস্ক্রিপশন নেই।
-                </p>
-              </details>
-              <details className="reveal reveal-d2">
-                <summary>Mac-এ কি চলবে?</summary>
-                <p>
-                  না। Creative Shelf v3.0.15 শুধু Windows-এর জন্য। ইনস্টলারটি
-                  Windows .exe, macOS সংস্করণ এখনো নেই।
-                </p>
-              </details>
-              <details className="reveal reveal-d3">
-                <summary>আপডেট করলে কি আমার কালেকশন হারিয়ে যাবে?</summary>
-                <p>
-                  না। ইনস্টলারে Repair বেছে আপডেট করলে আপনার যোগ করা ফোল্ডার
-                  লিংক, কালেকশন, ফেভারিট, নোট আর সেটিংস থেকে যায়।
-                </p>
-              </details>
-              <details className="reveal reveal-d4">
-                <summary>পরবর্তীতে কি আপডেট আসবে?</summary>
-                <p>
-                  না। Creative Shelf v3.0.15-ই চূড়ান্ত ভার্সন — এর কোনো
-                  নতুন ভার্সন আসবে না। নতুন PC-তে ইনস্টল করতে চাইলে একই জিপ
-                  দিয়ে ইনস্টল করুন; Repair দিয়ে ইনস্টল করলে আপনার ফোল্ডার
-                  লিংক, কালেকশন, ফেভারিট, নোট আর সেটিংস থেকে যায়।
-                </p>
-              </details>
-              <details className="reveal reveal-d5">
-                <summary>অ্যাকাউন্ট কি লাগবে?</summary>
-                <p>না। প্লাগইনটির নিজের কোনো অ্যাকাউন্ট লাগে না।</p>
-              </details>
-              <details className="reveal reveal-d6">
-                <summary>Adobe-তে প্যানেলটি না দেখালে কী করব?</summary>
-                <p>
-                  ইনস্টলের সময় দুটি Adobe অ্যাপই পুরোপুরি বন্ধ ছিল কি না
-                  দেখুন, তারপর Premiere Pro বা After Effects খুলে Window
-                  &gt; Extensions &gt; Creative Shelf দেখুন। তবু না পেলে
-                  ইনস্টলার আবার চালিয়ে Repair বেছে নিন।
-                </p>
-              </details>
-            </div>
-          </div>
-        </section>
       </main>
 
       <SiteFooter />
