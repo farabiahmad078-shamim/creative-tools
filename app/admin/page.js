@@ -2509,7 +2509,7 @@ export default function Admin() {
 
                   {editingCampaign && (
                     <form className="admin-form panel" onSubmit={saveCampaign}>
-                      <h3>{editingCampaign === "new" ? "নতুন ক্যাম্পেইন" : "ক্যাম্পেইন এডিট"}</h3>
+                      <h3>ক্যাম্পেইন এডিট</h3>
                       <div className="admin-form-grid">
                         <label className="field">
                           <span>শিরোনাম * (যেমন: ঈদ অফার)</span>
@@ -2678,8 +2678,8 @@ export default function Admin() {
                         {!campaigns.length && (
                           <tr>
                             <td colSpan={7} className="admin-empty">
-                              এখনো কোনো ক্যাম্পেইন নেই — “+ নতুন ক্যাম্পেইন”
-                              চাপুন।
+                              এখনো কোনো ক্যাম্পেইন নেই — উপরের “নতুন অফার
+                              বানান” ফর্ম থেকে বানান।
                             </td>
                           </tr>
                         )}
@@ -2742,8 +2742,9 @@ export default function Admin() {
                         {!offers.length && (
                           <tr>
                             <td colSpan={7} className="admin-empty">
-                              এখনো কোনো ব্যক্তিগত অফার নেই — উপরের ফর্ম থেকে
-                              যোগ করুন।
+                              এখনো কোনো ব্যক্তিগত অফার নেই — উপরের “নতুন অফার
+                              বানান” ফর্মে ধরন হিসেবে “ব্যক্তিগত অফার” বেছে
+                              নিন।
                             </td>
                           </tr>
                         )}
@@ -2763,7 +2764,7 @@ export default function Admin() {
                   </p>
                   {editingPromo && (
                     <form className="admin-form panel" onSubmit={savePromo}>
-                      <h3>{editingPromo === "new" ? "নতুন প্রোমো কোড" : "প্রোমো কোড এডিট"}</h3>
+                      <h3>প্রোমো কোড এডিট</h3>
                       <div className="admin-form-grid">
                         <label className="field">
                           <span>কোড * (যেমন: EID50)</span>
@@ -2942,8 +2943,8 @@ export default function Admin() {
                         {!promos.length && (
                           <tr>
                             <td colSpan={7} className="admin-empty">
-                              এখনো কোনো প্রোমো কোড নেই — “+ নতুন প্রোমো কোড”
-                              চাপুন।
+                              এখনো কোনো প্রোমো কোড নেই — উপরের “নতুন অফার
+                              বানান” ফর্মে ধরন হিসেবে “প্রোমো কোড” বেছে নিন।
                             </td>
                           </tr>
                         )}
