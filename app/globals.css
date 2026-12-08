@@ -1443,3 +1443,91 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   background: rgba(255, 138, 128, 0.12); color: var(--muted);
   font-size: 12px; font-weight: 800;
 }
+
+/* ---- Admin offers tab: price summary, help, guided creator, switches ---- */
+.price-summary { display: grid; gap: 12px; margin-bottom: 24px; }
+.price-summary-card {
+  display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+  justify-content: space-between;
+}
+.price-summary-main b { font-size: 18px; }
+.price-summary-main .price-line { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.price-summary-main .price-line .price-old {
+  text-decoration: line-through; color: var(--muted-2); margin-right: 6px;
+}
+.price-summary-main .price-why { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.price-edit { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.price-edit .field { min-width: 140px; }
+.price-edit input {
+  width: 130px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--border-strong); background: var(--bg);
+  color: var(--text); font-size: 15px;
+}
+.price-edit .btn { width: auto; }
+.admin-help { margin-bottom: 24px; }
+.admin-help h3 { margin: 0 0 8px; }
+.admin-help ul { margin: 0; padding-left: 20px; color: var(--muted); }
+.admin-help li { margin-bottom: 6px; }
+.admin-help li::marker { color: var(--mint); }
+.offer-type-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  margin-bottom: 16px;
+}
+.offer-type-card {
+  text-align: left; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid var(--border-strong); background: var(--bg);
+  color: var(--text); cursor: pointer; font-family: inherit;
+}
+.offer-type-card b { display: block; font-size: 15px; }
+.offer-type-card span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.offer-type-card.selected {
+  border-color: var(--violet); background: var(--grad-soft);
+  box-shadow: 0 0 0 1px var(--violet);
+}
+.offer-preview {
+  margin-top: 16px; padding: 14px 16px; border-radius: 12px;
+  border: 1px solid rgba(123, 92, 240, 0.45); background: var(--grad-soft);
+  font-size: 17px; font-weight: 800;
+}
+.offer-preview .price-old {
+  text-decoration: line-through; color: var(--muted); font-weight: 600;
+  margin-right: 8px;
+}
+.offer-preview small {
+  display: block; font-size: 13px; font-weight: 400; color: var(--muted);
+  margin-top: 4px;
+}
+.badge-soon {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16); color: #F59E0B;
+  font-size: 12px; font-weight: 800;
+}
+[data-theme="light"] .badge-soon { color: #B45309; }
+.row-sub { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+/* Toggle switch (admin on/off) — a checkbox, so it works with keyboard too. */
+.switch {
+  position: relative; display: inline-block; width: 44px; height: 24px;
+  vertical-align: middle; cursor: pointer; flex-shrink: 0;
+}
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch-track {
+  position: absolute; inset: 0; background: var(--border-strong);
+  border-radius: 999px; transition: background 0.2s ease;
+}
+.switch-track::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+  background: #fff; border-radius: 50%; transition: transform 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.switch input:checked + .switch-track { background: var(--violet); }
+.switch input:checked + .switch-track::after { transform: translateX(20px); }
+.switch input:focus-visible + .switch-track {
+  outline: 2px solid var(--mint); outline-offset: 2px;
+}
+@media (max-width: 720px) {
+  .offer-type-grid { grid-template-columns: 1fr 1fr; }
+  .price-summary-card { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 480px) {
+  .offer-type-grid { grid-template-columns: 1fr; }
+}

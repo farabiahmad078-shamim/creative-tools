@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import { ADMIN_EMAIL, firebaseConfigured, getFirebase } from "../../lib/firebase";
-import { BUILT_IN_PRODUCT, campaignIsLive, normalise, normaliseCampaign, normalisePromo, normalisePromoCode, promoIsLive, slugify } from "../../lib/products";
+import { BUILT_IN_PRODUCT, formatPriceBdt, getEffectivePrice, normalise, normaliseCampaign, normalisePromo, normalisePromoCode, promoIsLive, slugify } from "../../lib/products";
 import { buildDeliveryEmail } from "../../lib/email";
 
 /* Admin panel — /admin. Firebase Auth (email + password) gates entry,
@@ -52,14 +52,6 @@ const EMPTY_CAMPAIGN_FORM = {
   active: true,
 };
 
-const EMPTY_OFFER_FORM = {
-  email: "",
-  productSlug: "creative-shelf",
-  type: "percent",
-  percent: 10,
-  note: "",
-};
-
 const EMPTY_PROMO_FORM = {
   code: "",
   productSlug: "creative-shelf",
@@ -69,6 +61,49 @@ const EMPTY_PROMO_FORM = {
   endsAt: "",
   active: true,
 };
+
+/* Guided offer creator defaults — start now, end in 7 days. Computed
+   fresh on every open/reset so the dates are never stale. */
+function freshGuidedForm() {
+  const now = Date.now();
+  return {
+    kind: "campaign-percent", // campaign-percent | campaign-free | offer | promo
+    productSlug: "creative-shelf",
+    title: "",
+    percent: 20,
+    valueType: "percent", // offer/promo only: percent | free
+    email: "",
+    code: "",
+    note: "",
+    startsAt: toLocalInput(now),
+    endsAt: toLocalInput(now + 7 * 24 * 3600 * 1000),
+    active: true,
+  };
+}
+
+/* One discount row's state at a glance: live / upcoming / ended / off. */
+function discountStatus(item, nowMs = Date.now()) {
+  if (!item) return { key: "off", label: "বন্ধ", cls: "badge-off" };
+  if (item.active === false) return { key: "off", label: "বন্ধ", cls: "badge-off" };
+  if (item.startsAt && nowMs < item.startsAt) return { key: "soon", label: "আসছে", cls: "badge-soon" };
+  if (item.endsAt && nowMs > item.endsAt) return { key: "ended", label: "শেষ", cls: "badge-off" };
+  return { key: "live", label: "চলছে", cls: "badge-live" };
+}
+
+function StatusBadge({ item }) {
+  const s = discountStatus(item);
+  return <span className={s.cls}>{s.key === "live" ? "● " : ""}{s.label}</span>;
+}
+
+/* What one discount does to a base price — the same formula as
+   getEffectivePrice (Math.round, free beats percent). */
+function previewPriceText(base, type, percent) {
+  const b = typeof base === "number" ? base : 0;
+  if (type === "free") return "ফ্রি";
+  const p = Math.min(100, Math.max(0, Number(percent) || 0));
+  if (p <= 0) return formatPriceBdt(b);
+  return formatPriceBdt(Math.round((b * (100 - p)) / 100));
+}
 
 /* ms → datetime-local input value (YYYY-MM-DDTHH:mm). */
 function toLocalInput(ms) {
@@ -141,11 +176,13 @@ export default function Admin() {
   const [editingCampaign, setEditingCampaign] = useState(null); // null | "new" | id
   const [campaignForm, setCampaignForm] = useState(EMPTY_CAMPAIGN_FORM);
   const [savingCampaign, setSavingCampaign] = useState(false);
-  const [offerForm, setOfferForm] = useState(EMPTY_OFFER_FORM);
-  const [savingOffer, setSavingOffer] = useState(false);
   const [editingPromo, setEditingPromo] = useState(null); // null | "new" | id
   const [promoForm, setPromoForm] = useState(EMPTY_PROMO_FORM);
   const [savingPromo, setSavingPromo] = useState(false);
+  const [guided, setGuided] = useState(() => freshGuidedForm());
+  const [savingGuided, setSavingGuided] = useState(false);
+  const [priceEdits, setPriceEdits] = useState({});
+  const [savingPrice, setSavingPrice] = useState(null);
   const [orderSearch, setOrderSearch] = useState("");
   const [copiedOrdersAll, setCopiedOrdersAll] = useState("");
   const [dataLoading, setDataLoading] = useState(false);
@@ -968,10 +1005,46 @@ export default function Admin() {
   /* ---- campaigns + personal offers tab ---- */
   const productOptions = products.length ? products : [BUILT_IN_PRODUCT];
 
-  function startNewCampaign() {
-    setEditingCampaign("new");
-    setCampaignForm(EMPTY_CAMPAIGN_FORM);
-    setNotice("");
+  /* Price summary for the offers tab: what each product costs right
+     now, and which live campaign (if any) is behind that price. */
+  const priceSummary = useMemo(
+    () =>
+      productOptions.map((p) => {
+        const base = typeof p.priceBdt === "number" ? p.priceBdt : 0;
+        const eff = getEffectivePrice(p, campaigns);
+        const livePromos = promos.filter(
+          (x) => x.productSlug === p.slug && promoIsLive(x)
+        );
+        return { product: p, base, eff, livePromos };
+      }),
+    [productOptions, campaigns, promos]
+  );
+
+  /* Guided creator's live values: the selected product's base price,
+     the value type this kind means, and the price the buyer will see. */
+  const guidedBaseProduct =
+    productOptions.find((p) => p.slug === guided.productSlug) || BUILT_IN_PRODUCT;
+  const guidedBase =
+    typeof guidedBaseProduct.priceBdt === "number" ? guidedBaseProduct.priceBdt : 0;
+  const guidedValueType =
+    guided.kind === "campaign-percent"
+      ? "percent"
+      : guided.kind === "campaign-free"
+        ? "free"
+        : guided.valueType;
+  const guidedPreview = previewPriceText(guidedBase, guidedValueType, guided.percent);
+  const guidedPreviewNote =
+    guided.kind === "offer"
+      ? `শুধু ${guided.email.trim() || "ওই ইমেইল"}-এর ক্রেতা চেকআউটে ইমেইল লিখলে এই দাম পাবে।`
+      : guided.kind === "promo"
+        ? "ক্রেতা চেকআউটে প্রোমো কোড বসালে এই দাম পাবে।"
+        : "ক্যাম্পেইন চালু থাকলে সব ক্রেতা এই দাম দেখবে।";
+
+  /* "৳৪৯ → ৳২৯" line for one discount row. */
+  function priceLineFor(item) {
+    const p = productOptions.find((x) => x.slug === item.productSlug);
+    const b = typeof p?.priceBdt === "number" ? p.priceBdt : 0;
+    return `${formatPriceBdt(b)} → ${previewPriceText(b, item.type, item.percent)}`;
   }
 
   function startEditCampaign(c) {
@@ -1070,56 +1143,6 @@ export default function Admin() {
     setCampaigns((list) => list.filter((c) => c.id !== id));
   }
 
-  function setOfferField(key, value) {
-    setOfferForm((f) => ({ ...f, [key]: value }));
-  }
-
-  async function saveOffer(e) {
-    e.preventDefault();
-    const cleanEmail = offerForm.email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setNotice("সঠিক ইমেইল ঠিকানা দিন।");
-      return;
-    }
-    if (!offerForm.productSlug.trim()) {
-      setNotice("প্রোডাক্ট বেছে নিন।");
-      return;
-    }
-    if (
-      offerForm.type === "percent" &&
-      !(Number(offerForm.percent) > 0 && Number(offerForm.percent) <= 100)
-    ) {
-      setNotice("ছাড়ের শতাংশ ১ থেকে ১০০-এর মধ্যে দিন।");
-      return;
-    }
-    setSavingOffer(true);
-    setNotice("");
-    try {
-      const fb = await getFirebase();
-      if (!fb) throw new Error("no-firebase");
-      const { collection, addDoc, serverTimestamp } = await import("firebase/firestore");
-      await addDoc(collection(fb.db, "offers"), {
-        email: cleanEmail,
-        productSlug: offerForm.productSlug.trim(),
-        type: offerForm.type,
-        percent:
-          offerForm.type === "percent"
-            ? Math.min(100, Math.max(1, Number(offerForm.percent) || 0))
-            : 0,
-        note: offerForm.note.trim(),
-        createdAt: serverTimestamp(),
-      });
-      setNotice(
-        `অফার যোগ হয়েছে — ${cleanEmail} চেকআউটে অর্ডার ফর্মে এই ইমেইল লিখলেই ছাড়টি আপনা-আপনি লাগবে।`
-      );
-      setOfferForm(EMPTY_OFFER_FORM);
-      await loadData(fb.db);
-    } catch {
-      setNotice("সেভ করা যায়নি — ইন্টারনেট বা Firestore Rules দেখুন।");
-    }
-    setSavingOffer(false);
-  }
-
   async function deleteOffer(id, email) {
     if (!window.confirm(`"${email}"-এর অফারটি মুছে ফেলবেন?`)) return;
     const fb = await getFirebase();
@@ -1130,12 +1153,6 @@ export default function Admin() {
   }
 
   /* ---- promo codes tab section ---- */
-  function startNewPromo() {
-    setEditingPromo("new");
-    setPromoForm(EMPTY_PROMO_FORM);
-    setNotice("");
-  }
-
   function startEditPromo(p) {
     setEditingPromo(p.id);
     setPromoForm({
@@ -1257,6 +1274,251 @@ export default function Admin() {
         1500
       );
     }
+  }
+
+  /* ---- guided offer creator ---- */
+  function setGuidedField(key, value) {
+    setGuided((f) => ({ ...f, [key]: value }));
+  }
+
+  /* One form for all four kinds — writes the exact same Firestore
+     documents (same collections, same fields) as the three separate
+     forms used to. No schema change. */
+  async function saveGuided(e) {
+    e.preventDefault();
+    const kind = guided.kind;
+    const productSlug = guided.productSlug.trim();
+    const valueType =
+      kind === "campaign-percent"
+        ? "percent"
+        : kind === "campaign-free"
+          ? "free"
+          : guided.valueType;
+    if (!productSlug) {
+      setNotice("প্রোডাক্ট বেছে নিন।");
+      return;
+    }
+    if (kind.startsWith("campaign") && !guided.title.trim()) {
+      setNotice("ক্যাম্পেইনের শিরোনাম দিন।");
+      return;
+    }
+    if (
+      valueType === "percent" &&
+      !(Number(guided.percent) > 0 && Number(guided.percent) <= 100)
+    ) {
+      setNotice("ছাড়ের শতাংশ ১ থেকে ১০০-এর মধ্যে দিন।");
+      return;
+    }
+    let code = "";
+    if (kind === "promo") {
+      code = normalisePromoCode(guided.code);
+      if (!code) {
+        setNotice("প্রোমো কোড লিখুন (যেমন: EID50)।");
+        return;
+      }
+      if (
+        promos.some((p) => p.code === code && p.productSlug === productSlug)
+      ) {
+        setNotice("এই কোডটি এই প্রোডাক্টের জন্য আগেই আছে — অন্য কোড দিন।");
+        return;
+      }
+    }
+    let cleanEmail = "";
+    if (kind === "offer") {
+      cleanEmail = guided.email.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        setNotice("সঠিক ইমেইল ঠিকানা দিন।");
+        return;
+      }
+    }
+    setSavingGuided(true);
+    setNotice("");
+    try {
+      const fb = await getFirebase();
+      if (!fb) throw new Error("no-firebase");
+      const { collection, addDoc, Timestamp, serverTimestamp } = await import(
+        "firebase/firestore"
+      );
+      const percent =
+        valueType === "percent"
+          ? Math.min(100, Math.max(1, Number(guided.percent) || 0))
+          : 0;
+      if (kind.startsWith("campaign")) {
+        await addDoc(collection(fb.db, "campaigns"), {
+          title: guided.title.trim(),
+          productSlug,
+          type: valueType,
+          percent,
+          startsAt: guided.startsAt
+            ? Timestamp.fromDate(new Date(guided.startsAt))
+            : null,
+          endsAt: guided.endsAt
+            ? Timestamp.fromDate(new Date(guided.endsAt))
+            : null,
+          active: !!guided.active,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        setNotice(
+          `ক্যাম্পেইন যোগ হয়েছে — ক্রেতা এখন দেখবে ${previewPriceText(guidedBase, valueType, percent)}।`
+        );
+      } else if (kind === "offer") {
+        await addDoc(collection(fb.db, "offers"), {
+          email: cleanEmail,
+          productSlug,
+          type: valueType,
+          percent,
+          note: guided.note.trim(),
+          createdAt: serverTimestamp(),
+        });
+        setNotice(
+          `অফার যোগ হয়েছে — ${cleanEmail} চেকআউটে এই ইমেইল লিখলেই ছাড়টি আপনা-আপনি লাগবে।`
+        );
+      } else {
+        await addDoc(collection(fb.db, "promocodes"), {
+          code,
+          productSlug,
+          type: valueType,
+          percent,
+          startsAt: guided.startsAt
+            ? Timestamp.fromDate(new Date(guided.startsAt))
+            : null,
+          endsAt: guided.endsAt
+            ? Timestamp.fromDate(new Date(guided.endsAt))
+            : null,
+          active: !!guided.active,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        setNotice(`প্রোমো কোড ${code} যোগ হয়েছে — চেকআউটে এখনই কাজ করবে।`);
+      }
+      setGuided(freshGuidedForm());
+      await loadData(fb.db);
+    } catch {
+      setNotice("সেভ করা যায়নি — ইন্টারনেট বা Firestore Rules দেখুন।");
+    }
+    setSavingGuided(false);
+  }
+
+  /* End a campaign / promo code right now — its end date becomes now,
+     so the price goes back to normal immediately. */
+  async function endNow(kind, item) {
+    const label = kind === "campaigns" ? "ক্যাম্পেইনটি" : "প্রোমো কোডটি";
+    if (
+      !window.confirm(
+        `${label} এখনই শেষ করবেন? দাম আগের মতো হয়ে যাবে।`
+      )
+    )
+      return;
+    const fb = await getFirebase();
+    if (!fb) return;
+    try {
+      const { doc, updateDoc, Timestamp } = await import("firebase/firestore");
+      await updateDoc(doc(fb.db, kind, item.id), { endsAt: Timestamp.now() });
+      const patch = (list) =>
+        list.map((x) =>
+          x.id === item.id ? { ...x, endsAt: Date.now() } : x
+        );
+      if (kind === "campaigns") setCampaigns(patch);
+      else setPromos(patch);
+      setNotice("শেষ করে দেওয়া হয়েছে — দাম আগের মতো হয়ে যাবে।");
+    } catch {
+      setNotice("বদলানো যায়নি — Firestore Rules দেখুন।");
+    }
+  }
+
+  /* Duplicate a campaign — as a switched-off copy, so nothing goes
+     live by accident; switch it on when ready. */
+  async function duplicateCampaign(c) {
+    const fb = await getFirebase();
+    if (!fb) return;
+    try {
+      const { collection, addDoc, Timestamp, serverTimestamp } = await import(
+        "firebase/firestore"
+      );
+      await addDoc(collection(fb.db, "campaigns"), {
+        title: `${c.title || "ক্যাম্পেইন"} (কপি)`,
+        productSlug: c.productSlug,
+        type: c.type,
+        percent: c.percent,
+        startsAt: c.startsAt ? Timestamp.fromMillis(c.startsAt) : null,
+        endsAt: c.endsAt ? Timestamp.fromMillis(c.endsAt) : null,
+        active: false,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      setNotice("কপি তৈরি হয়েছে — বন্ধ অবস্থায় আছে, চালু করতে টগল চাপুন।");
+      await loadData(fb.db);
+    } catch {
+      setNotice("কপি করা যায়নি — Firestore Rules দেখুন।");
+    }
+  }
+
+  /* Duplicate a promo code — same value and dates, a free code
+     (original + -2, -3, …) and switched off. Edit the code after. */
+  async function duplicatePromo(p) {
+    const fb = await getFirebase();
+    if (!fb) return;
+    try {
+      const { collection, addDoc, Timestamp, serverTimestamp } = await import(
+        "firebase/firestore"
+      );
+      let n = 2;
+      let code = `${p.code}-${n}`;
+      while (
+        promos.some(
+          (x) => x.code === code && x.productSlug === p.productSlug
+        )
+      ) {
+        n += 1;
+        code = `${p.code}-${n}`;
+      }
+      await addDoc(collection(fb.db, "promocodes"), {
+        code,
+        productSlug: p.productSlug,
+        type: p.type,
+        percent: p.percent,
+        startsAt: p.startsAt ? Timestamp.fromMillis(p.startsAt) : null,
+        endsAt: p.endsAt ? Timestamp.fromMillis(p.endsAt) : null,
+        active: false,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      setNotice(
+        `কপি তৈরি হয়েছে (কোড: ${code}) — বন্ধ অবস্থায় আছে, কোড বদলে চালু করুন।`
+      );
+      await loadData(fb.db);
+    } catch {
+      setNotice("কপি করা যায়নি — Firestore Rules দেখুন।");
+    }
+  }
+
+  /* Inline price edit from the summary — the same fields the
+     Products tab writes (priceBdt / isPaid / priceText / badge). */
+  async function savePriceInline(product, value) {
+    const price = Math.max(0, Math.floor(Number(value) || 0));
+    const fb = await getFirebase();
+    if (!fb) return;
+    setSavingPrice(product.slug);
+    try {
+      const { doc, updateDoc, serverTimestamp } = await import(
+        "firebase/firestore"
+      );
+      await updateDoc(doc(fb.db, "products", product.id), {
+        priceBdt: price,
+        isPaid: price > 0,
+        priceText: price > 0 ? `৳${bnDigits(price)}` : "ফ্রি",
+        badge: price > 0 ? `৳${bnDigits(price)}` : "ফ্রি",
+        updatedAt: serverTimestamp(),
+      });
+      setNotice(
+        `${product.name}-এর দাম ${price > 0 ? `৳${price}` : "ফ্রি"} করা হয়েছে।`
+      );
+      await loadData(fb.db);
+    } catch {
+      setNotice("দাম বদলানো যায়নি — Firestore Rules দেখুন।");
+    }
+    setSavingPrice(null);
   }
 
   const latest = emails.length ? emails[0] : null;
@@ -1391,7 +1653,7 @@ export default function Admin() {
                   className={tab === "campaigns" ? "active" : ""}
                   onClick={() => setTab("campaigns")}
                 >
-                  ক্যাম্পেইন ({campaigns.length})
+                  অফার ({campaigns.length + offers.length + promos.length})
                 </button>
               </div>
 
@@ -1929,20 +2191,321 @@ export default function Admin() {
                 </section>
               )}
 
-              {/* CAMPAIGNS TAB — festival discounts + personal offers */}
+              {/* OFFERS TAB — campaigns + personal offers + promo codes */}
               {tab === "campaigns" && (
                 <section>
-                  <h3 style={{ marginTop: 0 }}>ক্যাম্পেইন (ছাড় / ফ্রি)</h3>
+                  <h3 style={{ marginTop: 0 }}>অফার, ছাড় আর প্রোমো কোড</h3>
+                  <p className="section-sub">
+                    দাম, ছাড় আর কোড — সব এক জায়গা থেকে। নিচে দেখুন এখন
+                    ক্রেতা কী দাম দেখছে, তারপর নতুন অফার বানান।
+                  </p>
+
+                  {/* PRICE SUMMARY — base price → effective price now */}
+                  <div className="price-summary">
+                    {priceSummary.map(({ product, base, eff, livePromos }) => (
+                      <div className="panel price-summary-card" key={product.slug}>
+                        <div className="price-summary-main">
+                          <b>{product.name}</b>
+                          <p className="price-line">
+                            মূল দাম:{" "}
+                            <span className="price-old">{formatPriceBdt(base)}</span>
+                            এখন: <b>{eff.priceText}</b>
+                          </p>
+                          <p className="price-why">
+                            {eff.source === "campaign"
+                              ? `🎉 ${eff.campaignTitle} চলছে — ${
+                                  eff.type === "free"
+                                    ? "ফ্রি"
+                                    : `${eff.percent}% ছাড়`
+                                }`
+                              : "কোনো ক্যাম্পেইন চলছে না — সাধারণ দাম"}
+                            {livePromos.length > 0 && (
+                              <>
+                                {" "}· চালু প্রোমো কোড:{" "}
+                                {livePromos
+                                  .map(
+                                    (x) =>
+                                      `${x.code} (${
+                                        x.type === "free"
+                                          ? "ফ্রি"
+                                          : `${x.percent}% ছাড়`
+                                      })`
+                                  )
+                                  .join(", ")}{" "}
+                                — ক্রেতা কোড বসালে পাবে
+                              </>
+                            )}
+                          </p>
+                        </div>
+                        {product.id ? (
+                          <div className="price-edit">
+                            <label className="field" style={{ minWidth: 140 }}>
+                              <span>দাম বদলান (টাকা)</span>
+                              <input
+                                type="number"
+                                min="0"
+                                value={priceEdits[product.slug] ?? base}
+                                onChange={(e) =>
+                                  setPriceEdits((m) => ({
+                                    ...m,
+                                    [product.slug]: e.target.value,
+                                  }))
+                                }
+                              />
+                            </label>
+                            <button
+                              className="btn"
+                              type="button"
+                              disabled={savingPrice === product.slug}
+                              onClick={() =>
+                                savePriceInline(
+                                  product,
+                                  priceEdits[product.slug] ?? base
+                                )
+                              }
+                            >
+                              {savingPrice === product.slug
+                                ? "সেভ হচ্ছে…"
+                                : "দাম সেভ করুন"}
+                            </button>
+                          </div>
+                        ) : (
+                          <p className="fineprint" style={{ margin: 0 }}>
+                            দাম বদলাতে প্রোডাক্টটি প্রথমে Products ট্যাবে যোগ
+                            করুন।
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* INLINE HELP — how each offer type reaches the buyer */}
+                  <div className="panel admin-help">
+                    <h3>অফার কীভাবে কাজ করে</h3>
+                    <ul>
+                      <li>
+                        <b>ক্যাম্পেইন</b> — সবার দাম কমে যায়, প্রোডাক্ট কার্ডে
+                        অফারটি দেখায়।
+                      </li>
+                      <li>
+                        <b>প্রোমো কোড</b> — ক্রেতা চেকআউটে কোড বসালে ছাড় পায়;
+                        চালু কোড থাকলেই চেকআউটে বাক্স দেখায়।
+                      </li>
+                      <li>
+                        <b>ব্যক্তিগত অফার</b> — ওই ইমেইল চেকআউটে লিখলেই
+                        আপনা-আপনি ছাড় লাগে; আর কেউ দেখতে পায় না।
+                      </li>
+                      <li>
+                        <b>প্রাধান্য:</b> ব্যক্তিগত অফার &gt; প্রোমো কোড &gt;
+                        ক্যাম্পেইন — একসাথে একটাই ছাড় লাগে।
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* GUIDED OFFER CREATOR — one form for all four kinds */}
+                  <form className="admin-form panel" onSubmit={saveGuided}>
+                    <h3>নতুন অফার বানান</h3>
+                    <p className="section-sub">
+                      ধরন বেছে নিন, মান বসান — নিচে দেখবেন ক্রেতা কী দাম
+                      দেখবে।
+                    </p>
+                    <div className="offer-type-grid" role="radiogroup" aria-label="অফারের ধরন">
+                      {[
+                        {
+                          kind: "campaign-percent",
+                          title: "ক্যাম্পেইন · % ছাড়",
+                          sub: "সবার জন্য, নির্দিষ্ট সময়",
+                        },
+                        {
+                          kind: "campaign-free",
+                          title: "ক্যাম্পেইন · ফ্রি",
+                          sub: "সবার জন্য ফ্রি, নির্দিষ্ট সময়",
+                        },
+                        {
+                          kind: "offer",
+                          title: "ব্যক্তিগত অফার",
+                          sub: "একজনের ইমেইলে, লুকানো",
+                        },
+                        {
+                          kind: "promo",
+                          title: "প্রোমো কোড",
+                          sub: "কোড শেয়ার করে সবাইকে",
+                        },
+                      ].map((t) => (
+                        <button
+                          key={t.kind}
+                          type="button"
+                          role="radio"
+                          aria-checked={guided.kind === t.kind}
+                          className={`offer-type-card${
+                            guided.kind === t.kind ? " selected" : ""
+                          }`}
+                          onClick={() => setGuidedField("kind", t.kind)}
+                        >
+                          <b>{t.title}</b>
+                          <span>{t.sub}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="admin-form-grid">
+                      <label className="field">
+                        <span>প্রোডাক্ট *</span>
+                        <select
+                          value={guided.productSlug}
+                          onChange={(e) =>
+                            setGuidedField("productSlug", e.target.value)
+                          }
+                        >
+                          {productOptions.map((p) => (
+                            <option key={p.slug} value={p.slug}>
+                              {p.name} ({p.slug})
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      {guided.kind.startsWith("campaign") && (
+                        <label className="field">
+                          <span>শিরোনাম * (যেমন: ঈদ অফার)</span>
+                          <input
+                            value={guided.title}
+                            onChange={(e) =>
+                              setGuidedField("title", e.target.value)
+                            }
+                            placeholder="ঈদ অফার"
+                          />
+                        </label>
+                      )}
+                      {guided.kind === "promo" && (
+                        <label className="field">
+                          <span>কোড * (যেমন: EID50)</span>
+                          <input
+                            value={guided.code}
+                            onChange={(e) =>
+                              setGuidedField("code", e.target.value.toUpperCase())
+                            }
+                            placeholder="EID50"
+                            autoComplete="off"
+                          />
+                        </label>
+                      )}
+                      {guided.kind === "offer" && (
+                        <label className="field">
+                          <span>ইমেইল *</span>
+                          <input
+                            type="email"
+                            value={guided.email}
+                            onChange={(e) =>
+                              setGuidedField("email", e.target.value)
+                            }
+                            placeholder="buyer@example.com"
+                            autoComplete="off"
+                          />
+                        </label>
+                      )}
+                      {(guided.kind === "offer" || guided.kind === "promo") && (
+                        <label className="field">
+                          <span>ধরন *</span>
+                          <select
+                            value={guided.valueType}
+                            onChange={(e) =>
+                              setGuidedField("valueType", e.target.value)
+                            }
+                          >
+                            <option value="percent">শতাংশ ছাড় (%)</option>
+                            <option value="free">সম্পূর্ণ ফ্রি</option>
+                          </select>
+                        </label>
+                      )}
+                      {guidedValueType === "percent" && (
+                        <label className="field">
+                          <span>ছাড় (%) *</span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={100}
+                            value={guided.percent}
+                            onChange={(e) =>
+                              setGuidedField("percent", e.target.value)
+                            }
+                          />
+                        </label>
+                      )}
+                      {guided.kind === "offer" && (
+                        <label className="field">
+                          <span>নোট (ক্রেতা দেখবে, ঐচ্ছিক)</span>
+                          <input
+                            value={guided.note}
+                            onChange={(e) =>
+                              setGuidedField("note", e.target.value)
+                            }
+                            placeholder="যেমন: বন্ধুর জন্য বিশেষ ছাড়"
+                          />
+                        </label>
+                      )}
+                      {guided.kind !== "offer" && (
+                        <>
+                          <label className="field">
+                            <span>শুরু (এখনই শুরু হচ্ছে)</span>
+                            <input
+                              type="datetime-local"
+                              value={guided.startsAt}
+                              onChange={(e) =>
+                                setGuidedField("startsAt", e.target.value)
+                              }
+                            />
+                          </label>
+                          <label className="field">
+                            <span>শেষ (৭ দিন পর)</span>
+                            <input
+                              type="datetime-local"
+                              value={guided.endsAt}
+                              onChange={(e) =>
+                                setGuidedField("endsAt", e.target.value)
+                              }
+                            />
+                          </label>
+                          <label className="field field-check">
+                            <input
+                              type="checkbox"
+                              checked={guided.active}
+                              onChange={(e) =>
+                                setGuidedField("active", e.target.checked)
+                              }
+                            />
+                            <span>চালু (এখনই ক্রেতারা দেখবে)</span>
+                          </label>
+                        </>
+                      )}
+                      {guided.kind === "offer" && (
+                        <p
+                          className="fineprint"
+                          style={{ gridColumn: "1 / -1", margin: 0 }}
+                        >
+                          ব্যক্তিগত অফার সবসময় চালু থাকে — মুছলেই বন্ধ হয়।
+                        </p>
+                      )}
+                    </div>
+                    <div className="offer-preview">
+                      ক্রেতা দেখবে:{" "}
+                      <span className="price-old">
+                        {formatPriceBdt(guidedBase)}
+                      </span>
+                      {guidedPreview}
+                      <small>{guidedPreviewNote}</small>
+                    </div>
+                    <div className="admin-form-actions">
+                      <button className="btn" type="submit" disabled={savingGuided}>
+                        {savingGuided ? "সেভ হচ্ছে…" : "অফার তৈরি করুন"}
+                      </button>
+                    </div>
+                  </form>
+
+                  <h3 style={{ marginTop: 32 }}>ক্যাম্পেইন (ছাড় / ফ্রি)</h3>
                   <p className="section-sub">
                     নির্দিষ্ট দিন বা উৎসবে সবাইকে ছাড় বা ফ্রি দিন — ক্যাম্পেইন
                     চালু থাকলে দাম আপনা-আপনি কমে যাবে, আর প্রোডাক্ট কার্ডে
                     অফারটি দেখা যাবে। সময় শেষ হলে দাম আগের মতো হয়ে যাবে।
                   </p>
-                  <div className="admin-toolbar">
-                    <button className="btn" type="button" onClick={startNewCampaign}>
-                      + নতুন ক্যাম্পেইন
-                    </button>
-                  </div>
 
                   {editingCampaign && (
                     <form className="admin-form panel" onSubmit={saveCampaign}>
@@ -2043,7 +2606,7 @@ export default function Admin() {
                           <th>শুরু</th>
                           <th>শেষ</th>
                           <th>অবস্থা</th>
-                          <th style={{ width: 160 }}>চালু / এডিট / মুছুন</th>
+                          <th style={{ width: 260 }}>চালু / শেষ / কপি / এডিট / মুছুন</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2053,23 +2616,47 @@ export default function Admin() {
                             <td>{c.productSlug || "—"}</td>
                             <td>
                               {c.type === "free" ? "ফ্রি" : `${c.percent}% ছাড়`}
+                              <span className="row-sub">{priceLineFor(c)}</span>
                             </td>
                             <td>{c.startsAt ? formatMs(c.startsAt) : "এখনই"}</td>
                             <td>{c.endsAt ? formatMs(c.endsAt) : "শেষ নেই"}</td>
                             <td>
-                              {campaignIsLive(c) ? (
-                                <span className="badge-live">● চলছে</span>
-                              ) : (
-                                <span className="badge-off">বন্ধ</span>
-                              )}
+                              <StatusBadge item={c} />
                             </td>
                             <td>
+                              <label
+                                className="switch"
+                                title={
+                                  c.active
+                                    ? "চালু — বন্ধ করতে চাপ দিন"
+                                    : "বন্ধ — চালু করতে চাপ দিন"
+                                }
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={!!c.active}
+                                  onChange={() => toggleCampaign(c)}
+                                  aria-label={`${c.title || "ক্যাম্পেইন"} চালু/বন্ধ`}
+                                />
+                                <span className="switch-track" />
+                              </label>{" "}
+                              {(c.endsAt == null || c.endsAt > Date.now()) && (
+                                <button
+                                  className="copy-btn"
+                                  type="button"
+                                  onClick={() => endNow("campaigns", c)}
+                                  title="এখনই শেষ করুন — দাম আগের মতো হয়ে যাবে"
+                                >
+                                  এখনই শেষ করুন
+                                </button>
+                              )}{" "}
                               <button
                                 className="copy-btn"
                                 type="button"
-                                onClick={() => toggleCampaign(c)}
+                                onClick={() => duplicateCampaign(c)}
+                                title="একই অফারের কপি বানান (বন্ধ অবস্থায়)"
                               >
-                                {c.active ? "বন্ধ করুন" : "চালু করুন"}
+                                কপি
                               </button>{" "}
                               <button
                                 className="copy-btn"
@@ -2109,68 +2696,10 @@ export default function Admin() {
                     পাবে না। ব্যক্তিগত অফার প্রোমো কোড আর ক্যাম্পেইনের চেয়ে
                     বেশি প্রাধান্য পায়।
                   </p>
-                  <form className="admin-form panel" onSubmit={saveOffer}>
-                    <div className="admin-form-grid">
-                      <label className="field">
-                        <span>ইমেইল *</span>
-                        <input
-                          type="email"
-                          value={offerForm.email}
-                          onChange={(e) => setOfferField("email", e.target.value)}
-                          placeholder="buyer@example.com"
-                          autoComplete="off"
-                        />
-                      </label>
-                      <label className="field">
-                        <span>প্রোডাক্ট *</span>
-                        <select
-                          value={offerForm.productSlug}
-                          onChange={(e) => setOfferField("productSlug", e.target.value)}
-                        >
-                          {productOptions.map((p) => (
-                            <option key={p.slug} value={p.slug}>
-                              {p.name} ({p.slug})
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="field">
-                        <span>ধরন *</span>
-                        <select
-                          value={offerForm.type}
-                          onChange={(e) => setOfferField("type", e.target.value)}
-                        >
-                          <option value="percent">শতাংশ ছাড় (%)</option>
-                          <option value="free">সম্পূর্ণ ফ্রি</option>
-                        </select>
-                      </label>
-                      {offerForm.type === "percent" && (
-                        <label className="field">
-                          <span>ছাড় (%) *</span>
-                          <input
-                            type="number"
-                            min={1}
-                            max={100}
-                            value={offerForm.percent}
-                            onChange={(e) => setOfferField("percent", e.target.value)}
-                          />
-                        </label>
-                      )}
-                      <label className="field">
-                        <span>নোট (ক্রেতা দেখবে, ঐচ্ছিক)</span>
-                        <input
-                          value={offerForm.note}
-                          onChange={(e) => setOfferField("note", e.target.value)}
-                          placeholder="যেমন: বন্ধুর জন্য বিশেষ ছাড়"
-                        />
-                      </label>
-                    </div>
-                    <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
-                      <button className="btn" type="submit" disabled={savingOffer}>
-                        {savingOffer ? "সেভ হচ্ছে…" : "অফার যোগ করুন"}
-                      </button>
-                    </div>
-                  </form>
+                  <p className="section-sub">
+                    নতুন ব্যক্তিগত অফার যোগ করতে উপরের “নতুন অফার বানান”
+                    ফর্মে ধরন হিসেবে “ব্যক্তিগত অফার” বেছে নিন।
+                  </p>
 
                   <div className="admin-table-wrap">
                     <table className="admin-table">
@@ -2181,6 +2710,7 @@ export default function Admin() {
                           <th>ধরন</th>
                           <th>নোট</th>
                           <th>তারিখ</th>
+                          <th>অবস্থা</th>
                           <th style={{ width: 90 }}>মুছুন</th>
                         </tr>
                       </thead>
@@ -2191,9 +2721,13 @@ export default function Admin() {
                             <td>{o.productSlug || "—"}</td>
                             <td>
                               {o.type === "free" ? "ফ্রি" : `${o.percent}% ছাড়`}
+                              <span className="row-sub">{priceLineFor(o)}</span>
                             </td>
                             <td>{o.note || "—"}</td>
                             <td>{formatDate(o.createdAt)}</td>
+                            <td>
+                              <span className="badge-live">সবসময় চালু</span>
+                            </td>
                             <td>
                               <button
                                 className="copy-btn danger"
@@ -2207,7 +2741,7 @@ export default function Admin() {
                         ))}
                         {!offers.length && (
                           <tr>
-                            <td colSpan={6} className="admin-empty">
+                            <td colSpan={7} className="admin-empty">
                               এখনো কোনো ব্যক্তিগত অফার নেই — উপরের ফর্ম থেকে
                               যোগ করুন।
                             </td>
@@ -2227,12 +2761,6 @@ export default function Admin() {
                     তারপর প্রোমো কোড, তারপর ক্যাম্পেইন — একসাথে একটাই
                     ছাড় লাগে।
                   </p>
-                  <div className="admin-toolbar">
-                    <button className="btn" type="button" onClick={startNewPromo}>
-                      + নতুন প্রোমো কোড
-                    </button>
-                  </div>
-
                   {editingPromo && (
                     <form className="admin-form panel" onSubmit={savePromo}>
                       <h3>{editingPromo === "new" ? "নতুন প্রোমো কোড" : "প্রোমো কোড এডিট"}</h3>
@@ -2333,7 +2861,7 @@ export default function Admin() {
                           <th>শুরু</th>
                           <th>শেষ</th>
                           <th>অবস্থা</th>
-                          <th style={{ width: 200 }}>কপি / চালু / এডিট / মুছুন</th>
+                          <th style={{ width: 280 }}>চালু / শেষ / কপি / এডিট / মুছুন</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2352,23 +2880,47 @@ export default function Admin() {
                             <td>{p.productSlug || "—"}</td>
                             <td>
                               {p.type === "free" ? "ফ্রি" : `${p.percent}% ছাড়`}
+                              <span className="row-sub">{priceLineFor(p)}</span>
                             </td>
                             <td>{p.startsAt ? formatMs(p.startsAt) : "এখনই"}</td>
                             <td>{p.endsAt ? formatMs(p.endsAt) : "শেষ নেই"}</td>
                             <td>
-                              {promoIsLive(p) ? (
-                                <span className="badge-live">● চলছে</span>
-                              ) : (
-                                <span className="badge-off">বন্ধ</span>
-                              )}
+                              <StatusBadge item={p} />
                             </td>
                             <td>
+                              <label
+                                className="switch"
+                                title={
+                                  p.active
+                                    ? "চালু — বন্ধ করতে চাপ দিন"
+                                    : "বন্ধ — চালু করতে চাপ দিন"
+                                }
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={!!p.active}
+                                  onChange={() => togglePromo(p)}
+                                  aria-label={`প্রোমো কোড ${p.code} চালু/বন্ধ`}
+                                />
+                                <span className="switch-track" />
+                              </label>{" "}
+                              {(p.endsAt == null || p.endsAt > Date.now()) && (
+                                <button
+                                  className="copy-btn"
+                                  type="button"
+                                  onClick={() => endNow("promocodes", p)}
+                                  title="এখনই শেষ করুন — চেকআউটের বাক্সটাও লুকিয়ে যাবে"
+                                >
+                                  এখনই শেষ করুন
+                                </button>
+                              )}{" "}
                               <button
                                 className="copy-btn"
                                 type="button"
-                                onClick={() => togglePromo(p)}
+                                onClick={() => duplicatePromo(p)}
+                                title="একই ছাড়ের কপি বানান (বন্ধ অবস্থায়)"
                               >
-                                {p.active ? "বন্ধ করুন" : "চালু করুন"}
+                                কপি
                               </button>{" "}
                               <button
                                 className="copy-btn"
