@@ -237,8 +237,8 @@ export default function Home() {
               <article className="feature-card reveal reveal-d3">
                 <div className="feature-img">
                   <img
-                    src="/images/hero-panel.jpg"
-                    alt="Assets শেলফ — অডিও আর ভিডিও কার্ড একসাথে"
+                    src="/images/lumetri.jpg"
+                    alt="Lumetri Preview — LUT কার্ড আর Before/After প্রিভিউ"
                     width={1920}
                     height={1280}
                     loading="lazy"
@@ -246,78 +246,21 @@ export default function Home() {
                 </div>
                 <div className="feature-body">
                   <span className="feature-num">০৩</span>
-                  <span className="feature-tag">Assets · ফোল্ডার লিংক</span>
-                  <h3>Assets — ফাইল কপি নয়, শুধু লিংক</h3>
+                  <span className="feature-tag">Lumetri · Premiere Pro</span>
+                  <h3>Lumetri Preview</h3>
                   <p>
-                    Add Assets Folder চাপলেই Explorer উইন্ডো খুলবে — ফোল্ডার
-                    বেছে নিলেই সব ফাইল লিংক হয়ে যাবে; বা কালেকশন বানিয়ে
-                    নির্দিষ্ট ফাইল বেছে নিন। Windows Explorer থেকে ফাইল টেনে
-                    এনে প্যানেলে ফেললেই যোগ হয়ে যায়।
+                    LUT-এর preview আগেই দেখে নিন, পছন্দ হলে এক ক্লিকেই
+                    ফুটেজে কালার অ্যাপ্লাই করুন।
                   </p>
                   <p>
-                    আসল ফাইলের শুধু ঠিকানাটা সংরক্ষণ হয় — ফাইল কখনো প্যানেলে
-                    কপি হয় না।
+                    Lumetri ট্যাব খুলুন — LUT কার্ডে হোভার করলেই Before/After
+                    প্রিভিউতে ফুটেজের রঙ বদলে যাবে। পছন্দ হলে Apply চাপুন,
+                    এক ক্লিকেই ফুটেজে কালার বসবে।
                   </p>
                 </div>
               </article>
 
               <article className="feature-card reveal reveal-d4">
-                <div className="feature-img">
-                  <img
-                    src="/images/notes-gradients.jpg"
-                    alt="Creative Notes আর গ্রেডিয়েন্ট স্যাম্পল"
-                    width={1920}
-                    height={1280}
-                    loading="lazy"
-                  />
-                </div>
-                <div className="feature-body">
-                  <span className="feature-num">০৪</span>
-                  <span className="feature-tag">Creative Notes · দুই অ্যাপে একই</span>
-                  <h3>Creative Notes — দুই অ্যাপে একই নোট</h3>
-                  <p>
-                    আইডিয়াটা মাথায় এলেই লিখে রাখুন। Premiere Pro আর After
-                    Effects — দুই প্যানেলেই একই নোট দেখা যায়।
-                  </p>
-                  <p>
-                    নোট একটি JSON ফাইল হিসেবে আপনার পছন্দের যেকোনো ফোল্ডারে
-                    থাকে। রং বদলানো যায়, শব্দ আর অক্ষরের সংখ্যা দেখা যায়,
-                    আর সব পরিবর্তন নিজে থেকেই সংরক্ষণ হয়।
-                  </p>
-                </div>
-              </article>
-
-              <article className="feature-card reveal reveal-d5">
-                <div className="feature-visual">
-                  <div className="star-visual">
-                    <span className="star-big" aria-hidden="true">★</span>
-                    <span className="star-chip">ফেভারিট</span>
-                    <span className="relink-chip">Auto Relink · On</span>
-                  </div>
-                  <p className="feature-visual-note">
-                    হলুদ তারকা — প্রিয় আইটেম · Auto Relink — সরানো ফাইল নিজে
-                    থেকেই খুঁজে নেয়
-                  </p>
-                </div>
-                <div className="feature-body">
-                  <span className="feature-num">০৫</span>
-                  <span className="feature-tag">Favorites · Auto Relink</span>
-                  <h3>Favorites + Auto Relink</h3>
-                  <p>
-                    প্রিয় জিনিসটা সবসময় হাতের কাছে। যেকোনো আইটেমে হলুদ
-                    তারকা দিন; পুরো ফোল্ডারে তারকা দিলে ফোল্ডারটাই পিন হয়ে
-                    যায়।
-                  </p>
-                  <p>
-                    ফাইল অন্য জায়গায় সরিয়ে নিলেও Auto Relink নাম আর সাইজ
-                    মিলিয়ে নিজে থেকেই আবার খুঁজে নেয়। আর পিসি থেকে কোনো লিংক
-                    করা ফোল্ডার মুছে গেলে প্যানেল থেকে সেটি নিজে থেকেই সরে
-                    যায়।
-                  </p>
-                </div>
-              </article>
-
-              <article className="feature-card reveal reveal-d6">
                 <div className="feature-visual">
                   <div className="grad-strip">
                     <span className="grad-chip"><i className="sw sw-arctic" />Arctic Focus</span>
@@ -331,7 +274,7 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="feature-body">
-                  <span className="feature-num">০৬</span>
+                  <span className="feature-num">০৪</span>
                   <span className="feature-tag">After Effects · Text FX</span>
                   <h3>Text FX ও Gradient স্যাম্পল</h3>
                   <p>
@@ -348,28 +291,85 @@ export default function Home() {
                 </div>
               </article>
 
-              <article className="feature-card reveal reveal-d1">
+              <article className="feature-card reveal reveal-d5">
                 <div className="feature-img">
                   <img
-                    src="/images/lumetri.jpg"
-                    alt="Lumetri Preview — LUT কার্ড আর Before/After প্রিভিউ"
+                    src="/images/hero-panel.jpg"
+                    alt="Assets শেলফ — অডিও আর ভিডিও কার্ড একসাথে"
                     width={1920}
                     height={1280}
                     loading="lazy"
                   />
                 </div>
                 <div className="feature-body">
-                  <span className="feature-num">০৭</span>
-                  <span className="feature-tag">Lumetri · Premiere Pro</span>
-                  <h3>Lumetri Preview</h3>
+                  <span className="feature-num">০৫</span>
+                  <span className="feature-tag">Assets · ফোল্ডার লিংক</span>
+                  <h3>Assets — ফাইল কপি নয়, শুধু লিংক</h3>
                   <p>
-                    LUT-এর preview আগেই দেখে নিন, পছন্দ হলে এক ক্লিকেই
-                    ফুটেজে কালার অ্যাপ্লাই করুন।
+                    Add Assets Folder চাপলেই Explorer উইন্ডো খুলবে — ফোল্ডার
+                    বেছে নিলেই সব ফাইল লিংক হয়ে যাবে; বা কালেকশন বানিয়ে
+                    নির্দিষ্ট ফাইল বেছে নিন। Windows Explorer থেকে ফাইল টেনে
+                    এনে প্যানেলে ফেললেই যোগ হয়ে যায়।
                   </p>
                   <p>
-                    Lumetri ট্যাব খুলুন — LUT কার্ডে হোভার করলেই Before/After
-                    প্রিভিউতে ফুটেজের রঙ বদলে যাবে। পছন্দ হলে Apply চাপুন,
-                    এক ক্লিকেই ফুটেজে কালার বসবে।
+                    আসল ফাইলের শুধু ঠিকানাটা সংরক্ষণ হয় — ফাইল কখনো প্যানেলে
+                    কপি হয় না।
+                  </p>
+                </div>
+              </article>
+
+              <article className="feature-card reveal reveal-d6">
+                <div className="feature-img">
+                  <img
+                    src="/images/notes-gradients.jpg"
+                    alt="Creative Notes আর গ্রেডিয়েন্ট স্যাম্পল"
+                    width={1920}
+                    height={1280}
+                    loading="lazy"
+                  />
+                </div>
+                <div className="feature-body">
+                  <span className="feature-num">০৬</span>
+                  <span className="feature-tag">Creative Notes · দুই অ্যাপে একই</span>
+                  <h3>Creative Notes — দুই অ্যাপে একই নোট</h3>
+                  <p>
+                    আইডিয়াটা মাথায় এলেই লিখে রাখুন। Premiere Pro আর After
+                    Effects — দুই প্যানেলেই একই নোট দেখা যায়।
+                  </p>
+                  <p>
+                    নোট একটি JSON ফাইল হিসেবে আপনার পছন্দের যেকোনো ফোল্ডারে
+                    থাকে। রং বদলানো যায়, শব্দ আর অক্ষরের সংখ্যা দেখা যায়,
+                    আর সব পরিবর্তন নিজে থেকেই সংরক্ষণ হয়।
+                  </p>
+                </div>
+              </article>
+
+              <article className="feature-card reveal reveal-d1">
+                <div className="feature-visual">
+                  <div className="star-visual">
+                    <span className="star-big" aria-hidden="true">★</span>
+                    <span className="star-chip">ফেভারিট</span>
+                    <span className="relink-chip">Auto Relink · On</span>
+                  </div>
+                  <p className="feature-visual-note">
+                    হলুদ তারকা — প্রিয় আইটেম · Auto Relink — সরানো ফাইল নিজে
+                    থেকেই খুঁজে নেয়
+                  </p>
+                </div>
+                <div className="feature-body">
+                  <span className="feature-num">০৭</span>
+                  <span className="feature-tag">Favorites · Auto Relink</span>
+                  <h3>Favorites + Auto Relink</h3>
+                  <p>
+                    প্রিয় জিনিসটা সবসময় হাতের কাছে। যেকোনো আইটেমে হলুদ
+                    তারকা দিন; পুরো ফোল্ডারে তারকা দিলে ফোল্ডারটাই পিন হয়ে
+                    যায়।
+                  </p>
+                  <p>
+                    ফাইল অন্য জায়গায় সরিয়ে নিলেও Auto Relink নাম আর সাইজ
+                    মিলিয়ে নিজে থেকেই আবার খুঁজে নেয়। আর পিসি থেকে কোনো লিংক
+                    করা ফোল্ডার মুছে গেলে প্যানেল থেকে সেটি নিজে থেকেই সরে
+                    যায়।
                   </p>
                 </div>
               </article>
@@ -408,36 +408,16 @@ export default function Home() {
               </article>
               <article className="guide-card reveal reveal-d3">
                 <span className="feature-num">০৩</span>
-                <span className="feature-tag">Assets</span>
-                <h3>Assets — লিংক, কপি নয়</h3>
+                <span className="feature-tag">Lumetri Preview</span>
+                <h3>Lumetri — LUT দেখে তারপর বসান</h3>
                 <ol>
-                  <li><b>Add Assets Folder</b> চাপুন — Explorer উইন্ডো খুলবে, ফোল্ডারটি বেছে নিন; ভেতরের সব ফাইল নিজে থেকে লিংক হয়ে যাবে। কালেকশনে নির্দিষ্ট ফাইল চাইলে <b>Choose Files</b> ব্যবহার করুন।</li>
-                  <li>Windows Explorer থেকে ফাইল টেনে এনে প্যানেলে ফেলুন।</li>
-                  <li>আসল ফাইলের শুধু ঠিকানাটা থাকে — ফাইল কখনো কপি হয় না।</li>
+                  <li>Premiere Pro প্যানেলে <b>Lumetri</b> ট্যাব খুলুন — LUT কার্ডগুলো দেখা যাবে।</li>
+                  <li>LUT কার্ডে <b>হোভার করুন</b> — Before/After প্রিভিউতে ফুটেজের রঙ বদলে যাবে; LUT-এর preview আগেই দেখে নিন।</li>
+                  <li>পছন্দ হলে <b>Apply</b> চাপুন — এক ক্লিকেই ফুটেজে কালার বসবে।</li>
                 </ol>
               </article>
               <article className="guide-card reveal reveal-d4">
                 <span className="feature-num">০৪</span>
-                <span className="feature-tag">Favorites · Auto Relink</span>
-                <h3>ফেভারিট আর Auto Relink</h3>
-                <ol>
-                  <li>প্রিয় আইটেমে <b>হলুদ তারকা</b> দিন; ফোল্ডারে তারকা দিলে পুরো ফোল্ডার পিন হয়।</li>
-                  <li><b>All / Favorites</b> ফিল্টার আর সার্চ বাক্স দিয়ে খুঁজুন।</li>
-                  <li>ফাইল সরিয়ে নিলেও Auto Relink নাম আর সাইজ মিলিয়ে নিজে থেকে খুঁজে নেয়।</li>
-                </ol>
-              </article>
-              <article className="guide-card reveal reveal-d5">
-                <span className="feature-num">০৫</span>
-                <span className="feature-tag">Creative Notes</span>
-                <h3>নোট — দুই অ্যাপে একই</h3>
-                <ol>
-                  <li>Notes খুলে ফোল্ডার বাছুন — Explorer উইন্ডো খুলবে, ফোল্ডারটি বেছে নিলেই সেখানে নোটের ফাইল তৈরি হয়ে যাবে।</li>
-                  <li>আইডিয়া লিখুন — রং বদলান, শব্দ আর অক্ষরের সংখ্যা দেখুন।</li>
-                  <li>সব নিজে থেকেই সংরক্ষণ হয়; Premiere Pro আর After Effects — দুই প্যানেলেই একই নোট।</li>
-                </ol>
-              </article>
-              <article className="guide-card reveal reveal-d6">
-                <span className="feature-num">০৬</span>
                 <span className="feature-tag">After Effects</span>
                 <h3>Text FX ও গ্রেডিয়েন্ট</h3>
                 <ol>
@@ -446,14 +426,34 @@ export default function Home() {
                   <li>Arctic Focus, Sunset Ember, Midnight Violet-সহ সব স্যাম্পল তৈরি আছে।</li>
                 </ol>
               </article>
+              <article className="guide-card reveal reveal-d5">
+                <span className="feature-num">০৫</span>
+                <span className="feature-tag">Assets</span>
+                <h3>Assets — লিংক, কপি নয়</h3>
+                <ol>
+                  <li><b>Add Assets Folder</b> চাপুন — Explorer উইন্ডো খুলবে, ফোল্ডারটি বেছে নিন; ভেতরের সব ফাইল নিজে থেকে লিংক হয়ে যাবে। কালেকশনে নির্দিষ্ট ফাইল চাইলে <b>Choose Files</b> ব্যবহার করুন।</li>
+                  <li>Windows Explorer থেকে ফাইল টেনে এনে প্যানেলে ফেলুন।</li>
+                  <li>আসল ফাইলের শুধু ঠিকানাটা থাকে — ফাইল কখনো কপি হয় না।</li>
+                </ol>
+              </article>
+              <article className="guide-card reveal reveal-d6">
+                <span className="feature-num">০৬</span>
+                <span className="feature-tag">Creative Notes</span>
+                <h3>নোট — দুই অ্যাপে একই</h3>
+                <ol>
+                  <li>Notes খুলে ফোল্ডার বাছুন — Explorer উইন্ডো খুলবে, ফোল্ডারটি বেছে নিলেই সেখানে নোটের ফাইল তৈরি হয়ে যাবে।</li>
+                  <li>আইডিয়া লিখুন — রং বদলান, শব্দ আর অক্ষরের সংখ্যা দেখুন।</li>
+                  <li>সব নিজে থেকেই সংরক্ষণ হয়; Premiere Pro আর After Effects — দুই প্যানেলেই একই নোট।</li>
+                </ol>
+              </article>
               <article className="guide-card reveal reveal-d1">
                 <span className="feature-num">০৭</span>
-                <span className="feature-tag">Lumetri Preview</span>
-                <h3>Lumetri — LUT দেখে তারপর বসান</h3>
+                <span className="feature-tag">Favorites · Auto Relink</span>
+                <h3>ফেভারিট আর Auto Relink</h3>
                 <ol>
-                  <li>Premiere Pro প্যানেলে <b>Lumetri</b> ট্যাব খুলুন — LUT কার্ডগুলো দেখা যাবে।</li>
-                  <li>LUT কার্ডে <b>হোভার করুন</b> — Before/After প্রিভিউতে ফুটেজের রঙ বদলে যাবে; LUT-এর preview আগেই দেখে নিন।</li>
-                  <li>পছন্দ হলে <b>Apply</b> চাপুন — এক ক্লিকেই ফুটেজে কালার বসবে।</li>
+                  <li>প্রিয় আইটেমে <b>হলুদ তারকা</b> দিন; ফোল্ডারে তারকা দিলে পুরো ফোল্ডার পিন হয়।</li>
+                  <li><b>All / Favorites</b> ফিল্টার আর সার্চ বাক্স দিয়ে খুঁজুন।</li>
+                  <li>ফাইল সরিয়ে নিলেও Auto Relink নাম আর সাইজ মিলিয়ে নিজে থেকে খুঁজে নেয়।</li>
                 </ol>
               </article>
             </div>
@@ -574,10 +574,10 @@ export default function Home() {
                 <ul>
                   <li>Premiere Pro-তে SFX, V-Roll, Assets আর Notes ট্যাব; After Effects-এ আরও Text FX আর Style ট্যাব।</li>
                   <li>Premiere Pro-তে Lumetri Preview — LUT-এর preview আগেই দেখে নিন, পছন্দ হলে এক ক্লিকেই ফুটেজে কালার অ্যাপ্লাই করুন।</li>
-                  <li>ফোল্ডার লিংক করুন বা কালেকশন বানান — ফাইল কখনো কপি হয় না, শুধু ঠিকানাটা থাকে।</li>
-                  <li>ফেভারিটে হলুদ তারকা, Auto Relink আর Auto cleanup।</li>
-                  <li>Creative Notes দুই অ্যাপে একই — রং আর শব্দ-সংখ্যাসহ।</li>
                   <li>After Effects-এ ৮টি গ্রেডিয়েন্ট স্যাম্পল আর Text FX।</li>
+                  <li>ফোল্ডার লিংক করুন বা কালেকশন বানান — ফাইল কখনো কপি হয় না, শুধু ঠিকানাটা থাকে।</li>
+                  <li>Creative Notes দুই অ্যাপে একই — রং আর শব্দ-সংখ্যাসহ।</li>
+                  <li>ফেভারিটে হলুদ তারকা, Auto Relink আর Auto cleanup।</li>
                   <li>Repair ইনস্টলে প্যানেল আপডেট হয়, আপনার ডেটা থেকে যায়।</li>
                 </ul>
               </div>
