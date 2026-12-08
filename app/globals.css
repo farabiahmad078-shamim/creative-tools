@@ -1456,6 +1456,13 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 .offer-note { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
 
+/* Source badge in the admin Emails tab — how the free download happened. */
+.source-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  background: rgba(117, 241, 202, 0.12); color: var(--mint);
+  font-size: 12px; font-weight: 800; white-space: nowrap;
+}
+
 /* Small live/off badges in the admin campaigns table. */
 .badge-live {
   display: inline-block; padding: 3px 10px; border-radius: 999px;

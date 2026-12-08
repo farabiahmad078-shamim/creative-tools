@@ -14,6 +14,7 @@ import {
   fetchPromoByCode,
   getEffectivePrice,
   isPaidProduct,
+  mapEffectiveSource,
   normalisePromoCode,
   promoIsLive,
   recordDownloadEmail,
@@ -184,7 +185,7 @@ export default function Checkout() {
     } catch {
       // ignore storage failures
     }
-    recordDownloadEmail(value, product);
+    recordDownloadEmail(value, product, mapEffectiveSource(effective.source));
     setFreeDone(true);
     const a = document.createElement("a");
     a.href = product.downloadUrl;

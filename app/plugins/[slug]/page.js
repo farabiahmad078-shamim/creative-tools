@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 import AnnouncementBar from "../../components/AnnouncementBar";
-import { fetchCampaigns, fetchProductBySlug, getEffectivePrice, isPaidProduct, recordDownloadEmail } from "../../../lib/products";
+import { fetchCampaigns, fetchProductBySlug, getEffectivePrice, isPaidProduct, mapEffectiveSource, recordDownloadEmail } from "../../../lib/products";
 import { firebaseConfigured } from "../../../lib/firebase";
 
 /* Generic product page — renders any product the admin adds in
@@ -70,8 +70,9 @@ export default function ProductDetail() {
       // ignore storage failures
     }
     /* Save the email to Firestore when configured — best effort,
-       never blocks the download. */
-    recordDownloadEmail(value, product);
+       never blocks the download. The source tag says how this free
+       download happened (campaign / free product). */
+    recordDownloadEmail(value, product, mapEffectiveSource(effective.source));
     setDone(true);
     const a = document.createElement("a");
     a.href = product.downloadUrl;

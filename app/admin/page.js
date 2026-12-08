@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import { ADMIN_EMAIL, firebaseConfigured, getFirebase } from "../../lib/firebase";
-import { BUILT_IN_PRODUCT, formatPriceBdt, getEffectivePrice, normalise, normaliseCampaign, normalisePromo, normalisePromoCode, promoIsLive, slugify } from "../../lib/products";
+import { BUILT_IN_PRODUCT, bnDigits, formatPriceBdt, getEffectivePrice, normalise, normaliseCampaign, normalisePromo, normalisePromoCode, promoIsLive, slugify } from "../../lib/products";
 import { buildDeliveryEmail } from "../../lib/email";
 
 /* Admin panel — /admin. Firebase Auth (email + password) gates entry,
@@ -62,6 +62,35 @@ const EMPTY_PROMO_FORM = {
   active: true,
 };
 
+/* How a free-download email reached the Emails tab. Old records
+   have no source — they show the generic label, never a guess. */
+function downloadSourceLabel(source) {
+  if (source === "individual") return "ইন্ডিভিজুয়াল অফার";
+  if (source === "campaign") return "ক্যাম্পেইন";
+  if (source === "promo") return "প্রোমো কোড";
+  return "ফ্রি ডাউনলোড";
+}
+
+/* Bulk emails for personal offers: one email per line, commas also
+   work. Returns the unique valid emails plus the invalid ones, so
+   the form can save the good ones and report the rest. */
+function parseBulkEmails(text) {
+  const seen = new Set();
+  const valid = [];
+  const invalid = [];
+  String(text || "")
+    .split(/[\n,;]+/)
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean)
+    .forEach((email) => {
+      if (seen.has(email)) return;
+      seen.add(email);
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) valid.push(email);
+      else invalid.push(email);
+    });
+  return { valid, invalid };
+}
+
 /* Guided offer creator defaults — start now, end in 7 days. Computed
    fresh on every open/reset so the dates are never stale. */
 function freshGuidedForm() {
@@ -72,7 +101,7 @@ function freshGuidedForm() {
     title: "",
     percent: 20,
     valueType: "percent", // offer/promo only: percent | free
-    email: "",
+    emails: "",
     code: "",
     note: "",
     startsAt: toLocalInput(now),
@@ -1033,9 +1062,17 @@ export default function Admin() {
         ? "free"
         : guided.valueType;
   const guidedPreview = previewPriceText(guidedBase, guidedValueType, guided.percent);
+  /* For personal offers the preview counts the valid emails pasted
+     in the textarea, so the owner sees how many people get it. */
+  const guidedBulkEmails =
+    guided.kind === "offer"
+      ? parseBulkEmails(guided.emails)
+      : { valid: [], invalid: [] };
   const guidedPreviewNote =
     guided.kind === "offer"
-      ? `শুধু ${guided.email.trim() || "ওই ইমেইল"}-এর ক্রেতা চেকআউটে ইমেইল লিখলে এই দাম পাবে।`
+      ? guidedBulkEmails.valid.length
+        ? `${bnDigits(guidedBulkEmails.valid.length)}টি ইমেইল এই দামে পাবে — চেকআউটে ওই ইমেইল লিখলেই ছাড়টি আপনা-আপনি লাগবে।`
+        : "ইমেইল লিখুন — এক লাইনে একটি করে, একসাথে অনেকগুলো দেওয়া যাবে।"
       : guided.kind === "promo"
         ? "ক্রেতা চেকআউটে প্রোমো কোড বসালে এই দাম পাবে।"
         : "ক্যাম্পেইন চালু থাকলে সব ক্রেতা এই দাম দেখবে।";
@@ -1323,11 +1360,11 @@ export default function Admin() {
         return;
       }
     }
-    let cleanEmail = "";
+    let bulkEmails = { valid: [], invalid: [] };
     if (kind === "offer") {
-      cleanEmail = guided.email.trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-        setNotice("সঠিক ইমেইল ঠিকানা দিন।");
+      bulkEmails = parseBulkEmails(guided.emails);
+      if (!bulkEmails.valid.length) {
+        setNotice("কমপক্ষে একটি সঠিক ইমেইল দিন — এক লাইনে একটি করে।");
         return;
       }
     }
@@ -1363,16 +1400,41 @@ export default function Admin() {
           `ক্যাম্পেইন যোগ হয়েছে — ক্রেতা এখন দেখবে ${previewPriceText(guidedBase, valueType, percent)}।`
         );
       } else if (kind === "offer") {
-        await addDoc(collection(fb.db, "offers"), {
-          email: cleanEmail,
-          productSlug,
-          type: valueType,
-          percent,
-          note: guided.note.trim(),
-          createdAt: serverTimestamp(),
-        });
+        /* Bulk: one offer document per new email, with the same
+           fields the single-email form used to write. Emails that
+           already have an offer for this product are skipped, never
+           overwritten; invalid ones are dropped and reported. */
+        const existing = new Set(
+          offers
+            .filter((o) => o.productSlug === productSlug)
+            .map((o) => (o.email || "").trim().toLowerCase())
+        );
+        const fresh = bulkEmails.valid.filter((e) => !existing.has(e));
+        const skipped = bulkEmails.valid.length - fresh.length;
+        await Promise.all(
+          fresh.map((email) =>
+            addDoc(collection(fb.db, "offers"), {
+              email,
+              productSlug,
+              type: valueType,
+              percent,
+              note: guided.note.trim(),
+              createdAt: serverTimestamp(),
+            })
+          )
+        );
+        const parts = [];
+        if (fresh.length)
+          parts.push(`${bnDigits(fresh.length)}টি ইমেইল যোগ হয়েছে`);
+        if (skipped) parts.push(`${bnDigits(skipped)}টি আগেই ছিল`);
+        if (bulkEmails.invalid.length)
+          parts.push(
+            `${bnDigits(bulkEmails.invalid.length)}টি ভুল ইমেইল বাদ গেছে`
+          );
         setNotice(
-          `অফার যোগ হয়েছে — ${cleanEmail} চেকআউটে এই ইমেইল লিখলেই ছাড়টি আপনা-আপনি লাগবে।`
+          fresh.length
+            ? `${parts.join(" · ")} — এই ইমেইলগুলো চেকআউটে লিখলেই ছাড়টি আপনা-আপনি লাগবে।`
+            : "নতুন কিছু যোগ হয়নি — সবগুলো ইমেইল আগেই ছিল।"
         );
       } else {
         await addDoc(collection(fb.db, "promocodes"), {
@@ -1687,6 +1749,7 @@ export default function Admin() {
                           <th style={{ width: 48 }}>#</th>
                           <th>ইমেইল</th>
                           <th>প্রোডাক্ট</th>
+                          <th>উৎস</th>
                           <th>তারিখ</th>
                           <th style={{ width: 120 }}>কপি / মুছুন</th>
                         </tr>
@@ -1697,6 +1760,11 @@ export default function Admin() {
                             <td>{i + 1}</td>
                             <td className="admin-email">{e.email}</td>
                             <td>{e.productName || e.productSlug || "—"}</td>
+                            <td>
+                              <span className="source-badge">
+                                {downloadSourceLabel(e.source)}
+                              </span>
+                            </td>
                             <td>{formatDate(e.createdAt)}</td>
                             <td>
                               <button
@@ -1719,7 +1787,7 @@ export default function Admin() {
                         ))}
                         {!filteredEmails.length && (
                           <tr>
-                            <td colSpan={5} className="admin-empty">
+                            <td colSpan={6} className="admin-empty">
                               {emails.length === 0
                                 ? "এখনো কেউ ফ্রি ডাউনলোডের জন্য ইমেইল দেয়নি। এই তালিকায় শুধু ফ্রি প্রোডাক্ট ডাউনলোডের জন্য দেওয়া ইমেইল জমা হয় — Creative Shelf এখন পেইড (৳৪৯), তাই ক্রেতাদের ইমেইল অর্ডার ট্যাবে থাকে।"
                                 : "খুঁজে কিছু পাওয়া যায়নি।"}
@@ -2324,7 +2392,7 @@ export default function Admin() {
                         {
                           kind: "offer",
                           title: "ব্যক্তিগত অফার",
-                          sub: "একজনের ইমেইলে, লুকানো",
+                          sub: "অনেক ইমেইলে একসাথে, লুকানো",
                         },
                         {
                           kind: "promo",
@@ -2389,17 +2457,27 @@ export default function Admin() {
                         </label>
                       )}
                       {guided.kind === "offer" && (
-                        <label className="field">
-                          <span>ইমেইল *</span>
-                          <input
-                            type="email"
-                            value={guided.email}
+                        <label
+                          className="field"
+                          style={{ gridColumn: "1 / -1" }}
+                        >
+                          <span>
+                            ইমেইল * — এক লাইনে একটি করে (কমা দিয়েও চলবে)
+                          </span>
+                          <textarea
+                            rows={4}
+                            value={guided.emails}
                             onChange={(e) =>
-                              setGuidedField("email", e.target.value)
+                              setGuidedField("emails", e.target.value)
                             }
-                            placeholder="buyer@example.com"
+                            placeholder={"buyer1@example.com\nbuyer2@example.com\nbuyer3@example.com"}
                             autoComplete="off"
                           />
+                          <small className="fineprint">
+                            একসাথে যত ইচ্ছা তত ইমেইল বসান — পরে আবার একইভাবে
+                            নতুন ইমেইল যোগ করতে পারবেন। আগেই আছে এমন ইমেইল
+                            আপনা-আপনি বাদ যাবে।
+                          </small>
                         </label>
                       )}
                       {(guided.kind === "offer" || guided.kind === "promo") && (
@@ -2698,7 +2776,14 @@ export default function Admin() {
                   </p>
                   <p className="section-sub">
                     নতুন ব্যক্তিগত অফার যোগ করতে উপরের “নতুন অফার বানান”
-                    ফর্মে ধরন হিসেবে “ব্যক্তিগত অফার” বেছে নিন।
+                    ফর্মে ধরন হিসেবে “ব্যক্তিগত অফার” বেছে নিন — একসাথে
+                    অনেকগুলো ইমেইল বসাতে পারেন, এক লাইনে একটি করে। পরে
+                    আবার একইভাবে নতুন ইমেইল যোগ করতে পারবেন।
+                  </p>
+                  <p className="section-sub">
+                    <b>মোট {bnDigits(offers.length)}টি ইমেইলে</b> ব্যক্তিগত
+                    অফার দেওয়া আছে — নিচের তালিকায় সবাইকে এক জায়গায়
+                    দেখা যাবে।
                   </p>
 
                   <div className="admin-table-wrap">
@@ -2744,7 +2829,7 @@ export default function Admin() {
                             <td colSpan={7} className="admin-empty">
                               এখনো কোনো ব্যক্তিগত অফার নেই — উপরের “নতুন অফার
                               বানান” ফর্মে ধরন হিসেবে “ব্যক্তিগত অফার” বেছে
-                              নিন।
+                              নিন — একসাথে অনেকগুলো ইমেইলও বসাতে পারেন।
                             </td>
                           </tr>
                         )}
