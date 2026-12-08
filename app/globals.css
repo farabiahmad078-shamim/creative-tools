@@ -535,6 +535,20 @@ section { scroll-margin-top: 96px; }
   color: var(--muted); font-size: 13px; font-weight: 600;
 }
 .pill b { color: var(--mint); }
+/* Product hero: back link and badge pill sit on their own lines —
+   on narrow screens they used to share one line and collide.
+   Pill is centred on its own line above the product heading; long
+   campaign titles wrap centred inside it instead of overflowing. */
+.hero .back-link {
+  display: block; margin-bottom: 14px;
+  color: var(--muted); text-decoration: none;
+  font-size: 14px; font-weight: 700;
+}
+.hero .back-link:hover { color: var(--mint); }
+.hero .pill {
+  display: block; width: fit-content; max-width: 100%;
+  margin: 0 auto 18px; text-align: center; line-height: 1.5;
+}
 .hero h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.35; letter-spacing: -0.01em; font-weight: 400; margin: 20px 0 16px; }
 .hero h1 .grad {
   background-image: var(--grad);
