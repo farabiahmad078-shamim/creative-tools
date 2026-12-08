@@ -584,6 +584,7 @@ export default function Home() {
                   <li>Premiere Pro-তে Lumetri Preview — LUT-এর preview আগেই দেখে নিন, পছন্দ হলে এক ক্লিকেই ফুটেজে কালার অ্যাপ্লাই করুন।</li>
                   <li>After Effects-এ ৮টি গ্রেডিয়েন্ট স্যাম্পল আর Text FX।</li>
                   <li>ফোল্ডার লিংক করুন বা কালেকশন বানান — ফাইল কখনো কপি হয় না, শুধু ঠিকানাটা থাকে।</li>
+                  <li>এক জায়গায় লিংক করলেই দুই অ্যাপে — Premiere-তে ফোল্ডার লিংক করলে After Effects-এও সেটা দেখা যায়।</li>
                   <li>Creative Notes দুই অ্যাপে একই — রং আর শব্দ-সংখ্যাসহ।</li>
                   <li>ফেভারিটে হলুদ তারকা, Auto Relink আর Auto cleanup।</li>
                   <li>Repair ইনস্টলে প্যানেল আপডেট হয়, আপনার ডেটা থেকে যায়।</li>
@@ -740,6 +741,17 @@ export default function Home() {
                   কালার অ্যাপ্লাই করুন। Lumetri ট্যাব খুলুন — LUT কার্ডে
                   হোভার করলেই Before/After প্রিভিউ দেখাবে; পছন্দ হলে Apply
                   চাপুন, এক ক্লিকেই ফুটেজে কালার বসবে।
+                </p>
+              </details>
+              <details className="reveal reveal-d2">
+                <summary>এক জায়গায় লিংক করলে কি দুই সফটওয়্যারেই দেখা যাবে?</summary>
+                <p>
+                  হ্যাঁ। Premiere-তে ফোল্ডার লিংক করলে After Effects-এও সেটা
+                  দেখা যায় — SFX, V-Roll/B-Roll, Assets আর Lumetri ফোল্ডার,
+                  কালেকশন আর নোটস — সব সিঙ্ক হয়, প্রায় ২ সেকেন্ডে; তখন
+                  &quot;Shared libraries updated&quot; মেসেজ দেখায়। দুটো
+                  অ্যাপ একসাথে খোলা না থাকলেও চলবে — লিংকটা শেয়ার ফাইলে
+                  জমা থাকে, পরে আরেকটা খুললেই চলে আসবে।
                 </p>
               </details>
             </div>
