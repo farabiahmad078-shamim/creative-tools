@@ -7,8 +7,10 @@ import { useEffect, useState } from "react";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 import AnnouncementBar from "../../components/AnnouncementBar";
+import OfferCountdown from "../../components/OfferCountdown";
 import {
   BUILT_IN_PRODUCT,
+  bestLiveCampaign,
   fetchCampaigns,
   getEffectivePrice,
 } from "../../../lib/products";
@@ -37,6 +39,9 @@ export default function Home() {
   const effective = getEffectivePrice(BUILT_IN_PRODUCT, campaigns);
   const priceText = effective.priceText;
   const discounted = effective.type !== "normal";
+  /* The winning live campaign (if any) — its end date drives the
+     countdown below. */
+  const liveCampaign = bestLiveCampaign(BUILT_IN_PRODUCT, campaigns);
 
   return (
     <>
@@ -107,14 +112,17 @@ export default function Home() {
                 </a>
               </div>
               {discounted && (
-                <p className="campaign-line">
-                  <span className="campaign-title">🎉 {effective.campaignTitle}</span>
-                  <span className="campaign-price">
-                    <span className="price-old">{effective.originalPriceText}</span>
-                    {priceText}
-                    {effective.type === "percent" ? ` (${effective.percent}% ছাড়)` : " — ফ্রি!"}
-                  </span>
-                </p>
+                <>
+                  <p className="campaign-line">
+                    <span className="campaign-title">🎉 {effective.campaignTitle}</span>
+                    <span className="campaign-price">
+                      <span className="price-old">{effective.originalPriceText}</span>
+                      {priceText}
+                      {effective.type === "percent" ? ` (${effective.percent}% ছাড়)` : " — ফ্রি!"}
+                    </span>
+                  </p>
+                  <OfferCountdown endsAt={liveCampaign?.endsAt} className="offer-countdown-block" />
+                </>
               )}
               <p className="trust">
                 <b>Windows</b> · Premiere Pro + After Effects ·{" "}

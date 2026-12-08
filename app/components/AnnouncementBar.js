@@ -2,7 +2,10 @@
    while a live campaign exists. No campaign → nothing at all, not
    even an empty bar, so buyers never see a fake offer. */
 
+"use client";
+
 import { campaignIsLive } from "../../lib/products";
+import OfferCountdown from "./OfferCountdown";
 
 export default function AnnouncementBar({ campaigns = [], href = "/plugins/creative-shelf" }) {
   const live = (campaigns || []).find((c) => campaignIsLive(c));
@@ -22,7 +25,12 @@ export default function AnnouncementBar({ campaigns = [], href = "/plugins/creat
           <>
             {" "}— {deal}
           </>
-        )}{" "}
+        )}
+        {live.endsAt ? (
+          <>
+            {" "}· <OfferCountdown endsAt={live.endsAt} />
+          </>
+        ) : null}{" "}
         · এখনই দেখুন →
       </a>
     </div>

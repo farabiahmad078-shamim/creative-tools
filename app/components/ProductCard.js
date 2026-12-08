@@ -5,7 +5,10 @@
    scroll-reveal class (Reveal.js only observes elements present on
    mount, so late cards animate themselves). */
 
+"use client";
+
 import { getEffectivePrice, isPaidProduct } from "../../lib/products";
+import OfferCountdown from "./OfferCountdown";
 
 export default function ProductCard({ product, campaign = null, fresh = false, index = 0 }) {
   const detailHref = `/plugins/${product.slug}`;
@@ -82,14 +85,17 @@ export default function ProductCard({ product, campaign = null, fresh = false, i
           </span>
         </div>
         {discounted && (
-          <p className="campaign-line">
-            <span className="campaign-title">🎉 {effective.campaignTitle}</span>
-            <span className="campaign-price">
-              <span className="price-old">{effective.originalPriceText}</span>
-              {priceText}
-              {effective.type === "percent" ? ` (${effective.percent}% ছাড়)` : " — ফ্রি!"}
-            </span>
-          </p>
+          <>
+            <p className="campaign-line">
+              <span className="campaign-title">🎉 {effective.campaignTitle}</span>
+              <span className="campaign-price">
+                <span className="price-old">{effective.originalPriceText}</span>
+                {priceText}
+                {effective.type === "percent" ? ` (${effective.percent}% ছাড়)` : " — ফ্রি!"}
+              </span>
+            </p>
+            <OfferCountdown endsAt={campaign?.endsAt} className="offer-countdown-block" />
+          </>
         )}
         <div className="product-card-actions">
           {paid && effective.priceBdt > 0 ? (

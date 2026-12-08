@@ -1415,6 +1415,30 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .campaign-line .campaign-title { color: var(--mint); }
 .campaign-line .campaign-price { color: var(--text); }
 
+/* Live offer countdown — ticks every second; hides at zero (and
+   renders nothing when the campaign has no end date). */
+.offer-countdown {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+.offer-countdown .cd-label { color: var(--muted); font-weight: 600; }
+/* Standalone line under a discounted price (product card / detail). */
+.offer-countdown-block { display: flex; margin: -6px 0 16px; }
+/* Inside the gradient announcement bar — white pill, readable. */
+.announce-bar .offer-countdown {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 3px 12px;
+}
+.announce-bar .offer-countdown .cd-label { color: rgba(255, 255, 255, 0.9); }
+
 /* "অফার আছে?" box on the checkout page. */
 .offer-box { margin-bottom: 20px; }
 .offer-box h3 { margin-top: 0; }
