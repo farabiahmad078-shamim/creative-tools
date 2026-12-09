@@ -49,6 +49,16 @@ export default function Checkout() {
   const [promoChecking, setPromoChecking] = useState(false);
   const [promoMsg, setPromoMsg] = useState("");
   const [freeDone, setFreeDone] = useState(false);
+  /* Free-download license key — minted server-side by
+     POST /api/free-license and shown on this page at once (the buyer
+     never has to open email). freeKeyPending means the server is not
+     configured yet (service account missing): the download still
+     goes through and Shamim sends the key by hand. */
+  const [freeKey, setFreeKey] = useState("");
+  const [freeKeyExisting, setFreeKeyExisting] = useState(false);
+  const [freeMinting, setFreeMinting] = useState(false);
+  const [freeKeyPending, setFreeKeyPending] = useState(false);
+  const [keyCopied, setKeyCopied] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -170,8 +180,23 @@ export default function Checkout() {
     setPromoMsg("");
   }
 
-  /* Free (campaign / personal offer) — email only, instant download.
-     The email is still saved to the admin Emails tab. */
+  async function copyFreeKey() {
+    if (!freeKey) return;
+    try {
+      await navigator.clipboard.writeText(freeKey);
+      setKeyCopied(true);
+      window.setTimeout(() => setKeyCopied(false), 1500);
+    } catch {
+      // copy unavailable; the key is shown in full anyway.
+    }
+  }
+
+  /* Free (campaign / personal offer / promo) — email only, instant
+     download + a personal license key shown on this page at once.
+     The key is minted server-side (POST /api/free-license), which
+     re-checks that a free offer is actually live for this buyer —
+     the page never decides by itself. The email is still saved to
+     the admin Emails tab. */
   async function handleFreeDownload(e) {
     e.preventDefault();
     const value = email.trim();
@@ -180,6 +205,53 @@ export default function Checkout() {
       return;
     }
     setError("");
+    setFreeKey("");
+    setFreeKeyExisting(false);
+    setFreeKeyPending(false);
+    setFreeMinting(true);
+    let minted = null;
+    let pending = false;
+    try {
+      const res = await fetch("/api/free-license", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: value,
+          productSlug: slug,
+          promoCode: promo?.code || "",
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.ok && json.key) {
+        minted = json;
+      } else if (json?.error === "no-free-offer") {
+        setError("এই ফ্রি অফারটি এখন আর চালু নেই — ফ্রি ডাউনলোড সম্ভব নয়।");
+        setFreeMinting(false);
+        return;
+      } else if (json?.error === "revoked") {
+        setError("এই ইমেইলের ফ্রি লাইসেন্স কী বন্ধ করা হয়েছে — শামীমের সাথে যোগাযোগ করুন।");
+        setFreeMinting(false);
+        return;
+      } else if (json?.error === "not-configured") {
+        /* Server not set up yet: the download still goes through —
+           the key follows by hand (see the notice on the next screen). */
+        pending = true;
+      } else {
+        setError("লাইসেন্স কী বানানো যায়নি — আবার চেষ্টা করুন।");
+        setFreeMinting(false);
+        return;
+      }
+    } catch {
+      setError("লাইসেন্স কী বানানো যায়নি — আবার চেষ্টা করুন।");
+      setFreeMinting(false);
+      return;
+    }
+    setFreeMinting(false);
+    if (minted) {
+      setFreeKey(minted.key);
+      setFreeKeyExisting(!!minted.existing);
+    }
+    if (pending) setFreeKeyPending(true);
     try {
       window.localStorage.setItem("ct-email", value);
     } catch {
@@ -366,8 +438,9 @@ export default function Checkout() {
                       ⚠ {error}
                     </p>
                   )}
-                  <button className="btn btn-pulse" type="submit">
-                    <span className="btn-arrow">↓</span> ফ্রি ডাউনলোড করুন
+                  <button className="btn btn-pulse" type="submit" disabled={freeMinting}>
+                    <span className="btn-arrow">↓</span>{" "}
+                    {freeMinting ? "লাইসেন্স কী বানানো হচ্ছে…" : "ফ্রি ডাউনলোড করুন"}
                   </button>
                   <p className="fineprint">
                     আপনার ইমেইলটি অ্যাডমিন প্যানেলে সংরক্ষণ করা হবে।
@@ -390,6 +463,45 @@ export default function Checkout() {
                     </a>
                     ।
                   </p>
+                  {freeKey && (
+                    <div className="free-key-box">
+                      <p className="free-key-label">🔑 আপনার লাইসেন্স কী</p>
+                      <div className="free-key-row">
+                        <code className="free-key-code">{freeKey}</code>
+                        <button
+                          className="copy-btn"
+                          type="button"
+                          onClick={copyFreeKey}
+                        >
+                          {keyCopied ? "✓ কপি হয়েছে" : "কপি"}
+                        </button>
+                      </div>
+                      {freeKeyExisting && (
+                        <p className="fineprint" style={{ margin: "8px 0 0" }}>
+                          এই কী আগেই আপনার ইমেইলে বানানো ছিল — নতুন করে
+                          বানানো হয়নি।
+                        </p>
+                      )}
+                      <p className="free-key-warning" role="alert">
+                        ⚠️ এটা আপনার লাইসেন্স কী — এখনই সেভ করে রাখুন।
+                        প্লাগইন ইনস্টল করে প্রথমবার চালু করার সময়
+                        অ্যাক্টিভ করতে এই কী-টি লাগবে।
+                      </p>
+                      <p className="fineprint" style={{ margin: "8px 0 0" }}>
+                        কী-টি হারিয়ে গেলে আপনার ইমেইল ({email}) দিয়ে
+                        শামীমের কাছে চাইলে তিনি আবার পাঠাতে পারবেন —
+                        কী-টি আপনার ইমেইলের সাথে সংরক্ষণ করা আছে।
+                      </p>
+                    </div>
+                  )}
+                  {freeKeyPending && (
+                    <p className="free-key-warning" role="alert">
+                      ⚠️ লাইসেন্স কী এখনো তৈরি করা যায়নি — আপনার ইমেইল
+                      সংরক্ষণ করা হয়েছে, শামীম কী-টি পাঠিয়ে দেবেন।
+                      প্লাগইন চালু করার সময় কী-টি লাগবে, তাই কী পাওয়া
+                      মাত্র সেভ করে রাখুন।
+                    </p>
+                  )}
                   <p>
                     ডাউনলোডের সাথে গাইড দুটোও রাখুন — খুলে প্রিন্ট বা PDF
                     হিসেবে সেভ করে নিতে পারবেন।

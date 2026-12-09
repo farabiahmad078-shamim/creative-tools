@@ -913,6 +913,62 @@ export default function Admin() {
     }
   }
 
+  /* Mint a free key for an email by hand — the manual fallback
+     when the free download could not mint one itself (e.g. the
+     server service account is not set up yet), and the way to give
+     a key to a free buyer who lost theirs. Same doc shape as
+     /api/free-license mints; an email that already has a free key
+     gets that key back instead of a second one. */
+  async function mintFreeLicense(emailRaw) {
+    const email = (emailRaw || "").trim().toLowerCase();
+    if (!email) return null;
+    const fb = await getFirebase();
+    if (!fb) return null;
+    try {
+      const { collection, doc, getDocs, query, serverTimestamp, setDoc, where } =
+        await import("firebase/firestore");
+      /* Single-field query (no composite index needed); filter the
+         source in code. */
+      const snap = await getDocs(
+        query(collection(fb.db, "licenses"), where("email", "==", email))
+      );
+      const existingDoc = snap.docs.find((d) => {
+        const v = d.data() || {};
+        return v.source === "free-download" && v.status !== "revoked";
+      });
+      if (existingDoc) {
+        const found = normaliseLicense(existingDoc);
+        setNotice(`এই ইমেইলের ফ্রি কী আগেই বানানো আছে: ${found.key}`);
+        return found;
+      }
+      const key = generateLicenseKey();
+      const data = {
+        key,
+        email,
+        orderId: null,
+        status: "active",
+        source: "free-download",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        activations: [],
+      };
+      await setDoc(doc(fb.db, "licenses", key), data);
+      const nowSeconds = { seconds: Math.floor(Date.now() / 1000) };
+      const lic = {
+        id: key,
+        ...data,
+        createdAt: nowSeconds,
+        updatedAt: nowSeconds,
+      };
+      setLicenses((list) => [lic, ...list]);
+      setNotice(`ফ্রি কী বানানো হয়েছে: ${key} — বায়ারকে পাঠিয়ে দিন।`);
+      return lic;
+    } catch {
+      setNotice("ফ্রি কী বানানো যায়নি — Firestore Rules দেখুন।");
+      return null;
+    }
+  }
+
   /* One license-doc write (admin rules allow it). Patches local
      state the same way so the tab updates without a reload. */
   async function updateLicenseDoc(lic, patch) {
@@ -2021,6 +2077,14 @@ export default function Admin() {
                                 {copiedId === e.id ? "✓ কপি হয়েছে" : "কপি"}
                               </button>{" "}
                               <button
+                                className="copy-btn"
+                                type="button"
+                                onClick={() => mintFreeLicense(e.email)}
+                                title="এই ইমেইলের জন্য ফ্রি লাইসেন্স কী বানান (আগে বানানো থাকলে সেটাই দেখাবে)"
+                              >
+                                ফ্রি কী
+                              </button>{" "}
+                              <button
                                 className="copy-btn danger"
                                 type="button"
                                 onClick={() => deleteEmail(e.id)}
@@ -2579,7 +2643,14 @@ export default function Admin() {
                           <Fragment key={lic.id}>
                             <tr>
                               <td>{i + 1}</td>
-                              <td className="admin-email">{lic.email || "—"}</td>
+                              <td className="admin-email">
+                                {lic.email || "—"}
+                                {lic.source === "free-download" && (
+                                  <span className="source-badge" style={{ marginLeft: 6 }}>
+                                    ফ্রি
+                                  </span>
+                                )}
+                              </td>
                               <td>
                                 <code>{lic.key}</code>{" "}
                                 <button

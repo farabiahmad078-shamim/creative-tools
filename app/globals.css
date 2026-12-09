@@ -766,6 +766,12 @@ section { scroll-margin-top: 96px; }
 .pay-warning {
   margin: 0; font-size: 15px; font-weight: 700; color: #FFD54F;
 }
+/* Free-download license key box (checkout success screen). */
+.free-key-box { margin: 18px 0; padding: 18px; border: 1px solid rgba(167, 219, 60, 0.4); border-radius: 12px; background: rgba(167, 219, 60, 0.07); text-align: left; }
+.free-key-label { margin: 0 0 10px; font-size: 15px; font-weight: 800; }
+.free-key-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.free-key-code { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: var(--text); word-break: break-all; }
+.free-key-warning { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: rgba(255, 213, 79, 0.12); border: 1px solid rgba(255, 213, 79, 0.55); color: #FFD54F; font-size: 15px; font-weight: 700; line-height: 1.6; }
 /* Order summary rows. */
 .checkout-summary { padding: 26px; }
 .checkout-summary h3 { margin: 0 0 16px; font-size: 18px; font-weight: 800; }
@@ -1360,6 +1366,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 [data-theme="light"] .to-top-fab { background: rgba(255, 255, 255, 0.92); }
 [data-theme="light"] .form-error { color: #B3261E; background: rgba(179, 38, 30, 0.08); border-color: rgba(179, 38, 30, 0.35); }
 [data-theme="light"] .pay-warning { color: #8A6D00; }
+[data-theme="light"] .free-key-warning { color: #8A6D00; background: rgba(255, 213, 79, 0.18); }
 [data-theme="light"] .pay-card {
   background: linear-gradient(135deg, rgba(226, 19, 110, 0.09), rgba(226, 19, 110, 0.02) 55%), var(--surface);
   border-color: rgba(226, 19, 110, 0.35);
