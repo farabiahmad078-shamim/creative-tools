@@ -241,6 +241,7 @@ export default function Admin() {
   const [copiedOrdersAll, setCopiedOrdersAll] = useState("");
   const [dataLoading, setDataLoading] = useState(false);
   const [search, setSearch] = useState("");
+  const [mintEmail, setMintEmail] = useState("");
   const [copiedId, setCopiedId] = useState(null);
   const [emailPreview, setEmailPreview] = useState(null); // order or null
   const [copiedAll, setCopiedAll] = useState("");
@@ -999,6 +1000,18 @@ export default function Admin() {
       setNotice("ফ্রি কী বানানো যায়নি — Firestore Rules দেখুন।");
       return null;
     }
+  }
+
+  /* Typed-email mint: the Emails-tab box. Same dedupe + notice as the
+     per-row button; clears the box only when a key was minted/shown. */
+  async function mintTypedEmail() {
+    const email = (mintEmail || "").trim().toLowerCase();
+    if (!/.+@.+\..+/.test(email)) {
+      setNotice("সঠিক ইমেইল লিখুন।");
+      return;
+    }
+    const lic = await mintFreeLicense(email);
+    if (lic) setMintEmail("");
   }
 
   /* One license-doc write (admin rules allow it). Patches local
@@ -2088,6 +2101,28 @@ export default function Admin() {
                       placeholder="ইমেইল বা প্রোডাক্ট দিয়ে খুঁজুন…"
                       aria-label="ইমেইল খুঁজুন"
                     />
+                    <input
+                      className="admin-search"
+                      type="email"
+                      value={mintEmail}
+                      onChange={(e) => setMintEmail(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          mintTypedEmail();
+                        }
+                      }}
+                      placeholder="যেকোনো ইমেইলে ফ্রি কী বানান…"
+                      aria-label="ফ্রি কী বানানোর ইমেইল"
+                    />
+                    <button
+                      className="btn"
+                      type="button"
+                      disabled={!mintEmail.trim()}
+                      onClick={mintTypedEmail}
+                    >
+                      ফ্রি কী বানান
+                    </button>
                     <button className="btn" type="button" onClick={copyAll} disabled={!filteredEmails.length}>
                       সব কপি করো ({filteredEmails.length})
                     </button>
