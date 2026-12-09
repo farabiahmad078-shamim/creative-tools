@@ -56,7 +56,7 @@ export default function Home() {
               <a className="back-link" href="/#plugins">← সব প্লাগইন</a>
               <span className="pill">
                 <b>{discounted ? effective.campaignTitle : "নতুন"}</b> — Creative
-                Shelf Version 1 ·{" "}
+                Shelf V1.0 ·{" "}
                 {discounted ? (
                   <>
                     <span className="price-old">{effective.originalPriceText}</span>
@@ -75,7 +75,7 @@ export default function Home() {
                 />
                 <div>
                   <b>Creative Shelf</b>
-                  <span>Version 1 · Premiere Pro + After Effects</span>
+                  <span>V1.0 · Premiere Pro + After Effects</span>
                 </div>
               </div>
               <h1>
@@ -136,7 +136,7 @@ export default function Home() {
                     <b>মাত্র ৳৪৯</b> — একবারের পেমেন্ট
                   </>
                 )}{" "}
-                · Creative Shelf Version 1
+                · Creative Shelf V1.0
               </p>
             </div>
 
@@ -167,7 +167,7 @@ export default function Home() {
             </div>
             <div className="stat">
               <b>৳৪৯</b>
-              <span>একবারের পেমেন্ট · Creative Shelf Version 1</span>
+              <span>একবারের পেমেন্ট · Creative Shelf V1.0</span>
             </div>
             <div className="stat">
               <b>Windows</b>
@@ -522,7 +522,7 @@ export default function Home() {
             <div className="install-grid">
               <div className="panel reveal">
                 <ol className="install-steps">
-                  <li><b>জিপ ডাউনলোড করুন</b> — Creative-Shelf-v1.zip।</li>
+                  <li><b>জিপ ডাউনলোড করুন</b> — Creative-Shelf-v1.0.zip।</li>
                   <li><b>জিপ এক্সট্রাক্ট করুন</b> — “Creative Shelf v3.0.28” ফোল্ডারটি খুলুন।</li>
                   <li><b>Adobe অ্যাপ বন্ধ করুন</b> — Premiere Pro আর After Effects সম্পূর্ণ বন্ধ করুন।</li>
                   <li><b>Setup.exe চালান</b> — 02-Creative-Shelf-v3.0.28-Setup.exe। SmartScreen এলে “More info” → “Run anyway” চাপুন।</li>
@@ -573,7 +573,7 @@ export default function Home() {
                   <h3 style={{ margin: 0 }}>সংক্ষেপে</h3>
                 </div>
                 <p>
-                  Creative Shelf Version 1 হলো Premiere Pro (
+                  Creative Shelf V1.0 হলো Premiere Pro (
                   <code>com.shamim.codex.sfxshelf</code>) আর After Effects (
                   <code>com.shamim.codex.creativeshelf</code>)-এর জন্য একটি CEP
                   এক্সটেনশন প্যানেল। একটাই ইনস্টলারে দুই প্যানেলই ইনস্টল হয়।
@@ -630,7 +630,7 @@ export default function Home() {
                     `কিনুন — ${priceText}`
                   )}
                 </p>
-                <h2>Creative Shelf Version 1 নিন</h2>
+                <h2>Creative Shelf V1.0 নিন</h2>
                 <p>
                   Windows-এর জন্য — Premiere Pro + After Effects। জিপের
                   ভেতরে ইনস্টলার, বাংলায় ইনস্টল গাইড আর চেকসাম ফাইল আছে।
@@ -664,7 +664,7 @@ export default function Home() {
                   )}
                 </a>
                 <p className="fineprint">
-                  ফাইল: Creative-Shelf-v1.zip (337 KB) · শুধু Windows ·
+                  ফাইল: Creative-Shelf-v1.0.zip (337 KB) · শুধু Windows ·
                   নতুন আপডেট এলে প্লাগইনের উপরেই “Update available” দেখা যাবে।
                 </p>
                 <p style={{ margin: "10px 0 0", color: "var(--muted)" }}>
@@ -693,7 +693,7 @@ export default function Home() {
               <details className="reveal reveal-d1">
                 <summary>Creative Shelf-এর দাম কত?</summary>
                 <p>
-                  Creative Shelf Version 1-এর দাম মাত্র ৳৪৯ — একবারের পেমেন্ট।
+                  Creative Shelf V1.0-এর দাম মাত্র ৳৪৯ — একবারের পেমেন্ট।
                   bKash-এ Send Money করে অর্ডার করুন, TrxID যাচাই করে
                   ডাউনলোড লিংক আর লাইসেন্স কী পাঠানো হবে। সাবস্ক্রিপশন নেই।
                 </p>
@@ -701,7 +701,7 @@ export default function Home() {
               <details className="reveal reveal-d2">
                 <summary>Mac-এ কি চলবে?</summary>
                 <p>
-                  না। Creative Shelf Version 1 শুধু Windows-এর জন্য। ইনস্টলারটি
+                  না। Creative Shelf V1.0 শুধু Windows-এর জন্য। ইনস্টলারটি
                   Windows .exe, macOS সংস্করণ এখনো নেই।
                 </p>
               </details>

@@ -2120,7 +2120,7 @@ export default function Admin() {
                           <input
                             value={form.version}
                             onChange={(e) => setField("version", e.target.value)}
-                            placeholder="Version 1"
+                            placeholder="V1.0"
                           />
                         </label>
                         <label className="field">
