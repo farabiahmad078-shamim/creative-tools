@@ -1198,6 +1198,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   color: var(--text); font-size: 15px; font-family: inherit;
 }
 .admin-search:focus { outline: 2px solid var(--violet); outline-offset: 1px; }
+.admin-search-count { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
 
 .admin-notice {
   background: rgba(117, 241, 202, 0.08); border: 1px solid rgba(117, 241, 202, 0.35);

@@ -2317,6 +2317,16 @@ export default function Admin() {
                       placeholder="নাম, মোবাইল, ইমেইল বা TrxID দিয়ে খুঁজুন…"
                       aria-label="অর্ডার খুঁজুন"
                     />
+                    {orderSearch && (
+                      <button
+                        className="btn btn-ghost"
+                        type="button"
+                        onClick={() => setOrderSearch("")}
+                        aria-label="খোঁজা মুছুন"
+                      >
+                        ✕ মুছুন
+                      </button>
+                    )}
                     <button className="btn" type="button" onClick={copyAllOrders} disabled={!filteredOrders.length}>
                       সব ইমেইল কপি করো ({filteredOrders.length})
                     </button>
@@ -2324,6 +2334,11 @@ export default function Admin() {
                       CSV ডাউনলোড
                     </button>
                   </div>
+                  {orderSearch.trim() && (
+                    <p className="admin-search-count">
+                      “{orderSearch.trim()}” খুঁজে {filteredOrders.length}টি অর্ডার পাওয়া গেছে
+                    </p>
+                  )}
                   {copiedOrdersAll && <p className="admin-ok">{copiedOrdersAll}</p>}
                   {emailPreview && (
                     <div
@@ -2624,7 +2639,22 @@ export default function Admin() {
                       placeholder="ইমেইল বা কি দিয়ে খুঁজুন…"
                       aria-label="লাইসেন্স খুঁজুন"
                     />
+                    {licenseSearch && (
+                      <button
+                        className="btn btn-ghost"
+                        type="button"
+                        onClick={() => setLicenseSearch("")}
+                        aria-label="খোঁজা মুছুন"
+                      >
+                        ✕ মুছুন
+                      </button>
+                    )}
                   </div>
+                  {licenseSearch.trim() && (
+                    <p className="admin-search-count">
+                      “{licenseSearch.trim()}” খুঁজে {filteredLicenses.length}টি লাইসেন্স পাওয়া গেছে
+                    </p>
+                  )}
                   <div className="admin-table-wrap">
                     <table className="admin-table">
                       <thead>
