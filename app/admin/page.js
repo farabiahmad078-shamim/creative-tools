@@ -395,7 +395,7 @@ export default function Admin() {
       `Creative Tools থেকে ${order.productName || "Creative Shelf"} কেনার জন্য আন্তরিক ধন্যবাদ।\n\n` +
       `⬇️ ডাউনলোড লিংক: ${link}\n\n` +
       (lic
-        ? `🔑 লাইসেন্স কি: ${lic.key}\nপ্লাগইন খুলে এই কি-টি একবার বসান — তারপর আর লাগবে না।\n\n`
+        ? `🔑 আপনার লাইসেন্স কি: *${lic.key}*\nপ্লাগইন অ্যাক্টিভ করতে এই কী-টি লাগবে — প্লাগইন খুলে কী-টি বসান।\n\n`
         : "") +
       `ইনস্টল করার আগে গাইডটি পড়ে নিন:\n` +
       `📖 https://creative-tools-shamim-ahmad.vercel.app/install-guide\n` +
