@@ -46,6 +46,13 @@ export default function ProductDetail() {
   const effective = getEffectivePrice(product, campaigns);
   const priceText = effective.priceText;
   const discounted = effective.type !== "normal";
+  /* A paid product ALWAYS goes through checkout — even when an
+     offer makes it free right now. The checkout mints the buyer's
+     license key (POST /api/free-license); the email-download form
+     below does not, so a free-via-offer paid product must never
+     fall through to it. Only a genuinely free product uses the
+     email-download form. */
+  const paid = isPaidProduct(product);
 
   useEffect(() => {
     try {
@@ -142,9 +149,15 @@ export default function ProductDetail() {
                   <h1>{product.tagline || product.name}</h1>
                   <p className="lede">{product.description || ""}</p>
                   <div className="hero-cta">
-                    {isPaidProduct(product) && effective.priceBdt > 0 ? (
+                    {paid ? (
                       <a className="btn btn-pulse" href={`/plugins/${product.slug}/checkout`}>
-                        কিনুন — {priceText}
+                        {effective.priceBdt > 0 ? (
+                          `কিনুন — ${priceText}`
+                        ) : (
+                          <>
+                            <span className="btn-arrow">↓</span> ফ্রি ডাউনলোড
+                          </>
+                        )}
                       </a>
                     ) : (
                       <a className="btn btn-pulse" href="#download">
@@ -212,7 +225,7 @@ export default function ProductDetail() {
                 <div className="download-box reveal">
                   <div>
                     <p className="kicker">
-                      {isPaidProduct(product) && effective.priceBdt > 0
+                      {paid
                         ? discounted
                           ? `${effective.campaignTitle} — ${priceText}`
                           : `কিনুন — ${priceText}`
@@ -222,10 +235,19 @@ export default function ProductDetail() {
                       {product.name} {product.version || ""} নিন
                     </h2>
                     <p>{product.description || ""}</p>
-                    {isPaidProduct(product) && effective.priceBdt > 0 ? (
+                    {paid ? (
                       <p className="fineprint">
-                        bKash-এ Send Money করে অর্ডার করুন — TrxID যাচাই করে
-                        ডাউনলোড লিংক WhatsApp-এ বা ইমেইলে পাঠানো হবে।
+                        {effective.priceBdt > 0 ? (
+                          <>
+                            bKash-এ Send Money করে অর্ডার করুন — TrxID যাচাই করে
+                            ডাউনলোড লিংক WhatsApp-এ বা ইমেইলে পাঠানো হবে।
+                          </>
+                        ) : (
+                          <>
+                            এখন ফ্রি — ইমেইল দিলেই ডাউনলোড শুরু হবে, কোনো পেমেন্ট
+                            লাগবে না। লাইসেন্স কী-ও সাথে সাথে পাবেন।
+                          </>
+                        )}
                         {discounted && (
                           <>
                             {" "}
@@ -246,14 +268,20 @@ export default function ProductDetail() {
                     )}
                   </div>
                   <div>
-                    {isPaidProduct(product) && effective.priceBdt > 0 ? (
+                    {paid ? (
                       <>
                         <a
                           className="btn btn-pulse"
                           href={`/plugins/${product.slug}/checkout`}
                           style={{ width: "100%", justifyContent: "center" }}
                         >
-                          কিনুন — {priceText}
+                          {effective.priceBdt > 0 ? (
+                            `কিনুন — ${priceText}`
+                          ) : (
+                            <>
+                              <span className="btn-arrow">↓</span> ফ্রি ডাউনলোড
+                            </>
+                          )}
                         </a>
                       </>
                     ) : (
