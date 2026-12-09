@@ -58,6 +58,10 @@ export default function Checkout() {
   const [freeKeyExisting, setFreeKeyExisting] = useState(false);
   const [freeMinting, setFreeMinting] = useState(false);
   const [freeKeyPending, setFreeKeyPending] = useState(false);
+  /* True when the pending (not-configured) path could NOT save the
+     buyer's email — without it Shamim never learns the email, so
+     the pending notice must say so instead of promising a key. */
+  const [freeEmailSaveFailed, setFreeEmailSaveFailed] = useState(false);
   const [keyCopied, setKeyCopied] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -208,6 +212,7 @@ export default function Checkout() {
     setFreeKey("");
     setFreeKeyExisting(false);
     setFreeKeyPending(false);
+    setFreeEmailSaveFailed(false);
     setFreeMinting(true);
     let minted = null;
     let pending = false;
@@ -257,7 +262,21 @@ export default function Checkout() {
     } catch {
       // ignore storage failures
     }
-    recordDownloadEmail(value, product, mapEffectiveSource(effective.source));
+    /* Save the downloader's email for the admin Emails tab. In the
+       pending path the key can only reach the buyer if Shamim knows
+       this email — so await the write there and say so on screen
+       when it fails. Otherwise it stays fire-and-forget (the key
+       is already on screen, the email is a nice-to-have). */
+    if (pending) {
+      const saved = await recordDownloadEmail(
+        value,
+        product,
+        mapEffectiveSource(effective.source)
+      );
+      if (!saved) setFreeEmailSaveFailed(true);
+    } else {
+      recordDownloadEmail(value, product, mapEffectiveSource(effective.source));
+    }
     setFreeDone(true);
     const a = document.createElement("a");
     a.href = product.downloadUrl;
@@ -494,12 +513,20 @@ export default function Checkout() {
                       </p>
                     </div>
                   )}
-                  {freeKeyPending && (
+                  {freeKeyPending && !freeEmailSaveFailed && (
                     <p className="free-key-warning" role="alert">
                       ⚠️ লাইসেন্স কী এখনো তৈরি করা যায়নি — আপনার ইমেইল
                       সংরক্ষণ করা হয়েছে, শামীম কী-টি পাঠিয়ে দেবেন।
                       প্লাগইন চালু করার সময় কী-টি লাগবে, তাই কী পাওয়া
                       মাত্র সেভ করে রাখুন।
+                    </p>
+                  )}
+                  {freeKeyPending && freeEmailSaveFailed && (
+                    <p className="free-key-warning" role="alert">
+                      ⚠️ লাইসেন্স কী এখনো তৈরি করা যায়নি, আর আপনার
+                      ইমেইলটিও সংরক্ষণ করা যায়নি — কী পেতে শামীমকে
+                      আপনার ইমেইল ({email}) জানিয়ে মেসেজ করুন।
+                      প্লাগইন চালু করার সময় কী-টি লাগবে।
                     </p>
                   )}
                   <p>
@@ -785,8 +812,8 @@ export default function Checkout() {
                   <h2>অর্ডার জমা হয়েছে</h2>
                   <p>
                     আপনার TrxID যাচাই করে ডাউনলোড লিংক আর লাইসেন্স কী
-                    WhatsApp-এ বা ইমেইলে পাঠানো হবে — প্লাগইন খুলে কি-টি
-                    একবার বসালেই চলবে।
+                    WhatsApp-এ বা ইমেইলে পাঠানো হবে। প্লাগইন অ্যাক্টিভ
+                    করতে এই কী-টি লাগবে — প্লাগইন খুলে কী-টি বসান।
                   </p>
                   <div className="summary-rows">
                     <div className="summary-row">

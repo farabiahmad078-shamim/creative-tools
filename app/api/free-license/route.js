@@ -15,33 +15,25 @@
    /api/license. Errors are always {ok:false, error:'<code>'} JSON —
    never a stack trace.
 
-   Flow: dedupe first (an email that already owns an active key is
-   shown that key again — even if the offer has since expired, they
-   already own it) → gate → mint → {ok:true, key, existing:false}.
-   A revoked-only email gets 403 `revoked` (minting fresh would undo
-   Shamim's revoke). Without the service account configured the
-   route answers 503 `not-configured` and the checkout still lets
-   the download through with a "key follows" notice.
+   Flow (see mintFreeLicenseForEmail in lib/free-license.js):
+   gate FIRST — before any lookup of the email's licenses — then
+   transactional dedupe (FREE-source keys only; a paid key for the
+   same email is never returned) + mint. A revoked-only email gets
+   403 `revoked` (minting fresh would undo Shamim's revoke).
+   Without the service account configured the route answers 503
+   `not-configured` and the checkout still lets the download
+   through with a "key follows" notice.
 
    CORS is wide open (Access-Control-Allow-Origin: *) like
    /api/license, for consistency. */
 
-import { FieldValue } from "firebase-admin/firestore";
-
 import { getAdminDb } from "../../../lib/firebase-admin";
 import {
-  FREE_LICENSE_SOURCE,
   cleanFreeEmail,
   cleanProductSlug,
-  freeGateLive,
-  generateLicenseKey,
-  pickExistingKey,
+  mintFreeLicenseForEmail,
 } from "../../../lib/free-license";
-import {
-  normaliseCampaign,
-  normalisePromo,
-  normalisePromoCode,
-} from "../../../lib/products";
+import { normalisePromoCode } from "../../../lib/products";
 
 export const runtime = "nodejs";
 
@@ -101,103 +93,23 @@ export async function POST(req) {
   }
 
   try {
-    /* 1 — Dedupe: an email that already owns an active key is shown
-       that key again (no second mint). */
-    const licSnap = await db
-      .collection("licenses")
-      .where("email", "==", email)
-      .get();
-    const existing = pickExistingKey(
-      licSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
-    );
-    if (existing?.revoked) {
-      return respond({ ok: false, error: "revoked" }, 403);
+    const result = await mintFreeLicenseForEmail(db, {
+      email,
+      productSlug,
+      promoCode,
+    });
+    if (!result.ok) {
+      return respond({ ok: false, error: result.error }, 403);
     }
-    if (existing) {
-      return respond({ ok: true, key: existing.key, existing: true });
+    if (result.existing) {
+      return respond({ ok: true, key: result.key, existing: true });
     }
-
-    /* 2 — Gate, verified server-side from Firestore: a live free
-       campaign for this product, a personal free offer for this
-       exact email, or a live free promo code. Each leg is allowed
-       to fail independently (e.g. a missing composite index on the
-       offers query) — it just cannot confirm that leg. */
-    const [campSnap, offerSnap, promoSnap] = await Promise.all([
-      db
-        .collection("campaigns")
-        .where("productSlug", "==", productSlug)
-        .get()
-        .catch((e) => {
-          console.error("[free-license] campaigns read failed:", e?.message || e);
-          return null;
-        }),
-      db
-        .collection("offers")
-        .where("email", "==", email)
-        .where("productSlug", "==", productSlug)
-        .limit(1)
-        .get()
-        .catch((e) => {
-          console.error("[free-license] offers read failed:", e?.message || e);
-          return null;
-        }),
-      promoCode
-        ? db
-            .collection("promocodes")
-            .where("code", "==", promoCode)
-            .where("productSlug", "==", productSlug)
-            .limit(1)
-            .get()
-            .catch((e) => {
-              console.error("[free-license] promocodes read failed:", e?.message || e);
-              return null;
-            })
-        : Promise.resolve(null),
-    ]);
-
-    const campaigns = campSnap
-      ? campSnap.docs.map((d) => normaliseCampaign(d))
-      : [];
-    let offer = null;
-    if (offerSnap && !offerSnap.empty) {
-      const d = offerSnap.docs[0].data();
-      offer = {
-        email: d.email || email,
-        productSlug: d.productSlug || productSlug,
-        type: d.type === "free" ? "free" : "percent",
-        percent: Math.min(100, Math.max(0, Number(d.percent) || 0)),
-        note: (d.note || "").trim(),
-      };
-    }
-    const promo =
-      promoSnap && !promoSnap.empty
-        ? normalisePromo(promoSnap.docs[0])
-        : null;
-
-    const gate = freeGateLive({ campaigns, offer, promo, productSlug });
-    if (!gate.ok) {
-      return respond({ ok: false, error: "no-free-offer" }, 403);
-    }
-
-    /* 3 — Mint: a normal license doc, so the admin Licenses tab,
-       Revoke/Reset and the plugin treat it exactly like a paid key.
-       Doc id IS the key (exact-key lookup only, never enumerable). */
-    const key = generateLicenseKey();
-    const now = FieldValue.serverTimestamp();
-    await db
-      .collection("licenses")
-      .doc(key)
-      .set({
-        key,
-        email,
-        orderId: null,
-        status: "active",
-        source: FREE_LICENSE_SOURCE,
-        createdAt: now,
-        updatedAt: now,
-        activations: [],
-      });
-    return respond({ ok: true, key, existing: false, source: gate.source });
+    return respond({
+      ok: true,
+      key: result.key,
+      existing: false,
+      source: result.source,
+    });
   } catch (e) {
     console.error("[free-license] failed:", e?.message || e);
     return respond({ ok: false, error: "firestore-error" }, 503);
