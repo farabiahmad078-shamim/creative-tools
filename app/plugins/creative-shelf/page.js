@@ -16,7 +16,7 @@ import {
 } from "../../../lib/products";
 
 const SHA256 =
-  "4E1744A9BA33687DC0519D85BC31775A6980E794CCB0B2AB9AEA0699699816E2";
+  "AE333207292C230AE5179F43C732DAB334E1EBDDA45FEC3CE65A29F76D0F0D8A";
 
 /* Creative Shelf is a paid product (৳৪৯, manual bKash) — there is no
    free download form on this page anymore. Buying happens at
@@ -528,10 +528,10 @@ export default function Home() {
             <div className="install-grid">
               <div className="panel reveal">
                 <ol className="install-steps">
-                  <li><b>জিপ ডাউনলোড করুন</b> — Creative-Shelf-v1.1.zip।</li>
-                  <li><b>জিপ এক্সট্রাক্ট করুন</b> — “Creative Shelf V1.1” ফোল্ডারটি খুলুন।</li>
+                  <li><b>জিপ ডাউনলোড করুন</b> — Creative-Shelf-v1.1.2.zip।</li>
+                  <li><b>জিপ এক্সট্রাক্ট করুন</b> — “Creative Shelf V1.1.2” ফোল্ডারটি খুলুন।</li>
                   <li><b>Adobe অ্যাপ বন্ধ করুন</b> — Premiere Pro আর After Effects সম্পূর্ণ বন্ধ করুন।</li>
-                  <li><b>Setup.exe চালান</b> — 02-Creative-Shelf-V1.1-Setup.exe। SmartScreen এলে “More info” → “Run anyway” চাপুন।</li>
+                  <li><b>Setup.exe চালান</b> — 02-Creative-Shelf-V1.1.2-Setup.exe। SmartScreen এলে “More info” → “Run anyway” চাপুন।</li>
                   <li><b>Install বা Repair বেছে নিন</b> — নতুন PC-তে Install; আগে থেকে ইনস্টল থাকলে Repair (আপডেটের সঠিক পদ্ধতি)। প্রয়োজনীয় Adobe অ্যাপে টিক দিন, তারপর Continue চাপুন।</li>
                   <li><b>Adobe খুলে প্যানেল দেখুন</b> — Window &gt; Extensions &gt; Creative Shelf।</li>
                 </ol>
@@ -611,7 +611,7 @@ export default function Home() {
                 <h3>জিপের ভেতরে যা আছে</h3>
                 <ul>
                   <li>01-READ-ME-FIRST-BN.txt — বাংলায় ইনস্টল গাইড</li>
-                  <li>02-Creative-Shelf-V1.1-Setup.exe — ইনস্টলার</li>
+                  <li>02-Creative-Shelf-V1.1.2-Setup.exe — ইনস্টলার</li>
                   <li>03-SHA256.txt — ইনস্টলারের চেকসাম</li>
                 </ul>
                 <p className="hash">Installer SHA256: {SHA256}</p>
@@ -670,7 +670,7 @@ export default function Home() {
                   )}
                 </a>
                 <p className="fineprint">
-                  ফাইল: Creative-Shelf-v1.1.zip (363 KB) · শুধু Windows ·
+                  ফাইল: Creative-Shelf-v1.1.2.zip (364 KB) · শুধু Windows ·
                   নতুন আপডেট এলে প্লাগইনের উপরেই “Update available” দেখা যাবে।
                 </p>
                 <p style={{ margin: "10px 0 0", color: "var(--muted)" }}>

@@ -10,7 +10,7 @@ export const metadata = {
 };
 
 const SHA256 =
-  "4E1744A9BA33687DC0519D85BC31775A6980E794CCB0B2AB9AEA0699699816E2";
+  "AE333207292C230AE5179F43C732DAB334E1EBDDA45FEC3CE65A29F76D0F0D8A";
 
 export default function InstallGuide() {
   return (
@@ -43,7 +43,7 @@ export default function InstallGuide() {
               <ul>
                 <li>Windows 10 বা Windows 11</li>
                 <li>Adobe Premiere Pro বা Adobe After Effects (একটি থাকলেই চলবে, দুটো থাকলে দুটোতেই ইনস্টল হয়)</li>
-                <li>Creative-Shelf-v1.1.zip — এই সাইট থেকে ডাউনলোড করা</li>
+                <li>Creative-Shelf-v1.1.2.zip — এই সাইট থেকে ডাউনলোড করা</li>
               </ul>
               <p className="guide-tip">
                 <b>মনে রাখবেন:</b> ইনস্টল বা আপডেটের আগে Premiere Pro আর
@@ -59,11 +59,11 @@ export default function InstallGuide() {
                   <b>জিপ ডাউনলোড করুন</b> — চেকআউট থেকে <PriceText /> দিয়ে
                   অর্ডার করুন; TrxID যাচাইয়ের পর ডাউনলোড লিংক WhatsApp-এ
                   বা ইমেইলে পাঠানো হবে — সেখান থেকে
-                  Creative-Shelf-v1.1.zip ডাউনলোড করুন।
+                  Creative-Shelf-v1.1.2.zip ডাউনলোড করুন।
                 </li>
                 <li>
                   <b>জিপ এক্সট্রাক্ট করুন</b> — জিপে রাইট-ক্লিক করে Extract
-                  করুন, তারপর “Creative Shelf V1.1” ফোল্ডারটি খুলুন।
+                  করুন, তারপর “Creative Shelf V1.1.2” ফোল্ডারটি খুলুন।
                 </li>
                 <li>
                   <b>গাইডটি পড়ুন (ঐচ্ছিক)</b> — ফোল্ডারের ভেতরে
@@ -75,7 +75,7 @@ export default function InstallGuide() {
                   Effects সম্পূর্ণ বন্ধ আছে কি না দেখে নিন।
                 </li>
                 <li>
-                  <b>Setup.exe চালান</b> — 02-Creative-Shelf-V1.1-Setup.exe
+                  <b>Setup.exe চালান</b> — 02-Creative-Shelf-V1.1.2-Setup.exe
                   ডাবল-ক্লিক করুন। Windows SmartScreen সতর্কতা দেখালে
                   “More info” → “Run anyway” চাপুন। ইনস্টলার সাইন করা নয়,
                   তাই Windows এভাবে সতর্ক করে — এটা স্বাভাবিক।
@@ -154,7 +154,7 @@ export default function InstallGuide() {
             <div className="panel">
               <h2>আনইনস্টল করবেন যেভাবে</h2>
               <p>
-                পুরোপুরি সরাতে চাইলে ইনস্টলারটি (02-Creative-Shelf-V1.1-Setup.exe)
+                পুরোপুরি সরাতে চাইলে ইনস্টলারটি (02-Creative-Shelf-V1.1.2-Setup.exe)
                 আবার চালিয়ে <b>Uninstall</b> বেছে নিন। আপনার যোগ করা
                 ফোল্ডার লিংক, কালেকশন, ফেভারিট আর নোট মুছে যাবে কি না —
                 আনইনস্টলের আগে দরকারি নোটের ফাইলটি আলাদা করে সংরক্ষণ করে
@@ -170,7 +170,7 @@ export default function InstallGuide() {
                   গাইড
                 </li>
                 <li>
-                  <code>02-Creative-Shelf-V1.1-Setup.exe</code> —
+                  <code>02-Creative-Shelf-V1.1.2-Setup.exe</code> —
                   ইনস্টলার (Premiere Pro + After Effects, দুই প্যানেলই)
                 </li>
                 <li>

@@ -23,7 +23,7 @@ export default function ProductCard({ product, campaign = null, fresh = false, i
   const priceText = effective.priceText;
   const discounted = effective.type !== "normal";
   /* No version number on the card — the user wants just the product
-     name plus what it works with. versionLine is "V1.1 · Premiere
+     name plus what it works with. versionLine is "V1.1.2 · Premiere
      Pro + After Effects" in the data, so strip a leading version
      token and keep the rest; an empty result renders nothing. */
   const versionLabel = String(

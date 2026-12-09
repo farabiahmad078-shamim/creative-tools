@@ -1,4 +1,4 @@
-/* POST /api/license — the license server for Creative Shelf V1.1+.
+/* POST /api/license — the license server for Creative Shelf V1.1.2+.
    No firebase-admin and no service account exist for this store, so
    the route talks to Firestore through its REST API with the public
    NEXT_PUBLIC_FIREBASE_API_KEY + NEXT_PUBLIC_FIREBASE_PROJECT_ID —
@@ -37,7 +37,7 @@ import { LICENSE_KEY_RE, LICENSE_SEATS } from "../../../lib/licenses";
 export const runtime = "nodejs";
 
 const STORE_ORIGIN = "https://creative-tools-shamim-ahmad.vercel.app";
-const VERSION_RE = /^(?:3\.\d+\.\d+|1\.1)$/;
+const VERSION_RE = /^(?:3\.\d+\.\d+|1\.1|1\.1\.2)$/;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
