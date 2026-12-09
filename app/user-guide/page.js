@@ -4,8 +4,8 @@ import SiteFooter from "../components/SiteFooter";
 
 export const metadata = {
   description:
-    "Creative Shelf v3.0.15 ব্যবহারের গাইড — SFX, V-Roll কালেকশন, Assets, Favorites, Auto Relink, Creative Notes, Text FX, গ্রেডিয়েন্ট আর Lumetri Preview।",
-  title: "ব্যবহারের গাইড — Creative Shelf v3.0.15 | Creative Tools",
+    "Creative Shelf Version 1 ব্যবহারের গাইড — SFX, V-Roll কালেকশন, Assets, Favorites, Auto Relink, Creative Notes, Text FX, গ্রেডিয়েন্ট আর Lumetri Preview।",
+  title: "ব্যবহারের গাইড — Creative Shelf Version 1 | Creative Tools",
 };
 
 export default function UserGuide() {
@@ -17,7 +17,7 @@ export default function UserGuide() {
         <div className="wrap">
           <a className="back-link" href="/">← Creative Tools-এ ফিরুন</a>
           <div className="guide-head reveal">
-            <p className="kicker">Creative Shelf v3.0.15 · গাইড</p>
+            <p className="kicker">Creative Shelf Version 1 · গাইড</p>
             <h1>ব্যবহারের গাইড</h1>
             <p>
               Creative Shelf কীভাবে কাজ করে, আর প্রতিটি ফিচার দিয়ে কীভাবে
@@ -286,9 +286,9 @@ export default function UserGuide() {
             <div className="panel">
               <h2>আপডেটে আপনার ডেটা</h2>
               <p>
-                Creative Shelf v3.0.15-ই চূড়ান্ত ভার্সন — পরবর্তীতে এর
-                কোনো আপডেট আসবে না। নতুন PC-তে ইনস্টল করতে চাইলে ইনস্টলারে
-                Repair দিয়ে ইনস্টল করুন — আপনার যোগ করা ফোল্ডার লিংক,
+                নতুন আপডেট এলে প্লাগইনের উপরেই “Update available” বোতাম দেখা
+                যাবে — ক্লিক করে ডাউনলোড করে Repair দিয়ে ইনস্টল করুন —
+                আপনার যোগ করা ফোল্ডার লিংক,
                 কালেকশন, ফেভারিট, নোট আর সেটিংস সব থেকে যায়। ইনস্টলের পুরো
                 প্রক্রিয়া দেখুন{" "}
                 <a href="/install-guide">ইনস্টলেশন গাইডে</a>।

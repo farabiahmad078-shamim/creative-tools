@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, Fragment } from "react";
 
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import { ADMIN_EMAIL, firebaseConfigured, getFirebase } from "../../lib/firebase";
 import { BUILT_IN_PRODUCT, bnDigits, formatPriceBdt, getEffectivePrice, normalise, normaliseCampaign, normalisePromo, normalisePromoCode, promoIsLive, slugify } from "../../lib/products";
 import { buildDeliveryEmail } from "../../lib/email";
+import { LICENSE_SEATS, activeSeats, generateLicenseKey, licenseTsToMs, normaliseLicense } from "../../lib/licenses";
 
 /* Admin panel — /admin. Firebase Auth (email + password) gates entry,
    and only shamim.visuals.bd@gmail.com is allowed in (the Firestore
@@ -199,6 +200,8 @@ export default function Admin() {
   const [emails, setEmails] = useState([]);
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [licenses, setLicenses] = useState([]);
+  const [licenseSearch, setLicenseSearch] = useState("");
   const [campaigns, setCampaigns] = useState([]);
   const [offers, setOffers] = useState([]);
   const [promos, setPromos] = useState([]);
@@ -305,6 +308,20 @@ export default function Admin() {
           .map((d) => normalisePromo(d))
           .sort((a, b) => tsMillis(b.createdAt) - tsMillis(a.createdAt))
       );
+      /* Licenses load separately, with their own try/catch: until
+         the new /licenses rules are published, this read is denied
+         — and that must NOT take down the whole panel (the other
+         tabs load fine without it). */
+      try {
+        const ls = await getDocs(collection(db, "licenses"));
+        setLicenses(
+          ls.docs
+            .map((d) => normaliseLicense(d))
+            .sort((a, b) => tsMillis(b.createdAt) - tsMillis(a.createdAt))
+        );
+      } catch {
+        setLicenses([]);
+      }
     } catch {
       setNotice("ডেটা লোড করা যায়নি — Firestore Rules ঠিক আছে কি না দেখুন (FIREBASE-SETUP-BN.md)।");
     }
@@ -372,10 +389,14 @@ export default function Admin() {
   /* The WhatsApp delivery message — shared by Copy and the wa.me link. */
   function deliveryMessage(order) {
     const link = getDeliveryLink(order);
+    const lic = findLicenseForOrder(order.id);
     return (
       `আসসালামু আলাইকুম প্রিয় ভাই/বোন,\n` +
       `Creative Tools থেকে ${order.productName || "Creative Shelf"} কেনার জন্য আন্তরিক ধন্যবাদ।\n\n` +
       `⬇️ ডাউনলোড লিংক: ${link}\n\n` +
+      (lic
+        ? `🔑 লাইসেন্স কি: ${lic.key}\nপ্লাগইন খুলে এই কি-টি একবার বসান — তারপর আর লাগবে না।\n\n`
+        : "") +
       `ইনস্টল করার আগে গাইডটি পড়ে নিন:\n` +
       `📖 https://creative-tools-shamim-ahmad.vercel.app/install-guide\n` +
       `আর Premiere Pro ও After Effects বন্ধ করে নিন।\n\n` +
@@ -803,6 +824,191 @@ export default function Admin() {
     setOrders((list) => list.filter((o) => o.id !== id));
   }
 
+  /* ---- licenses tab ---- */
+  const filteredLicenses = useMemo(() => {
+    const q = licenseSearch.trim().toLowerCase();
+    if (!q) return licenses;
+    return licenses.filter(
+      (l) =>
+        (l.email || "").toLowerCase().includes(q) ||
+        (l.key || "").toLowerCase().includes(q) ||
+        (l.orderId || "").toLowerCase().includes(q)
+    );
+  }, [licenses, licenseSearch]);
+
+  function findLicenseForOrder(orderId) {
+    return licenses.find((l) => l.orderId === orderId) || null;
+  }
+
+  async function copyLicenseKey(lic) {
+    const ok = await copyText(lic.key);
+    if (ok) {
+      setCopiedId(`lic-${lic.id}`);
+      window.setTimeout(
+        () => setCopiedId((v) => (v === `lic-${lic.id}` ? null : v)),
+        1500
+      );
+    }
+  }
+
+  /* Mint a license for a confirmed order — once only. An order
+     confirmed before this system (or re-confirmed after going back
+     to pending) reuses its existing key instead of making a
+     duplicate. Returns the license or null. */
+  async function ensureLicenseForOrder(order) {
+    const email = (order.email || "").trim().toLowerCase();
+    if (!email) return null;
+    const existing = findLicenseForOrder(order.id);
+    if (existing) return existing;
+    const fb = await getFirebase();
+    if (!fb) return null;
+    try {
+      const { collection, doc, getDocs, limit, query, serverTimestamp, setDoc, where } =
+        await import("firebase/firestore");
+      /* Double-check Firestore itself — panel state may be stale
+         if it has been open a while. */
+      const snap = await getDocs(
+        query(
+          collection(fb.db, "licenses"),
+          where("orderId", "==", order.id),
+          limit(1)
+        )
+      );
+      if (!snap.empty) {
+        const found = normaliseLicense(snap.docs[0]);
+        setLicenses((list) =>
+          list.some((l) => l.id === found.id) ? list : [found, ...list]
+        );
+        return found;
+      }
+      const key = generateLicenseKey();
+      const data = {
+        key,
+        email,
+        orderId: order.id,
+        status: "active",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        activations: [],
+      };
+      await setDoc(doc(fb.db, "licenses", key), data);
+      const lic = {
+        id: key,
+        ...data,
+        /* Local display copy: serverTimestamp has no value yet —
+           a plain {seconds} renders the same date right away. */
+        createdAt: { seconds: Math.floor(Date.now() / 1000) },
+        updatedAt: { seconds: Math.floor(Date.now() / 1000) },
+      };
+      setLicenses((list) => [lic, ...list]);
+      return lic;
+    } catch {
+      setNotice("লাইসেন্স কি বানানো যায়নি — Firestore Rules দেখুন।");
+      return null;
+    }
+  }
+
+  /* One license-doc write (admin rules allow it). Patches local
+     state the same way so the tab updates without a reload. */
+  async function updateLicenseDoc(lic, patch) {
+    const fb = await getFirebase();
+    if (!fb) return false;
+    try {
+      const { doc, serverTimestamp, updateDoc } = await import("firebase/firestore");
+      await updateDoc(doc(fb.db, "licenses", lic.id), {
+        ...patch,
+        updatedAt: serverTimestamp(),
+      });
+      setLicenses((list) =>
+        list.map((l) => (l.id === lic.id ? { ...l, ...patch } : l))
+      );
+      return true;
+    } catch {
+      setNotice("লাইসেন্স আপডেট করা যায়নি — Firestore Rules দেখুন।");
+      return false;
+    }
+  }
+
+  async function revokeLicense(lic) {
+    if (
+      !window.confirm(
+        `এই লাইসেন্স কি-টি বন্ধ (Revoke) করবেন? ${lic.email}-এর পিসিগুলোতে প্লাগইন লক হয়ে যাবে।`
+      )
+    )
+      return;
+    await updateLicenseDoc(lic, { status: "revoked" });
+  }
+
+  async function unrevokeLicense(lic) {
+    await updateLicenseDoc(lic, { status: "active" });
+  }
+
+  /* Reset suspends ALL machines (records kept) — the buyer can
+     re-activate with the same saved key once a seat is free. */
+  async function resetActivations(lic) {
+    if (
+      !window.confirm(
+        "সব পিসির অ্যাক্টিভেশন বন্ধ (Reset) করবেন? সিট খালি হবে — বায়ার একই কি দিয়ে আবার চালু করতে পারবে।"
+      )
+    )
+      return;
+    const cleared = (lic.activations || []).map((m) => ({
+      ...m,
+      status: "suspended",
+    }));
+    await updateLicenseDoc(lic, { activations: cleared });
+  }
+
+  /* Regenerate: a brand-new key, old key revoked at once — only
+     one live key ever exists per order. */
+  async function regenerateLicense(lic) {
+    if (
+      !window.confirm(
+        "নতুন কি বানাবেন? পুরোনো কি-টি সাথে সাথে বন্ধ হয়ে যাবে — বায়ারকে নতুন কি-টি পাঠাতে হবে।"
+      )
+    )
+      return;
+    const fb = await getFirebase();
+    if (!fb) return;
+    try {
+      const { doc, serverTimestamp, setDoc, updateDoc } = await import("firebase/firestore");
+      const key = generateLicenseKey();
+      const data = {
+        key,
+        email: lic.email,
+        orderId: lic.orderId,
+        status: "active",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        activations: [],
+      };
+      await setDoc(doc(fb.db, "licenses", key), data);
+      await updateDoc(doc(fb.db, "licenses", lic.id), {
+        status: "revoked",
+        updatedAt: serverTimestamp(),
+      });
+      const nowSeconds = { seconds: Math.floor(Date.now() / 1000) };
+      setLicenses((list) => [
+        { id: key, ...data, createdAt: nowSeconds, updatedAt: nowSeconds },
+        ...list.map((l) =>
+          l.id === lic.id ? { ...l, status: "revoked" } : l
+        ),
+      ]);
+      setNotice(
+        `নতুন কি বানানো হয়েছে: ${key} — পুরোনো কি বন্ধ করা হয়েছে। বায়ারকে নতুন কি-টি পাঠান।`
+      );
+    } catch {
+      setNotice("নতুন কি বানানো যায়নি — Firestore Rules দেখুন।");
+    }
+  }
+
+  async function setMachineStatus(lic, machineId, status) {
+    const machines = (lic.activations || []).map((m) =>
+      m.machineId === machineId ? { ...m, status } : m
+    );
+    await updateLicenseDoc(lic, { activations: machines });
+  }
+
   async function toggleOrderStatus(order) {
     const next = order.status === "confirmed" ? "pending" : "confirmed";
     const fb = await getFirebase();
@@ -813,6 +1019,17 @@ export default function Admin() {
       setOrders((list) =>
         list.map((o) => (o.id === order.id ? { ...o, status: next } : o))
       );
+      /* Confirming also mints the buyer's license key — once per
+         order, re-confirming reuses the existing key. The key is
+         shown in the notice and in the Licenses tab, ready to copy
+         into the WhatsApp/email delivery message. */
+      let licenseNote = "";
+      if (next === "confirmed") {
+        const lic = await ensureLicenseForOrder({ ...order, status: next });
+        if (lic) {
+          licenseNote = ` লাইসেন্স কি: ${lic.key} (Licenses ট্যাবে কপি করা যাবে)।`;
+        }
+      }
       /* Confirming sends the delivery email automatically — once per
          order — with the PDF invoice attached when it renders. If
          the PDF fails, the email still goes without it. */
@@ -835,8 +1052,8 @@ export default function Admin() {
           }
           setNotice(
             result.attached
-              ? `✓ ${order.email}-এ ডেলিভারি ইমেইল পাঠানো হয়েছে (ইনভয়েস PDF সংযুক্ত)।`
-              : `✓ ${order.email}-এ ডেলিভারি ইমেইল পাঠানো হয়েছে, কিন্তু ইনভয়েস PDF সংযুক্ত করা যায়নি — “ইনভয়েস” বাটন দিয়ে ম্যানুয়ালি পাঠান।`
+              ? `✓ ${order.email}-এ ডেলিভারি ইমেইল পাঠানো হয়েছে (ইনভয়েস PDF সংযুক্ত)।${licenseNote}`
+              : `✓ ${order.email}-এ ডেলিভারি ইমেইল পাঠানো হয়েছে, কিন্তু ইনভয়েস PDF সংযুক্ত করা যায়নি — “ইনভয়েস” বাটন দিয়ে ম্যানুয়ালি পাঠান।${licenseNote}`
           );
         } else {
           const why =
@@ -852,9 +1069,13 @@ export default function Admin() {
                       ? `Resend মেইলটি ফেরত দিয়েছে${result.detail ? ` — ${result.detail}` : ""}।`
                       : "অজানা কারণে পাঠানো যায়নি।";
           setNotice(
-            `অর্ডার কনফার্মড হয়েছে, কিন্তু ইমেইল অটো-পাঠানো যায়নি — ${why} “ইমেইল কপি” দিয়ে ম্যানুয়ালি পাঠান।`
+            `অর্ডার কনফার্মড হয়েছে, কিন্তু ইমেইল অটো-পাঠানো যায়নি — ${why} “ইমেইল কপি” দিয়ে ম্যানুয়ালি পাঠান।${licenseNote}`
           );
         }
+      } else if (next === "confirmed" && licenseNote) {
+        /* Email was already sent for this order — still surface the
+           key so it can be copied into the manual message. */
+        setNotice(`✓ অর্ডার কনফার্মড হয়েছে।${licenseNote}`);
       }
     } catch {
       setNotice("স্ট্যাটাস বদলানো যায়নি — Firestore Rules দেখুন।");
@@ -1711,6 +1932,15 @@ export default function Admin() {
                 <button
                   type="button"
                   role="tab"
+                  aria-selected={tab === "licenses"}
+                  className={tab === "licenses" ? "active" : ""}
+                  onClick={() => setTab("licenses")}
+                >
+                  লাইসেন্স ({licenses.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
                   aria-selected={tab === "campaigns"}
                   className={tab === "campaigns" ? "active" : ""}
                   onClick={() => setTab("campaigns")}
@@ -1890,7 +2120,7 @@ export default function Admin() {
                           <input
                             value={form.version}
                             onChange={(e) => setField("version", e.target.value)}
-                            placeholder="v3.0.15"
+                            placeholder="Version 1"
                           />
                         </label>
                         <label className="field">
@@ -2144,6 +2374,45 @@ export default function Admin() {
                                   ✉ ইমেইল পাঠানো হয়েছে
                                 </div>
                               )}
+                              {(() => {
+                                const lic = findLicenseForOrder(o.id);
+                                if (lic) {
+                                  return (
+                                    <div style={{ fontSize: 12, marginTop: 4 }}>
+                                      🔑 <code>{lic.key}</code>{" "}
+                                      <button
+                                        className="copy-btn"
+                                        type="button"
+                                        onClick={() => copyLicenseKey(lic)}
+                                        title="লাইসেন্স কি কপি করুন — WhatsApp/ইমেইলে বায়ারকে পাঠান"
+                                      >
+                                        {copiedId === `lic-${lic.id}` ? "✓ কপি হয়েছে" : "কি কপি"}
+                                      </button>
+                                    </div>
+                                  );
+                                }
+                                if (o.status === "confirmed") {
+                                  return (
+                                    <div style={{ marginTop: 4 }}>
+                                      <button
+                                        className="copy-btn"
+                                        type="button"
+                                        onClick={async () => {
+                                          const made = await ensureLicenseForOrder(o);
+                                          if (made)
+                                            setNotice(
+                                              `লাইসেন্স কি বানানো হয়েছে: ${made.key}`
+                                            );
+                                        }}
+                                        title="এই অর্ডারের জন্য লাইসেন্স কি বানান (আগে কনফার্ম করা অর্ডারের জন্য)"
+                                      >
+                                        কি বানান
+                                      </button>
+                                    </div>
+                                  );
+                                }
+                                return null;
+                              })()}
                             </td>
                             <td>
                               <button
@@ -2238,7 +2507,11 @@ export default function Admin() {
                   </div>
                   <p className="fineprint">
                     TrxID যাচাই করে স্ট্যাটাস চেপে “কনফার্মড” করে দিন — তাতে
-                    কোন অর্ডার শেষ হয়েছে, দেখা যাবে। কনফার্ম করলেই ডেলিভারি
+                    কোন অর্ডার শেষ হয়েছে, দেখা যাবে। কনফার্ম করলেই ক্রেতার
+                    লাইসেন্স কি আপনা-আপনি বানবে — স্ট্যাটাসের নিচে আর
+                    Licenses ট্যাবে দেখা যাবে; “কি কপি” চেপে WhatsApp/ইমেইল
+                    মেসেজে বসিয়ে বায়ারকে পাঠিয়ে দিন (“WhatsApp কপি” চাপলে
+                    কি-সহ তৈরি মেসেজ কপি হয়)। কনফার্ম করলেই ডেলিভারি
                     ইমেইল আপনা-আপনি চলে যাবে (Resend চাবি বসানো থাকলে)।
                     “WhatsApp পাঠান” চাপলে WhatsApp খুলবে আর মেসেজ লেখা
                     থাকবে — Send চাপলেই যাবে (WhatsApp-এ পুরোপুরি অটো-পাঠানো
@@ -2255,6 +2528,206 @@ export default function Admin() {
                     ইনভয়েস খুলবে, প্রিন্ট করে PDF সেভ করে ইমেইলের সাথে
                     ম্যানুয়ালি পাঠিয়ে দিতে পারবেন (অটো-ইমেইলে PDF না
                     গেলে এই বাটনই ভরসা)।
+                  </p>
+                </section>
+              )}
+
+              {/* LICENSES TAB — license keys + per-machine activations */}
+              {tab === "licenses" && (
+                <section>
+                  <div className="admin-toolbar">
+                    <input
+                      className="admin-search"
+                      type="search"
+                      value={licenseSearch}
+                      onChange={(e) => setLicenseSearch(e.target.value)}
+                      placeholder="ইমেইল বা কি দিয়ে খুঁজুন…"
+                      aria-label="লাইসেন্স খুঁজুন"
+                    />
+                  </div>
+                  <div className="admin-table-wrap">
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th style={{ width: 48 }}>#</th>
+                          <th>ইমেইল</th>
+                          <th>লাইসেন্স কি</th>
+                          <th>স্ট্যাটাস</th>
+                          <th>সিট</th>
+                          <th>তৈরির তারিখ</th>
+                          <th style={{ width: 220 }}>অ্যাকশন</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredLicenses.map((lic, i) => (
+                          <Fragment key={lic.id}>
+                            <tr>
+                              <td>{i + 1}</td>
+                              <td className="admin-email">{lic.email || "—"}</td>
+                              <td>
+                                <code>{lic.key}</code>{" "}
+                                <button
+                                  className="copy-btn"
+                                  type="button"
+                                  onClick={() => copyLicenseKey(lic)}
+                                  title="লাইসেন্স কি কপি করুন"
+                                >
+                                  {copiedId === `lic-${lic.id}` ? "✓ কপি হয়েছে" : "কপি"}
+                                </button>
+                              </td>
+                              <td>
+                                {lic.status === "revoked" ? (
+                                  <span className="badge-draft">বন্ধ (Revoked)</span>
+                                ) : (
+                                  <span className="badge-published">চালু</span>
+                                )}
+                              </td>
+                              <td>
+                                {activeSeats(lic)}/{LICENSE_SEATS}
+                              </td>
+                              <td>{formatDate(lic.createdAt)}</td>
+                              <td>
+                                {lic.status === "revoked" ? (
+                                  <button
+                                    className="copy-btn"
+                                    type="button"
+                                    onClick={() => unrevokeLicense(lic)}
+                                    title="কি-টি আবার চালু করুন"
+                                  >
+                                    আবার চালু
+                                  </button>
+                                ) : (
+                                  <button
+                                    className="copy-btn danger"
+                                    type="button"
+                                    onClick={() => revokeLicense(lic)}
+                                    title="কি-টি বন্ধ করুন — বায়ারের পিসিগুলোতে প্লাগইন লক হবে"
+                                  >
+                                    Revoke
+                                  </button>
+                                )}{" "}
+                                <button
+                                  className="copy-btn"
+                                  type="button"
+                                  onClick={() => resetActivations(lic)}
+                                  title="সব পিসির অ্যাক্টিভেশন বন্ধ করুন (সিট খালি হবে, রেকর্ড থাকবে)"
+                                >
+                                  Reset
+                                </button>{" "}
+                                <button
+                                  className="copy-btn"
+                                  type="button"
+                                  onClick={() => regenerateLicense(lic)}
+                                  title="নতুন কি বানান — পুরোনো কি সাথে সাথে বন্ধ হবে"
+                                >
+                                  নতুন কি
+                                </button>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td />
+                              <td colSpan={6} style={{ paddingTop: 4, paddingBottom: 16 }}>
+                                {(lic.activations || []).length === 0 ? (
+                                  <span style={{ fontSize: 13 }}>
+                                    এখনো কোনো পিসিতে চালু হয়নি।
+                                  </span>
+                                ) : (
+                                  <table
+                                    style={{
+                                      width: "100%",
+                                      borderCollapse: "collapse",
+                                      fontSize: 13,
+                                    }}
+                                  >
+                                    <thead>
+                                      <tr>
+                                        <th style={{ textAlign: "left", padding: "4px 8px 4px 0" }}>
+                                          পিসি
+                                        </th>
+                                        <th style={{ textAlign: "left", padding: 4 }}>
+                                          চালুর তারিখ
+                                        </th>
+                                        <th style={{ textAlign: "left", padding: 4 }}>
+                                          শেষবার অনলাইন
+                                        </th>
+                                        <th style={{ textAlign: "left", padding: 4 }}>
+                                          স্ট্যাটাস
+                                        </th>
+                                        <th style={{ textAlign: "left", padding: 4 }} />
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {lic.activations.map((m) => (
+                                        <tr key={m.machineId || m.machineName}>
+                                          <td style={{ padding: "4px 8px 4px 0" }}>
+                                            {m.machineName || "—"}
+                                          </td>
+                                          <td style={{ padding: 4 }}>
+                                            {formatMs(licenseTsToMs(m.activatedAt))}
+                                          </td>
+                                          <td style={{ padding: 4 }}>
+                                            {formatMs(licenseTsToMs(m.lastSeen))}
+                                          </td>
+                                          <td style={{ padding: 4 }}>
+                                            {m.status === "suspended" ? (
+                                              <span className="badge-draft">বন্ধ</span>
+                                            ) : (
+                                              <span className="badge-published">চালু</span>
+                                            )}
+                                          </td>
+                                          <td style={{ padding: 4 }}>
+                                            {m.status === "suspended" ? (
+                                              <button
+                                                className="copy-btn"
+                                                type="button"
+                                                onClick={() =>
+                                                  setMachineStatus(lic, m.machineId, "active")
+                                                }
+                                                title="এই পিসি আবার চালু করুন"
+                                              >
+                                                আবার চালু
+                                              </button>
+                                            ) : (
+                                              <button
+                                                className="copy-btn danger"
+                                                type="button"
+                                                onClick={() =>
+                                                  setMachineStatus(lic, m.machineId, "suspended")
+                                                }
+                                                title="শুধু এই পিসিটাকে ছাড়ান — সিট খালি হবে"
+                                              >
+                                                Deactivate
+                                              </button>
+                                            )}
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                )}
+                              </td>
+                            </tr>
+                          </Fragment>
+                        ))}
+                        {!filteredLicenses.length && (
+                          <tr>
+                            <td colSpan={7} className="admin-empty">
+                              {licenses.length === 0
+                                ? "এখনো কোনো লাইসেন্স বানানো হয়নি — অর্ডার কনফার্ম করলেই কি আপনা-আপনি বানবে।"
+                                : "খুঁজে কিছু পাওয়া যায়নি।"}
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="fineprint">
+                    প্রতি কি-তে ২টি সিট (বাসা + অফিস)। Deactivate চাপলে শুধু
+                    ওই পিসিটাই ছাড়বে — রেকর্ড থাকবে, আবার চালু করা যাবে।
+                    Reset চাপলে সব পিসি একসাথে ছাড়বে (সিট খালি হবে)।
+                    Revoke চাপলে পুরো কি-টি বন্ধ হবে; “আবার চালু” চাপলে
+                    কি-টি আবার বৈধ হবে। “নতুন কি” চাপলে নতুন কি বানবে আর
+                    পুরোনো কি বন্ধ হবে — এক অর্ডারে একটাই চালু কি থাকে।
                   </p>
                 </section>
               )}

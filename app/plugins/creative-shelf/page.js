@@ -16,7 +16,7 @@ import {
 } from "../../../lib/products";
 
 const SHA256 =
-  "372BC1AA1B2CC621DC4EA6B15A0D3A906077D16CB2810C5BC9C349D2C12BB635";
+  "65BB578432412B9BFBBAB6BC4DA7C7726B1C7F84E42CF5BF13E1A8849CE89A41";
 
 /* Creative Shelf is a paid product (৳৪৯, manual bKash) — there is no
    free download form on this page anymore. Buying happens at
@@ -56,7 +56,7 @@ export default function Home() {
               <a className="back-link" href="/#plugins">← সব প্লাগইন</a>
               <span className="pill">
                 <b>{discounted ? effective.campaignTitle : "নতুন"}</b> — Creative
-                Shelf v3.0.15 ·{" "}
+                Shelf Version 1 ·{" "}
                 {discounted ? (
                   <>
                     <span className="price-old">{effective.originalPriceText}</span>
@@ -75,7 +75,7 @@ export default function Home() {
                 />
                 <div>
                   <b>Creative Shelf</b>
-                  <span>v3.0.15 · Premiere Pro + After Effects</span>
+                  <span>Version 1 · Premiere Pro + After Effects</span>
                 </div>
               </div>
               <h1>
@@ -136,7 +136,7 @@ export default function Home() {
                     <b>মাত্র ৳৪৯</b> — একবারের পেমেন্ট
                   </>
                 )}{" "}
-                · Creative Shelf v3.0.15
+                · Creative Shelf Version 1
               </p>
             </div>
 
@@ -167,7 +167,7 @@ export default function Home() {
             </div>
             <div className="stat">
               <b>৳৪৯</b>
-              <span>একবারের পেমেন্ট · Creative Shelf v3.0.15</span>
+              <span>একবারের পেমেন্ট · Creative Shelf Version 1</span>
             </div>
             <div className="stat">
               <b>Windows</b>
@@ -522,10 +522,10 @@ export default function Home() {
             <div className="install-grid">
               <div className="panel reveal">
                 <ol className="install-steps">
-                  <li><b>জিপ ডাউনলোড করুন</b> — Creative-Shelf-v3.0.15.zip।</li>
-                  <li><b>জিপ এক্সট্রাক্ট করুন</b> — “Creative Shelf v3.0.15” ফোল্ডারটি খুলুন।</li>
+                  <li><b>জিপ ডাউনলোড করুন</b> — Creative-Shelf-v1.zip।</li>
+                  <li><b>জিপ এক্সট্রাক্ট করুন</b> — “Creative Shelf v3.0.28” ফোল্ডারটি খুলুন।</li>
                   <li><b>Adobe অ্যাপ বন্ধ করুন</b> — Premiere Pro আর After Effects সম্পূর্ণ বন্ধ করুন।</li>
-                  <li><b>Setup.exe চালান</b> — 02-Creative-Shelf-v3.0.15-Setup.exe। SmartScreen এলে “More info” → “Run anyway” চাপুন।</li>
+                  <li><b>Setup.exe চালান</b> — 02-Creative-Shelf-v3.0.28-Setup.exe। SmartScreen এলে “More info” → “Run anyway” চাপুন।</li>
                   <li><b>Install বা Repair বেছে নিন</b> — নতুন PC-তে Install; আগে থেকে ইনস্টল থাকলে Repair (আপডেটের সঠিক পদ্ধতি)। প্রয়োজনীয় Adobe অ্যাপে টিক দিন, তারপর Continue চাপুন।</li>
                   <li><b>Adobe খুলে প্যানেল দেখুন</b> — Window &gt; Extensions &gt; Creative Shelf।</li>
                 </ol>
@@ -573,7 +573,7 @@ export default function Home() {
                   <h3 style={{ margin: 0 }}>সংক্ষেপে</h3>
                 </div>
                 <p>
-                  Creative Shelf v3.0.15 হলো Premiere Pro (
+                  Creative Shelf Version 1 হলো Premiere Pro (
                   <code>com.shamim.codex.sfxshelf</code>) আর After Effects (
                   <code>com.shamim.codex.creativeshelf</code>)-এর জন্য একটি CEP
                   এক্সটেনশন প্যানেল। একটাই ইনস্টলারে দুই প্যানেলই ইনস্টল হয়।
@@ -605,7 +605,7 @@ export default function Home() {
                 <h3>জিপের ভেতরে যা আছে</h3>
                 <ul>
                   <li>01-READ-ME-FIRST-BN.txt — বাংলায় ইনস্টল গাইড</li>
-                  <li>02-Creative-Shelf-v3.0.15-Setup.exe — ইনস্টলার</li>
+                  <li>02-Creative-Shelf-v3.0.28-Setup.exe — ইনস্টলার</li>
                   <li>03-SHA256.txt — ইনস্টলারের চেকসাম</li>
                 </ul>
                 <p className="hash">Installer SHA256: {SHA256}</p>
@@ -630,7 +630,7 @@ export default function Home() {
                     `কিনুন — ${priceText}`
                   )}
                 </p>
-                <h2>Creative Shelf v3.0.15 নিন</h2>
+                <h2>Creative Shelf Version 1 নিন</h2>
                 <p>
                   Windows-এর জন্য — Premiere Pro + After Effects। জিপের
                   ভেতরে ইনস্টলার, বাংলায় ইনস্টল গাইড আর চেকসাম ফাইল আছে।
@@ -664,8 +664,8 @@ export default function Home() {
                   )}
                 </a>
                 <p className="fineprint">
-                  ফাইল: Creative-Shelf-v3.0.15.zip (362 KB) · শুধু Windows ·
-                  v3.0.15-ই চূড়ান্ত ভার্সন — পরবর্তীতে এর কোনো আপডেট আসবে না।
+                  ফাইল: Creative-Shelf-v1.zip (337 KB) · শুধু Windows ·
+                  নতুন আপডেট এলে প্লাগইনের উপরেই “Update available” দেখা যাবে।
                 </p>
                 <p style={{ margin: "10px 0 0", color: "var(--muted)" }}>
                   কেনার আগে গাইড দুটো দেখে নিন — খুলে প্রিন্ট বা PDF হিসেবে
@@ -693,15 +693,15 @@ export default function Home() {
               <details className="reveal reveal-d1">
                 <summary>Creative Shelf-এর দাম কত?</summary>
                 <p>
-                  Creative Shelf v3.0.15-এর দাম মাত্র ৳৪৯ — একবারের পেমেন্ট।
+                  Creative Shelf Version 1-এর দাম মাত্র ৳৪৯ — একবারের পেমেন্ট।
                   bKash-এ Send Money করে অর্ডার করুন, TrxID যাচাই করে
-                  ডাউনলোড লিংক পাঠানো হবে। লাইসেন্স কী বা সাবস্ক্রিপশন নেই।
+                  ডাউনলোড লিংক আর লাইসেন্স কী পাঠানো হবে। সাবস্ক্রিপশন নেই।
                 </p>
               </details>
               <details className="reveal reveal-d2">
                 <summary>Mac-এ কি চলবে?</summary>
                 <p>
-                  না। Creative Shelf v3.0.15 শুধু Windows-এর জন্য। ইনস্টলারটি
+                  না। Creative Shelf Version 1 শুধু Windows-এর জন্য। ইনস্টলারটি
                   Windows .exe, macOS সংস্করণ এখনো নেই।
                 </p>
               </details>
@@ -715,9 +715,11 @@ export default function Home() {
               <details className="reveal reveal-d4">
                 <summary>পরবর্তীতে কি আপডেট আসবে?</summary>
                 <p>
-                  না। Creative Shelf v3.0.15-ই চূড়ান্ত ভার্সন — এর কোনো
-                  নতুন ভার্সন আসবে না। নতুন PC-তে ইনস্টল করতে চাইলে একই জিপ
-                  দিয়ে ইনস্টল করুন; Repair দিয়ে ইনস্টল করলে আপনার ফোল্ডার
+                  হ্যাঁ। নতুন আপডেট এলে প্লাগইনের উপরেই গ্লো করা
+                  “Update available” বোতাম দেখা যাবে — ক্লিক করে ডাউনলোড
+                  করে Repair দিয়ে ইনস্টল করুন। নতুন PC-তে ইনস্টল করতে
+                  চাইলে একই লাইসেন্স কী ব্যবহার করুন (এক কি দিয়ে দুটি PC
+                  চালানো যায়); Repair দিয়ে ইনস্টল করলে আপনার ফোল্ডার
                   লিংক, কালেকশন, ফেভারিট, নোট আর সেটিংস থেকে যায়।
                 </p>
               </details>

@@ -27,6 +27,27 @@ rules_version = '2';
 //   collection can reveal the codes — that is acceptable, but never
 //   put anything sensitive in a promo doc (only code + product +
 //   discount + window).
+// - licenses (license keys, keyed by the key itself): anyone may
+//   READ ONE document by its exact key — that is how the plugin
+//   verifies a key without any admin SDK, and a key is only found
+//   when the buyer types it exactly. Listing the collection is
+//   denied for everyone except the admin, so keys cannot be
+//   enumerated. Only the admin can create or delete a license.
+//   A non-admin update is allowed ONLY for the narrow claim the
+//   license server route makes (activation bookkeeping): the only
+//   fields that may change are `activations` and `updatedAt` —
+//   `key` / `email` / `status` / `orderId` / `createdAt` are frozen
+//   — the activations array may hold at most 2 machines, may never
+//   shrink (no deleting machines), and may only grow by pure append
+//   (a new machine) or change by exactly one element (one machine's
+//   status flipping active <-> suspended for deactivate/reactivate).
+//   Trade-off, same as offers/promocodes: anyone who knows a key
+//   can read that one license doc (email + machine names inside),
+//   and can flip one machine's status — but they cannot create a
+//   key, revoke one, change its owner, or exceed 2 seats, because
+//   the rules above forbid it. Never put anything sensitive (no
+//   phone, no TrxID, no payment data) in a license doc — only key
+//   + email + orderId + status + machine names/dates.
 // - everything else: denied by default.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -64,6 +85,37 @@ service cloud.firestore {
     match /promocodes/{promoId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
+    }
+
+    match /licenses/{key} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        // Only the activation bookkeeping may change.
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['activations', 'updatedAt'])
+        // The license's identity and status are frozen for non-admins.
+        && request.resource.data.key == resource.data.key
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.orderId == resource.data.orderId
+        // At most 2 seats, and machines are never deleted.
+        && request.resource.data.activations.size() <= 2
+        && request.resource.data.activations.size()
+          >= resource.data.activations.size()
+        // Either a pure append (new machine joins) or exactly one
+        // element swapped (one machine's status flips).
+        && (
+          request.resource.data.activations.hasAll(resource.data.activations)
+          || (
+            request.resource.data.activations.toSet()
+              .difference(resource.data.activations.toSet()).size() == 1
+            && resource.data.activations.toSet()
+              .difference(request.resource.data.activations.toSet()).size() == 1
+          )
+        )
+      );
     }
 
     match /{document=**} {
