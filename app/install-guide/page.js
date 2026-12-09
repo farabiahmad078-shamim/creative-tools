@@ -4,8 +4,8 @@ import SiteFooter from "../components/SiteFooter";
 
 export const metadata = {
   description:
-    "Creative Shelf V1.0 ইনস্টলেশন গাইড — Windows-এ Premiere Pro ও After Effects-এ ইনস্টল, আপডেট, Repair ও Uninstall।",
-  title: "ইনস্টলেশন গাইড — Creative Shelf V1.0 | Creative Tools",
+    "Creative Shelf V1.1 ইনস্টলেশন গাইড — Windows-এ Premiere Pro ও After Effects-এ ইনস্টল, আপডেট, Repair ও Uninstall।",
+  title: "ইনস্টলেশন গাইড — Creative Shelf V1.1 | Creative Tools",
 };
 
 const SHA256 =
@@ -20,7 +20,7 @@ export default function InstallGuide() {
         <div className="wrap">
           <a className="back-link" href="/">← Creative Tools-এ ফিরুন</a>
           <div className="guide-head reveal">
-            <p className="kicker">Creative Shelf V1.0 · গাইড</p>
+            <p className="kicker">Creative Shelf V1.1 · গাইড</p>
             <h1>ইনস্টলেশন গাইড</h1>
             <p>
               Windows-এ Premiere Pro আর After Effects-এ Creative Shelf
@@ -42,7 +42,7 @@ export default function InstallGuide() {
               <ul>
                 <li>Windows 10 বা Windows 11</li>
                 <li>Adobe Premiere Pro বা Adobe After Effects (একটি থাকলেই চলবে, দুটো থাকলে দুটোতেই ইনস্টল হয়)</li>
-                <li>Creative-Shelf-v1.0.zip — এই সাইট থেকে ডাউনলোড করা</li>
+                <li>Creative-Shelf-v1.1.zip — এই সাইট থেকে ডাউনলোড করা</li>
               </ul>
               <p className="guide-tip">
                 <b>মনে রাখবেন:</b> ইনস্টল বা আপডেটের আগে Premiere Pro আর
@@ -56,11 +56,11 @@ export default function InstallGuide() {
               <ol className="install-steps">
                 <li>
                   <b>জিপ ডাউনলোড করুন</b> — এই সাইটের ডাউনলোড অংশে ইমেইল
-                  দিলেই Creative-Shelf-v1.0.zip ডাউনলোড শুরু হবে।
+                  দিলেই Creative-Shelf-v1.1.zip ডাউনলোড শুরু হবে।
                 </li>
                 <li>
                   <b>জিপ এক্সট্রাক্ট করুন</b> — জিপে রাইট-ক্লিক করে Extract
-                  করুন, তারপর “Creative Shelf V1.0” ফোল্ডারটি খুলুন।
+                  করুন, তারপর “Creative Shelf V1.1” ফোল্ডারটি খুলুন।
                 </li>
                 <li>
                   <b>গাইডটি পড়ুন (ঐচ্ছিক)</b> — ফোল্ডারের ভেতরে
@@ -72,7 +72,7 @@ export default function InstallGuide() {
                   Effects সম্পূর্ণ বন্ধ আছে কি না দেখে নিন।
                 </li>
                 <li>
-                  <b>Setup.exe চালান</b> — 02-Creative-Shelf-V1.0-Setup.exe
+                  <b>Setup.exe চালান</b> — 02-Creative-Shelf-V1.1-Setup.exe
                   ডাবল-ক্লিক করুন। Windows SmartScreen সতর্কতা দেখালে
                   “More info” → “Run anyway” চাপুন। ইনস্টলার সাইন করা নয়,
                   তাই Windows এভাবে সতর্ক করে — এটা স্বাভাবিক।
@@ -151,7 +151,7 @@ export default function InstallGuide() {
             <div className="panel">
               <h2>আনইনস্টল করবেন যেভাবে</h2>
               <p>
-                পুরোপুরি সরাতে চাইলে ইনস্টলারটি (02-Creative-Shelf-V1.0-Setup.exe)
+                পুরোপুরি সরাতে চাইলে ইনস্টলারটি (02-Creative-Shelf-V1.1-Setup.exe)
                 আবার চালিয়ে <b>Uninstall</b> বেছে নিন। আপনার যোগ করা
                 ফোল্ডার লিংক, কালেকশন, ফেভারিট আর নোট মুছে যাবে কি না —
                 আনইনস্টলের আগে দরকারি নোটের ফাইলটি আলাদা করে সংরক্ষণ করে
@@ -167,7 +167,7 @@ export default function InstallGuide() {
                   গাইড
                 </li>
                 <li>
-                  <code>02-Creative-Shelf-V1.0-Setup.exe</code> —
+                  <code>02-Creative-Shelf-V1.1-Setup.exe</code> —
                   ইনস্টলার (Premiere Pro + After Effects, দুই প্যানেলই)
                 </li>
                 <li>
