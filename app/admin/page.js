@@ -389,7 +389,12 @@ export default function Admin() {
   /* The WhatsApp delivery message — shared by Copy and the wa.me link. */
   function deliveryMessage(order) {
     const link = getDeliveryLink(order);
-    const lic = findLicenseForOrder(order.id);
+    /* The key travels ONLY with a confirmed order. A license exists
+       only because the order was confirmed once — but if Shamim
+       toggles it back to pending (TrxID turned out wrong), the key
+       must not ride along in a WhatsApp/email message anymore. */
+    const lic =
+      order.status === "confirmed" ? findLicenseForOrder(order.id) : null;
     return (
       `আসসালামু আলাইকুম প্রিয় ভাই/বোন,\n` +
       `Creative Tools থেকে ${order.productName || "Creative Shelf"} কেনার জন্য আন্তরিক ধন্যবাদ।\n\n` +
@@ -499,8 +504,13 @@ export default function Admin() {
   function buildEmailHtml(order) {
     /* The license key must travel with the delivery email — the
        buyer cannot activate the plugin without it. Look it up from
-       the Licenses tab state (minted at confirm time). */
-    const lic = order?.id ? findLicenseForOrder(order.id) : null;
+       the Licenses tab state (minted at confirm time). Only for a
+       confirmed order: an order toggled back to pending must never
+       carry its key in a message again. */
+    const lic =
+      order?.status === "confirmed" && order?.id
+        ? findLicenseForOrder(order.id)
+        : null;
     return buildDeliveryEmail({
       name: order.name || "ক্রেতা",
       productName: order.productName || "Creative Shelf",
@@ -1038,6 +1048,11 @@ export default function Admin() {
         key,
         email: lic.email,
         orderId: lic.orderId,
+        /* Carry the source over — a regenerated free-download key
+           must stay tagged "free-download", or the admin ফ্রি tag
+           disappears AND /api/free-license dedupe stops recognising
+           it, so the buyer could be minted a second free key. */
+        source: lic.source || "",
         status: "active",
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
@@ -1177,10 +1192,16 @@ export default function Admin() {
             productName: order.productName,
             productSlug: order.productSlug,
             downloadLink: getDeliveryLink(order),
+            /* Key only for a confirmed order (see deliveryMessage /
+               buildEmailHtml) — a pending order never carries one,
+               even if a license doc still exists from an earlier
+               confirmation that was toggled back. */
             licenseKey:
-              licenseKey ||
-              findLicenseForOrder(order.id)?.key ||
-              "",
+              order.status === "confirmed"
+                ? licenseKey ||
+                  findLicenseForOrder(order.id)?.key ||
+                  ""
+                : "",
             amountBdt: order.amountBdt,
             trxId: order.trxId,
             dateStr: formatDate(order.createdAt),

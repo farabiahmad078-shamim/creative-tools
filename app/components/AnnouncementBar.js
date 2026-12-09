@@ -4,11 +4,20 @@
 
 "use client";
 
-import { campaignIsLive } from "../../lib/products";
+import { bestLiveCampaign } from "../../lib/products";
 import OfferCountdown from "./OfferCountdown";
 
-export default function AnnouncementBar({ campaigns = [], href = "/plugins/creative-shelf" }) {
-  const live = (campaigns || []).find((c) => campaignIsLive(c));
+export default function AnnouncementBar({ campaigns = [], href = "/plugins/creative-shelf", productSlug = "" }) {
+  /* The WINNING live campaign — the same free-beats-percent pick
+     the price uses — so the bar never advertises a different offer
+     than the price on the page shows. Before this it took the
+     first live campaign, so with a percent + a free campaign both
+     live it could show the percent deal while the price said free.
+     Scoped to this page's product when productSlug is given. */
+  const live = bestLiveCampaign(
+    productSlug ? { slug: productSlug } : null,
+    campaigns
+  );
   if (!live) return null;
   const deal =
     live.type === "free"

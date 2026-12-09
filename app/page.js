@@ -6,7 +6,7 @@ import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import ProductCard from "./components/ProductCard";
 import AnnouncementBar from "./components/AnnouncementBar";
-import { BUILT_IN_PRODUCT, bnDigits, campaignIsLive, fetchCampaigns, fetchProducts } from "../lib/products";
+import { BUILT_IN_PRODUCT, bestLiveCampaign, bnDigits, campaignIsLive, fetchCampaigns, fetchProducts } from "../lib/products";
 
 export default function Home() {
   /* First paint shows the built-in Creative Shelf (same as before);
@@ -40,13 +40,18 @@ export default function Home() {
     };
   }, []);
 
+  /* The WINNING live campaign for this product (free beats
+     percent) — the same pick the card price uses, so the countdown
+     counts down to the offer the price actually shows. A plain
+     .find() here could pick a different live campaign than the
+     price when two are live at once. */
   function liveCampaignFor(slug) {
-    return campaigns.find((c) => c.productSlug === slug) || null;
+    return bestLiveCampaign({ slug }, campaigns);
   }
 
   return (
     <>
-      <AnnouncementBar campaigns={campaigns} href="/plugins/creative-shelf" />
+      <AnnouncementBar campaigns={campaigns} href="/plugins/creative-shelf" productSlug="creative-shelf" />
       <SiteHeader />
 
       <main>

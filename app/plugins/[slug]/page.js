@@ -84,7 +84,7 @@ export default function ProductDetail() {
 
   return (
     <>
-      <AnnouncementBar campaigns={campaigns} href="#download" />
+      <AnnouncementBar campaigns={campaigns} href="#download" productSlug={slug} />
       <SiteHeader />
       <main>
         {state === "loading" && (

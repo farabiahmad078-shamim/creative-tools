@@ -45,7 +45,7 @@ export default function Home() {
 
   return (
     <>
-      <AnnouncementBar campaigns={campaigns} href="#download" />
+      <AnnouncementBar campaigns={campaigns} href="#download" productSlug={BUILT_IN_PRODUCT.slug} />
       <SiteHeader />
 
       <main>
