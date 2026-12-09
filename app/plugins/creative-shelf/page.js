@@ -11,6 +11,7 @@ import {
   BUILT_IN_PRODUCT,
   bestLiveCampaign,
   fetchCampaigns,
+  fetchProductBySlug,
   getEffectivePrice,
 } from "../../../lib/products";
 
@@ -25,22 +26,29 @@ const SHA256 =
 export default function Home() {
   /* Live campaign (if any) decides the shown price — without one the
      base price ৳৪৯ stands. */
+  /* Live product from Firestore (built-in first paint, same as the
+     checkout) — an admin price change must reach this page too;
+     the old code priced everything from the built-in fallback. */
+  const [product, setProduct] = useState(BUILT_IN_PRODUCT);
   const [campaigns, setCampaigns] = useState([]);
   useEffect(() => {
     let alive = true;
     fetchCampaigns().then((list) => {
       if (alive) setCampaigns(list);
     });
+    fetchProductBySlug(BUILT_IN_PRODUCT.slug).then((p) => {
+      if (alive && p) setProduct(p);
+    });
     return () => {
       alive = false;
     };
   }, []);
-  const effective = getEffectivePrice(BUILT_IN_PRODUCT, campaigns);
+  const effective = getEffectivePrice(product, campaigns);
   const priceText = effective.priceText;
   const discounted = effective.type !== "normal";
   /* The winning live campaign (if any) — its end date drives the
      countdown below. */
-  const liveCampaign = bestLiveCampaign(BUILT_IN_PRODUCT, campaigns);
+  const liveCampaign = bestLiveCampaign(product, campaigns);
 
   return (
     <>
@@ -92,7 +100,7 @@ export default function Home() {
                     <b>{priceText}</b> — {effective.campaignTitle} চলছে!
                   </>
                 ) : (
-                  <>মাত্র ৳৪৯ — একবার কিনলেই চিরদিনের।</>
+                  <>মাত্র {priceText} — একবার কিনলেই চিরদিনের।</>
                 )}{" "}
                 অ্যাকাউন্ট বা সাবস্ক্রিপশন লাগে না।
               </p>
@@ -132,7 +140,7 @@ export default function Home() {
                   </>
                 ) : (
                   <>
-                    <b>মাত্র ৳৪৯</b> — একবারের পেমেন্ট
+                    <b>মাত্র {priceText}</b> — একবারের পেমেন্ট
                   </>
                 )}{" "}
               </p>
@@ -164,7 +172,7 @@ export default function Home() {
               <span>টি মূল ফিচার — এক শেলফে সবকিছু</span>
             </div>
             <div className="stat">
-              <b>৳৪৯</b>
+              <b>{priceText}</b>
               <span>একবারের পেমেন্ট · Creative Shelf</span>
             </div>
             <div className="stat">
@@ -485,7 +493,7 @@ export default function Home() {
                 <div className="step-num">১</div>
                 <h3>অর্ডার করুন</h3>
                 <p>
-                  bKash-এ ৳৪৯ Send Money করে নাম, মোবাইল, ইমেইল আর TrxID
+                  bKash-এ {priceText} Send Money করে নাম, মোবাইল, ইমেইল আর TrxID
                   দিন — যাচাই করে ডাউনলোড লিংক পাঠানো হবে।
                 </p>
               </div>
@@ -691,7 +699,7 @@ export default function Home() {
               <details className="reveal reveal-d1">
                 <summary>Creative Shelf-এর দাম কত?</summary>
                 <p>
-                  Creative Shelf-এর দাম মাত্র ৳৪৯ — একবারের পেমেন্ট।
+                  Creative Shelf-এর দাম মাত্র {priceText} — একবারের পেমেন্ট।
                   bKash-এ Send Money করে অর্ডার করুন, TrxID যাচাই করে
                   ডাউনলোড লিংক আর লাইসেন্স কী পাঠানো হবে। সাবস্ক্রিপশন নেই।
                 </p>

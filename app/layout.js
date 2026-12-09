@@ -3,7 +3,7 @@ import Reveal from "./components/Reveal";
 
 export const metadata = {
   description:
-    "Creative Tools — এডিটরদের জন্য প্লাগইন, প্রিসেট ও টুল। Creative Shelf মাত্র ৳৪৯ — Premiere Pro ও After Effects-এর জন্য, Windows-এ।",
+    "Creative Tools — এডিটরদের জন্য প্লাগইন, প্রিসেট ও টুল। Premiere Pro ও After Effects-এর জন্য, Windows-এ।",
   icons: { icon: "/favicon.svg" },
   title: "Creative Tools - RESOURCE FOR EDITORS",
 };

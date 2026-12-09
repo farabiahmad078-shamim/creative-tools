@@ -1,3 +1,4 @@
+import PriceText from "../components/PriceText";
 import PrintButton from "../components/PrintButton";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
@@ -31,7 +32,7 @@ export default function InstallGuide() {
             <div className="guide-actions">
               <PrintButton />
               <a className="btn" href="/plugins/creative-shelf#download">
-                Creative Shelf কিনুন — ৳৪৯
+                Creative Shelf কিনুন — <PriceText />
               </a>
             </div>
           </div>
@@ -55,7 +56,7 @@ export default function InstallGuide() {
               <h2>ইনস্টল করার ধাপ</h2>
               <ol className="install-steps">
                 <li>
-                  <b>জিপ ডাউনলোড করুন</b> — চেকআউট থেকে ৳৪৯ দিয়ে
+                  <b>জিপ ডাউনলোড করুন</b> — চেকআউট থেকে <PriceText /> দিয়ে
                   অর্ডার করুন; TrxID যাচাইয়ের পর ডাউনলোড লিংক WhatsApp-এ
                   বা ইমেইলে পাঠানো হবে — সেখান থেকে
                   Creative-Shelf-v1.1.zip ডাউনলোড করুন।
@@ -183,7 +184,7 @@ export default function InstallGuide() {
                 ব্যবহারের গাইড পড়ুন →
               </a>
               <a className="btn" href="/plugins/creative-shelf#download">
-                Creative Shelf কিনুন — ৳৪৯
+                Creative Shelf কিনুন — <PriceText />
               </a>
             </div>
           </div>

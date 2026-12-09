@@ -1,3 +1,4 @@
+import PriceText from "../components/PriceText";
 import PrintButton from "../components/PrintButton";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
@@ -300,7 +301,7 @@ export default function UserGuide() {
                 ইনস্টলেশন গাইড পড়ুন →
               </a>
               <a className="btn" href="/plugins/creative-shelf#download">
-                Creative Shelf কিনুন — ৳৪৯
+                Creative Shelf কিনুন — <PriceText />
               </a>
             </div>
           </div>

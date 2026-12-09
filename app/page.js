@@ -6,7 +6,7 @@ import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import ProductCard from "./components/ProductCard";
 import AnnouncementBar from "./components/AnnouncementBar";
-import { BUILT_IN_PRODUCT, bestLiveCampaign, bnDigits, campaignIsLive, fetchCampaigns, fetchProducts } from "../lib/products";
+import { BUILT_IN_PRODUCT, bestLiveCampaign, bnDigits, campaignIsLive, fetchCampaigns, fetchProducts, getEffectivePrice } from "../lib/products";
 
 export default function Home() {
   /* First paint shows the built-in Creative Shelf (same as before);
@@ -14,19 +14,24 @@ export default function Home() {
   const [products, setProducts] = useState([BUILT_IN_PRODUCT]);
   const [campaigns, setCampaigns] = useState([]);
   const [fresh, setFresh] = useState(false);
-  const slugsRef = useRef([BUILT_IN_PRODUCT.slug]);
+  /* Signature of the live list — slugs AND prices. A price-only
+     change in admin must re-render the cards: the old slug-only
+     check ignored it, so the homepage kept the built-in price
+     forever. An identical list still skips the update (no flash). */
+  const listSignature = (list) =>
+    list.map((p) => `${p.slug}:${p.priceBdt}:${p.priceText || ""}`).join("|");
+  const sigRef = useRef(listSignature([BUILT_IN_PRODUCT]));
 
   useEffect(() => {
     let alive = true;
     fetchProducts().then((list) => {
       if (!alive) return;
       /* Only re-render when the live list actually differs from the
-         fallback — same single Creative Shelf means no flash, and
-         Firestore cards animate in with card-in (Reveal.js only
-         observes elements present on mount). */
-      const newSlugs = list.map((p) => p.slug);
-      if (newSlugs.join("|") !== slugsRef.current.join("|")) {
-        slugsRef.current = newSlugs;
+         fallback — same list means no flash, and Firestore cards
+         animate in with card-in (Reveal.js only observes elements
+         present on mount). */
+      if (listSignature(list) !== sigRef.current) {
+        sigRef.current = listSignature(list);
         setProducts(list);
         setFresh(true);
       }
@@ -48,6 +53,16 @@ export default function Home() {
   function liveCampaignFor(slug) {
     return bestLiveCampaign({ slug }, campaigns);
   }
+
+  /* The price the stats strip and the How-it-works step show — the
+     same effective price the product card shows, so one admin price
+     change updates them too. */
+  const firstProduct = products[0] || BUILT_IN_PRODUCT;
+  const firstCampaign = liveCampaignFor(firstProduct.slug);
+  const firstEffective = getEffectivePrice(
+    firstProduct,
+    firstCampaign ? [firstCampaign] : []
+  );
 
   return (
     <>
@@ -114,7 +129,7 @@ export default function Home() {
               <span>টি প্লাগইন — Premiere Pro + After Effects</span>
             </div>
             <div className="stat">
-              <b>৳৪৯</b>
+              <b>{firstEffective.priceText}</b>
               <span>একবারের পেমেন্ট</span>
             </div>
             <div className="stat">
@@ -161,7 +176,7 @@ export default function Home() {
                 <div className="step-num">১</div>
                 <h3>চেকআউটে অর্ডার করুন</h3>
                 <p>
-                  পছন্দের প্লাগইনের পেজ থেকে চেকআউটে গিয়ে bKash-এ ৳৪৯ Send
+                  পছন্দের প্লাগইনের পেজ থেকে চেকআউটে গিয়ে bKash-এ {firstEffective.priceText} Send
                   Money করে নাম, মোবাইল, ইমেইল আর TrxID দিন — যাচাই করে
                   ডাউনলোড লিংক পাঠানো হবে।
                 </p>
