@@ -44,6 +44,13 @@
    uses Raleway Bold instead (same as the blog header). */
 @font-face {
   font-family: "Raleway";
+  src: url("/fonts/raleway-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Raleway";
   src: url("/fonts/raleway-700.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
@@ -162,6 +169,7 @@ section { scroll-margin-top: 96px; }
 .product-card.reveal.visible:hover, .hero-img.reveal.visible:hover { transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal.visible { opacity: 1; transform: none; transition: none; }
+  .checkout-skeleton .skel { animation: none; }
   .reveal.visible.reveal-d1, .reveal.visible.reveal-d2, .reveal.visible.reveal-d3, .reveal.visible.reveal-d4, .reveal.visible.reveal-d5, .reveal.visible.reveal-d6 { transition-delay: 0s; }
   .feature-card.reveal:not(.visible), .guide-card.reveal:not(.visible), .step.reveal:not(.visible) { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3); }
   .product-card.reveal:not(.visible) { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
@@ -171,6 +179,27 @@ section { scroll-margin-top: 96px; }
   .store-hero .kicker, .store-hero h1, .store-hero .lede, .store-hero .hero-cta, .store-hero .trust { animation: none; }
   .btn::after, .btn.btn-ghost::after, .btn-pulse { animation: none; }
 }
+
+/* Inline SVG icons (replaces emoji glyphs) — sized to the
+   surrounding text, so they sit on the baseline like a glyph. */
+.ui-ico { display: inline-block; width: 1em; height: 1em; vertical-align: -0.14em; flex: none; }
+
+/* ---------- checkout skeleton (first paint, before the Firestore fetch) ----------
+   Same two-column shape as the real checkout, so the page does not
+   jump when the data arrives. Shimmer only; static under
+   prefers-reduced-motion (see the media query above). */
+.checkout-skeleton { margin-top: 8px; }
+.checkout-skeleton .skel {
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: skel-shimmer 1.4s linear infinite;
+}
+@keyframes skel-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.skel-title { height: 36px; width: min(420px, 80%); margin: 0 0 12px; }
+.skel-line { height: 18px; width: min(560px, 92%); margin: 0 0 24px; }
+.checkout-skeleton .skel-card { height: 180px; margin: 0; }
+.checkout-skeleton .skel-form { height: 480px; margin: 0; }
 
 /* ---------- nav: floating glass header ---------- */
 /* Glassmorphism exactly like the portfolio header: a floating rounded
@@ -1177,8 +1206,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .admin-stat span { color: var(--muted); font-size: 14px; }
 
 /* Tabs */
-.admin-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+.admin-tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
 .admin-tabs button {
+  flex: 0 0 auto; white-space: nowrap;
   padding: 10px 20px; border-radius: 999px; cursor: pointer;
   background: transparent; color: var(--muted);
   border: 1px solid var(--border-strong); font-family: inherit;

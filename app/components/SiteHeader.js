@@ -82,7 +82,6 @@ export default function SiteHeader() {
           className="brand"
           href="/"
           aria-label="Creative Tools — Home"
-          title="অ্যাডমিন লগইন: লোগোতে ডাবল ক্লিক করুন"
           onClick={handleBrandClick}
         >
           <img

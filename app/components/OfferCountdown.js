@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from "react";
 import { bnDigits } from "../../lib/products";
+import { IconClock } from "./icons";
 
 function pad2(n) {
   return String(n).padStart(2, "0");
@@ -33,7 +34,7 @@ export default function OfferCountdown({ endsAt, className = "" }) {
       : `${bnDigits(pad2(hours))} ঘণ্টা ${bnDigits(pad2(mins))} মিনিট ${bnDigits(pad2(secs))} সেকেন্ড`;
   return (
     <span className={`offer-countdown${className ? ` ${className}` : ""}`}>
-      <span className="cd-label">⏳ শেষ হতে বাকি:</span> {units}
+      <span className="cd-label"><IconClock /> শেষ হতে বাকি:</span> {units}
     </span>
   );
 }

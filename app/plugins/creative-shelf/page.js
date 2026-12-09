@@ -1,13 +1,12 @@
 "use client";
 
-"use client";
-
 import { useEffect, useState } from "react";
 
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 import AnnouncementBar from "../../components/AnnouncementBar";
 import OfferCountdown from "../../components/OfferCountdown";
+import { IconSparkle } from "../../components/icons";
 import {
   BUILT_IN_PRODUCT,
   bestLiveCampaign,
@@ -114,7 +113,7 @@ export default function Home() {
               {discounted && (
                 <>
                   <p className="campaign-line">
-                    <span className="campaign-title">🎉 {effective.campaignTitle}</span>
+                    <span className="campaign-title"><IconSparkle /> {effective.campaignTitle}</span>
                     <span className="campaign-price">
                       <span className="price-old">{effective.originalPriceText}</span>
                       {priceText}
@@ -479,8 +478,8 @@ export default function Home() {
             <p className="kicker reveal">কীভাবে কাজ করে</p>
             <h2 className="reveal">ডাউনলোড থেকে এডিট — মিনিটেই</h2>
             <p className="section-sub reveal">
-              কেনার পর আপনার ইমেইলে ডাউনলোড লিংক আর লাইসেন্স কী
-              পাঠানো হবে — প্রথমবার প্লাগইন খুলে কী-টি বসালেই চলবে।
+              কেনার পর TrxID যাচাই করে ডাউনলোড লিংক আর লাইসেন্স কী
+              WhatsApp-এ বা ইমেইলে পাঠানো হবে — প্রথমবার প্লাগইন খুলে কী-টি বসালেই চলবে।
             </p>
             <div className="steps">
               <div className="step reveal reveal-d1">

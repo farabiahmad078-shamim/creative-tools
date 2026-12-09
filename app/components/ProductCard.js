@@ -9,6 +9,7 @@
 
 import { getEffectivePrice, isPaidProduct } from "../../lib/products";
 import OfferCountdown from "./OfferCountdown";
+import { IconSparkle } from "./icons";
 
 export default function ProductCard({ product, campaign = null, fresh = false, index = 0 }) {
   const detailHref = `/plugins/${product.slug}`;
@@ -52,9 +53,7 @@ export default function ProductCard({ product, campaign = null, fresh = false, i
             />
           )}
           <div>
-            <h3>
-              <a href={detailHref}>{product.name}</a>
-            </h3>
+            <h3>{product.name}</h3>
             <span className="product-version">
               {product.versionLine || product.version || ""}
             </span>
@@ -87,7 +86,7 @@ export default function ProductCard({ product, campaign = null, fresh = false, i
         {discounted && (
           <>
             <p className="campaign-line">
-              <span className="campaign-title">🎉 {effective.campaignTitle}</span>
+              <span className="campaign-title"><IconSparkle /> {effective.campaignTitle}</span>
               <span className="campaign-price">
                 <span className="price-old">{effective.originalPriceText}</span>
                 {priceText}

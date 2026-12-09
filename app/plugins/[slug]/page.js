@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 import AnnouncementBar from "../../components/AnnouncementBar";
+import { IconSparkle } from "../../components/icons";
 import { fetchCampaigns, fetchProductBySlug, getEffectivePrice, isPaidProduct, mapEffectiveSource, recordDownloadEmail } from "../../../lib/products";
 import { firebaseConfigured } from "../../../lib/firebase";
 
@@ -171,7 +172,7 @@ export default function ProductDetail() {
                   </div>
                   {discounted && (
                     <p className="campaign-line">
-                      <span className="campaign-title">🎉 {effective.campaignTitle}</span>
+                      <span className="campaign-title"><IconSparkle /> {effective.campaignTitle}</span>
                       <span className="campaign-price">
                         <span className="price-old">{effective.originalPriceText}</span>
                         {priceText}

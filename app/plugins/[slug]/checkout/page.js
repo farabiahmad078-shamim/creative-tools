@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 
 import SiteHeader from "../../../components/SiteHeader";
 import SiteFooter from "../../../components/SiteFooter";
+import { IconKey, IconSparkle, IconWarn } from "../../../components/icons";
 import {
   BUILT_IN_PRODUCT,
   fetchCampaigns,
@@ -373,7 +374,19 @@ export default function Checkout() {
       <main>
         <section className="section">
           <div className="wrap">
-            {state === "loading" && <p className="section-sub">লোড হচ্ছে…</p>}
+            {state === "loading" && (
+              <div className="checkout-skeleton" role="status" aria-label="লোড হচ্ছে…">
+                <div className="skel skel-title" />
+                <div className="skel skel-line" />
+                <div className="checkout-layout">
+                  <aside className="checkout-side">
+                    <div className="panel skel skel-card" />
+                    <div className="panel skel skel-card" />
+                  </aside>
+                  <div className="panel checkout-form checkout-main skel skel-form" />
+                </div>
+              </div>
+            )}
 
             {state === "missing" && (
               <>
@@ -454,7 +467,7 @@ export default function Checkout() {
                   </label>
                   {error && (
                     <p className="form-error" role="alert">
-                      ⚠ {error}
+                      <IconWarn /> {error}
                     </p>
                   )}
                   <button className="btn btn-pulse" type="submit" disabled={freeMinting}>
@@ -484,7 +497,7 @@ export default function Checkout() {
                   </p>
                   {freeKey && (
                     <div className="free-key-box">
-                      <p className="free-key-label">🔑 আপনার লাইসেন্স কী</p>
+                      <p className="free-key-label"><IconKey /> আপনার লাইসেন্স কী</p>
                       <div className="free-key-row">
                         <code className="free-key-code">{freeKey}</code>
                         <button
@@ -502,7 +515,7 @@ export default function Checkout() {
                         </p>
                       )}
                       <p className="free-key-warning" role="alert">
-                        ⚠️ এটা আপনার লাইসেন্স কী — এখনই সেভ করে রাখুন।
+                        <IconWarn /> এটা আপনার লাইসেন্স কী — এখনই সেভ করে রাখুন।
                         প্লাগইন ইনস্টল করে প্রথমবার চালু করার সময়
                         অ্যাক্টিভ করতে এই কী-টি লাগবে।
                       </p>
@@ -515,7 +528,7 @@ export default function Checkout() {
                   )}
                   {freeKeyPending && !freeEmailSaveFailed && (
                     <p className="free-key-warning" role="alert">
-                      ⚠️ লাইসেন্স কী এখনো তৈরি করা যায়নি — আপনার ইমেইল
+                      <IconWarn /> লাইসেন্স কী এখনো তৈরি করা যায়নি — আপনার ইমেইল
                       সংরক্ষণ করা হয়েছে, শামীম কী-টি পাঠিয়ে দেবেন।
                       প্লাগইন চালু করার সময় কী-টি লাগবে, তাই কী পাওয়া
                       মাত্র সেভ করে রাখুন।
@@ -523,7 +536,7 @@ export default function Checkout() {
                   )}
                   {freeKeyPending && freeEmailSaveFailed && (
                     <p className="free-key-warning" role="alert">
-                      ⚠️ লাইসেন্স কী এখনো তৈরি করা যায়নি, আর আপনার
+                      <IconWarn /> লাইসেন্স কী এখনো তৈরি করা যায়নি, আর আপনার
                       ইমেইলটিও সংরক্ষণ করা যায়নি — কী পেতে শামীমকে
                       আপনার ইমেইল ({email}) জানিয়ে মেসেজ করুন।
                       প্লাগইন চালু করার সময় কী-টি লাগবে।
@@ -573,7 +586,7 @@ export default function Checkout() {
 
                 {discounted && (
                   <p className="campaign-line">
-                    <span className="campaign-title">🎉 {effective.campaignTitle}</span>
+                    <span className="campaign-title"><IconSparkle /> {effective.campaignTitle}</span>
                     <span className="campaign-price">
                       <span className="price-old">{effective.originalPriceText}</span>
                       {priceText}
@@ -624,7 +637,7 @@ export default function Checkout() {
                         পাঠাবেন: <b>{priceText}</b>
                       </p>
                       <p className="pay-warning">
-                        ⚠ Send Money করুন — Payment বা Cash Out নয়।
+                        <IconWarn /> Send Money করুন — Payment বা Cash Out নয়।
                       </p>
                     </div>
 
@@ -785,7 +798,7 @@ export default function Checkout() {
                   </div>
                   {error && (
                     <p ref={errorRef} className="form-error" role="alert">
-                      ⚠ {error}
+                      <IconWarn /> {error}
                     </p>
                   )}
                   <button

@@ -21,6 +21,9 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
+        <noscript>
+          <style>{`.reveal{opacity:1 !important;transform:none !important;}`}</style>
+        </noscript>
         <Reveal />
         {children}
       </body>

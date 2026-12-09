@@ -6,6 +6,7 @@
 
 import { bestLiveCampaign } from "../../lib/products";
 import OfferCountdown from "./OfferCountdown";
+import { IconSparkle } from "./icons";
 
 export default function AnnouncementBar({ campaigns = [], href = "/plugins/creative-shelf", productSlug = "" }) {
   /* The WINNING live campaign — the same free-beats-percent pick
@@ -28,7 +29,7 @@ export default function AnnouncementBar({ campaigns = [], href = "/plugins/creat
   return (
     <div className="announce-bar" role="status">
       <a href={href}>
-        <span aria-hidden="true">🎉</span>{" "}
+        <IconSparkle />{" "}
         <b>{live.title || "বিশেষ অফার চলছে"}</b>
         {deal && (
           <>

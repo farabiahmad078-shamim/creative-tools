@@ -9,7 +9,7 @@ export const metadata = {
 };
 
 const SHA256 =
-  "372BC1AA1B2CC621DC4EA6B15A0D3A906077D16CB2810C5BC9C349D2C12BB635";
+  "4E1744A9BA33687DC0519D85BC31775A6980E794CCB0B2AB9AEA0699699816E2";
 
 export default function InstallGuide() {
   return (
@@ -55,8 +55,10 @@ export default function InstallGuide() {
               <h2>ইনস্টল করার ধাপ</h2>
               <ol className="install-steps">
                 <li>
-                  <b>জিপ ডাউনলোড করুন</b> — এই সাইটের ডাউনলোড অংশে ইমেইল
-                  দিলেই Creative-Shelf-v1.1.zip ডাউনলোড শুরু হবে।
+                  <b>জিপ ডাউনলোড করুন</b> — চেকআউট থেকে ৳৪৯ দিয়ে
+                  অর্ডার করুন; TrxID যাচাইয়ের পর ডাউনলোড লিংক WhatsApp-এ
+                  বা ইমেইলে পাঠানো হবে — সেখান থেকে
+                  Creative-Shelf-v1.1.zip ডাউনলোড করুন।
                 </li>
                 <li>
                   <b>জিপ এক্সট্রাক্ট করুন</b> — জিপে রাইট-ক্লিক করে Extract

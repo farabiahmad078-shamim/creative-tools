@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, Fragment } from "react";
 
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
+import { IconKey, IconSparkle } from "../components/icons";
 import { ADMIN_EMAIL, firebaseConfigured, getFirebase } from "../../lib/firebase";
 import { BUILT_IN_PRODUCT, bnDigits, formatPriceBdt, getEffectivePrice, normalise, normaliseCampaign, normalisePromo, normalisePromoCode, promoIsLive, slugify } from "../../lib/products";
 import { buildDeliveryEmail } from "../../lib/email";
@@ -2495,7 +2496,7 @@ export default function Admin() {
                                 if (lic) {
                                   return (
                                     <div style={{ fontSize: 12, marginTop: 4 }}>
-                                      🔑 <code>{lic.key}</code>{" "}
+                                      <IconKey /> <code>{lic.key}</code>{" "}
                                       <button
                                         className="copy-btn"
                                         type="button"
@@ -2891,13 +2892,16 @@ export default function Admin() {
                             এখন: <b>{eff.priceText}</b>
                           </p>
                           <p className="price-why">
-                            {eff.source === "campaign"
-                              ? `🎉 ${eff.campaignTitle} চলছে — ${
-                                  eff.type === "free"
-                                    ? "ফ্রি"
-                                    : `${eff.percent}% ছাড়`
-                                }`
-                              : "কোনো ক্যাম্পেইন চলছে না — সাধারণ দাম"}
+                            {eff.source === "campaign" ? (
+                              <>
+                                <IconSparkle /> {eff.campaignTitle} চলছে —{" "}
+                                {eff.type === "free"
+                                  ? "ফ্রি"
+                                  : `${eff.percent}% ছাড়`}
+                              </>
+                            ) : (
+                              "কোনো ক্যাম্পেইন চলছে না — সাধারণ দাম"
+                            )}
                             {livePromos.length > 0 && (
                               <>
                                 {" "}· চালু প্রোমো কোড:{" "}
