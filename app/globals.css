@@ -64,6 +64,13 @@
   font-display: swap;
 }
 @font-face {
+  font-family: "Raleway";
+  src: url("/fonts/raleway-900.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
   font-family: "TeX Gyre Adventor";
   src: url("/fonts/tex-gyre-adventor-bold.woff2") format("woff2");
   font-weight: 700;
@@ -428,9 +435,9 @@ section { scroll-margin-top: 96px; }
   align-items: center; position: relative; z-index: 1;
 }
 .store-hero-img { animation: hero-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
-.store-hero h1 {
+.hero.store-hero h1 {
   font-size: clamp(34px, 5.5vw, 54px);
-  font-weight: 800;
+  font-weight: 900;
   /* Fixed two-line break: "Edit Faster — Everything" / "in One Place."
      The <br> handles desktop; on mobile it hides and text flows. */
   max-width: 700px; text-wrap: balance;
