@@ -525,7 +525,7 @@ export default function Home() {
                   <li><b>জিপ ডাউনলোড করুন</b> — Creative-Shelf-v1.0.zip।</li>
                   <li><b>জিপ এক্সট্রাক্ট করুন</b> — “Creative Shelf v3.0.28” ফোল্ডারটি খুলুন।</li>
                   <li><b>Adobe অ্যাপ বন্ধ করুন</b> — Premiere Pro আর After Effects সম্পূর্ণ বন্ধ করুন।</li>
-                  <li><b>Setup.exe চালান</b> — 02-Creative-Shelf-v3.0.28-Setup.exe। SmartScreen এলে “More info” → “Run anyway” চাপুন।</li>
+                  <li><b>Setup.exe চালান</b> — 02-Creative-Shelf-V1.0-Setup.exe। SmartScreen এলে “More info” → “Run anyway” চাপুন।</li>
                   <li><b>Install বা Repair বেছে নিন</b> — নতুন PC-তে Install; আগে থেকে ইনস্টল থাকলে Repair (আপডেটের সঠিক পদ্ধতি)। প্রয়োজনীয় Adobe অ্যাপে টিক দিন, তারপর Continue চাপুন।</li>
                   <li><b>Adobe খুলে প্যানেল দেখুন</b> — Window &gt; Extensions &gt; Creative Shelf।</li>
                 </ol>
@@ -605,7 +605,7 @@ export default function Home() {
                 <h3>জিপের ভেতরে যা আছে</h3>
                 <ul>
                   <li>01-READ-ME-FIRST-BN.txt — বাংলায় ইনস্টল গাইড</li>
-                  <li>02-Creative-Shelf-v3.0.28-Setup.exe — ইনস্টলার</li>
+                  <li>02-Creative-Shelf-V1.0-Setup.exe — ইনস্টলার</li>
                   <li>03-SHA256.txt — ইনস্টলারের চেকসাম</li>
                 </ul>
                 <p className="hash">Installer SHA256: {SHA256}</p>

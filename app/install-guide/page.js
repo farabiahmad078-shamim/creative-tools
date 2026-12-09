@@ -72,7 +72,7 @@ export default function InstallGuide() {
                   Effects সম্পূর্ণ বন্ধ আছে কি না দেখে নিন।
                 </li>
                 <li>
-                  <b>Setup.exe চালান</b> — 02-Creative-Shelf-v3.0.28-Setup.exe
+                  <b>Setup.exe চালান</b> — 02-Creative-Shelf-V1.0-Setup.exe
                   ডাবল-ক্লিক করুন। Windows SmartScreen সতর্কতা দেখালে
                   “More info” → “Run anyway” চাপুন। ইনস্টলার সাইন করা নয়,
                   তাই Windows এভাবে সতর্ক করে — এটা স্বাভাবিক।
@@ -151,7 +151,7 @@ export default function InstallGuide() {
             <div className="panel">
               <h2>আনইনস্টল করবেন যেভাবে</h2>
               <p>
-                পুরোপুরি সরাতে চাইলে ইনস্টলারটি (02-Creative-Shelf-v3.0.28-Setup.exe)
+                পুরোপুরি সরাতে চাইলে ইনস্টলারটি (02-Creative-Shelf-V1.0-Setup.exe)
                 আবার চালিয়ে <b>Uninstall</b> বেছে নিন। আপনার যোগ করা
                 ফোল্ডার লিংক, কালেকশন, ফেভারিট আর নোট মুছে যাবে কি না —
                 আনইনস্টলের আগে দরকারি নোটের ফাইলটি আলাদা করে সংরক্ষণ করে
@@ -167,7 +167,7 @@ export default function InstallGuide() {
                   গাইড
                 </li>
                 <li>
-                  <code>02-Creative-Shelf-v3.0.28-Setup.exe</code> —
+                  <code>02-Creative-Shelf-V1.0-Setup.exe</code> —
                   ইনস্টলার (Premiere Pro + After Effects, দুই প্যানেলই)
                 </li>
                 <li>

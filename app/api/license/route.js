@@ -360,7 +360,7 @@ export async function POST(req) {
   if (!mine || mine.status !== "active") {
     return respond({ ok: false, error: "machine_not_active" }, 403);
   }
-  const fileName = `Creative-Shelf-v${version}.zip`;
+  const fileName = `Creative_Shelf_v${version}.zip`;
   const downloadUrl = `${STORE_ORIGIN}/downloads/${fileName}`;
   /* Only hand out the link when that exact build is actually
      published on the store. */
