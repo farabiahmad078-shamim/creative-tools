@@ -16,7 +16,7 @@ import {
 } from "../../../lib/products";
 
 const SHA256 =
-  "65BB578432412B9BFBBAB6BC4DA7C7726B1C7F84E42CF5BF13E1A8849CE89A41";
+  "3307A68FB21F55F5AFA5FC1BCF9B0A42A09B70BBAB13FBAC0D44DF641D5BD9B1";
 
 /* Creative Shelf is a paid product (৳৪৯, manual bKash) — there is no
    free download form on this page anymore. Buying happens at
@@ -479,8 +479,8 @@ export default function Home() {
             <p className="kicker reveal">কীভাবে কাজ করে</p>
             <h2 className="reveal">ডাউনলোড থেকে এডিট — মিনিটেই</h2>
             <p className="section-sub reveal">
-              Creative Shelf-এর জন্য অ্যাকাউন্ট বা লাইসেন্স কী লাগে না —
-              শুধু একবার ৳৪৯ পেমেন্ট।
+              কেনার পর আপনার ইমেইলে ডাউনলোড লিংক আর লাইসেন্স কী
+              পাঠানো হবে — প্রথমবার প্লাগইন খুলে কী-টি বসালেই চলবে।
             </p>
             <div className="steps">
               <div className="step reveal reveal-d1">

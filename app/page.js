@@ -147,8 +147,8 @@ export default function Home() {
             <p className="kicker reveal">কীভাবে কাজ করে</p>
             <h2 className="reveal">ডাউনলোড থেকে এডিট — মিনিটেই</h2>
             <p className="section-sub reveal">
-              প্রতিটি প্লাগইনের জন্যই একই সহজ প্রক্রিয়া — অ্যাকাউন্ট
-              বা লাইসেন্স কী লাগে না।
+              প্রতিটি প্লাগইনের জন্যই একই সহজ প্রক্রিয়া — কেনার পর
+              লাইসেন্স কী ইমেইলে পাঠানো হবে।
             </p>
             <div className="steps">
               <div className="step reveal reveal-d1">
