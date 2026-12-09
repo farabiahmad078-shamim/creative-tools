@@ -705,6 +705,15 @@ export default function Home() {
                 </p>
               </details>
               <details className="reveal reveal-d2">
+                <summary>এক লাইসেন্স কি দিয়ে কয়টি ডিভাইসে চালানো যাবে?</summary>
+                <p>
+                  এক লাইসেন্স কি দিয়ে সর্বোচ্চ ২টি ডিভাইসে Creative Shelf
+                  চালানো যাবে। যেমন — বাসার পিসি আর অফিসের পিসি। একই পিসিতে
+                  Premiere Pro ও After Effects দুটোতেই চালালেও সেটা ১টি
+                  ডিভাইস হিসেবেই ধরা হবে।
+                </p>
+              </details>
+              <details className="reveal reveal-d2">
                 <summary>Mac-এ কি চলবে?</summary>
                 <p>
                   না। Creative Shelf শুধু Windows-এর জন্য। ইনস্টলারটি
