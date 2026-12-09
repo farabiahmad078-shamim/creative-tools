@@ -169,9 +169,12 @@ section { scroll-margin-top: 96px; }
 /* Cards start with a faint shadow that deepens as they land. */
 .feature-card.reveal:not(.visible), .guide-card.reveal:not(.visible), .step.reveal:not(.visible), .cat-card.reveal:not(.visible) { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
 .product-card.reveal:not(.visible) { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
-/* After the entrance, hover lifts go back to the cards' own fast timing. */
+/* After the entrance, hover lifts go back to the cards' own fast timing.
+   (.panel + FAQ rows were missing from this list — their hover lift ran
+   on the slow 0.5s reveal transition instead of the snappy 0.35s.) */
 .feature-card.reveal.visible:hover, .guide-card.reveal.visible:hover, .step.reveal.visible:hover, .cat-card.reveal.visible:hover { transition: transform 0.35s var(--ease-lift), border-color 0.35s ease, box-shadow 0.35s ease; }
 .product-card.reveal.visible:hover, .hero-img.reveal.visible:hover { transition: transform 0.35s var(--ease-lift), border-color 0.35s ease, box-shadow 0.35s ease; }
+.panel.reveal.visible:hover, .faq-list details.reveal.visible:hover { transition: transform 0.35s var(--ease-lift), border-color 0.35s ease, box-shadow 0.35s ease; }
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal.visible { opacity: 1; transform: none; transition: none; }
   .checkout-skeleton .skel { animation: none; }
@@ -215,8 +218,13 @@ section { scroll-margin-top: 96px; }
   width: min(1400px, calc(100% - 32px));
   margin: 10px auto 0;
   background: linear-gradient(115deg, rgba(16, 13, 32, 0.78), rgba(26, 19, 52, 0.66));
-  backdrop-filter: blur(28px) saturate(1.75);
-  -webkit-backdrop-filter: blur(28px) saturate(1.75);
+  /* Blur kept small on purpose: the sticky bar re-samples its backdrop
+     on every scroll frame, and a 28px blur + saturate was the main
+     cause of the jerky scroll on PC. 16px still reads as frosted
+     glass (the bar's own gradient is fairly opaque) at a fraction
+     of the per-frame cost. */
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 23px;
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.14), 0 12px 45px rgba(0, 0, 0, 0.36);
@@ -313,29 +321,35 @@ section { scroll-margin-top: 96px; }
 }
 /* Shine sweep across the button — bright enough to read clearly
    against the vivid gradient, and frequent so the crossing is seen */
+/* Button shine sweeps across via transform (not `left`): animating
+   `left` forced layout + paint on every button, every frame, forever.
+   The band is 60% wide, so translateX(-133.4%) puts its left edge at
+   -80% of the button and +225% at +135% — the exact same path, now
+   composited. The skew stays inside the keyframes because an
+   animation overrides the base transform while it runs. */
 .btn::after {
-  content: ""; position: absolute; top: 0; left: -80%;
+  content: ""; position: absolute; top: 0; left: 0;
   width: 60%; height: 100%;
   background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75), transparent);
-  transform: skewX(-20deg); pointer-events: none;
+  transform: skewX(-20deg) translateX(-133.4%); pointer-events: none;
   animation: btn-shine 2.8s ease-in-out infinite;
 }
 @keyframes btn-shine {
-  0% { left: -80%; }
-  65% { left: 135%; }
-  100% { left: 135%; }
+  0% { transform: skewX(-20deg) translateX(-133.4%); }
+  65% { transform: skewX(-20deg) translateX(225%); }
+  100% { transform: skewX(-20deg) translateX(225%); }
 }
 /* Secondary (ghost) buttons sweep the opposite way — right → left —
    so each button pair crosses in the same 2.8s loop. The band is
    mirrored (skewX +20deg) so it leans into its travel direction. */
 .btn.btn-ghost::after {
-  transform: skewX(20deg);
+  transform: skewX(20deg) translateX(225%);
   animation: btn-shine-rev 2.8s ease-in-out infinite;
 }
 @keyframes btn-shine-rev {
-  0% { left: 135%; }
-  65% { left: -80%; }
-  100% { left: -80%; }
+  0% { transform: skewX(20deg) translateX(225%); }
+  65% { transform: skewX(20deg) translateX(-133.4%); }
+  100% { transform: skewX(20deg) translateX(-133.4%); }
 }
 .btn:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 10px 32px rgba(124, 58, 237, 0.6), 0 0 28px rgba(117, 241, 202, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
 .btn:active { transform: translateY(0) scale(0.98); }
@@ -377,7 +391,11 @@ section { scroll-margin-top: 96px; }
    Orbs sit behind the text (z-index 0) and fade to transparent,
    so contrast stays high. */
 .hero-fx { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.hero-fx .fx-orb { position: absolute; display: block; border-radius: 50%; filter: blur(64px); will-change: transform; }
+/* No filter blur on the orbs: their radial-gradient backgrounds already
+   fade to transparent, so the 64px blur was redundant — and it forced
+   the browser to re-rasterize three large layers on every frame of
+   their infinite drift animations. Look unchanged, per-frame cost gone. */
+.hero-fx .fx-orb { position: absolute; display: block; border-radius: 50%; will-change: transform; }
 .fx-a {
   width: 560px; height: 560px; right: -160px; top: -200px;
   background: radial-gradient(circle, rgba(123, 92, 240, 0.34), rgba(123, 92, 240, 0) 68%);
@@ -1161,8 +1179,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   from { opacity: 0; transform: translateY(16px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+/* Fill `backwards`, NOT `both`: with `both`, the `to` keyframe kept
+   applying forever after the entrance, and a CSS animation beats
+   every normal rule — including :hover — so the homepage product
+   card could never lift on hover. `backwards` still hides the card
+   during the stagger delay, then releases it to its natural styles
+   so hover works. */
 .product-card.card-in {
-  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* ---------- admin panel (/admin) ---------- */
@@ -1620,12 +1644,13 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 /* ---------- premium card hover (resume-card style) ----------
    One place for every public-card hover: lift + gradient hairline +
    diagonal light sweep, in the violet → blue → cyan family. Gated
-   behind (hover: hover) so touch devices never get a stuck lifted
-   state from a tap — on touch there is simply no hover at all.
+   behind (hover: hover) OR (pointer: fine): touchscreen laptops
+   often report hover:none even with a mouse attached, which used to
+   kill the whole block while buttons (un-gated) still lifted.
    Checkout cards are deliberately left out: paying stays calm.
    The hero, header and admin panel are untouched. Transform/opacity
    only; the sweep is a translucent band that never washes the text. */
-@media (hover: hover) {
+@media (hover: hover), (pointer: fine) {
   .product-card:hover { transform: translateY(-6px); border-color: rgba(139, 92, 246, 0.7); box-shadow: 0 26px 56px rgba(0, 0, 0, 0.5), 0 0 48px rgba(124, 58, 237, 0.28), 0 0 24px rgba(34, 211, 238, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.09); }
   .feature-card:hover { transform: translateY(-5px); border-color: rgba(123, 92, 240, 0.55); box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45), 0 0 36px rgba(123, 92, 240, 0.16), 0 0 24px rgba(117, 241, 202, 0.06); }
   .guide-card:hover { transform: translateY(-4px); border-color: rgba(123, 92, 240, 0.55); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4), 0 0 32px rgba(123, 92, 240, 0.14); }
@@ -1664,6 +1689,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   }
 }
 
+/* Pressed feedback for touch + mouse: a subtle press so a tap also
+   answers. This sits OUTSIDE the hover gate on purpose — touch
+   devices get it too — and :active only lives while pressed, so it
+   can never stick after the tap ends. Fast 0.12s in, normal 0.35s
+   release via the cards' own transition. */
+.product-card:active, .feature-card:active, .guide-card:active,
+.step:active, .cat-card:active, .panel:active, .stat:active,
+.faq-list details:active { transform: translateY(-1px) scale(0.99); transition: transform 0.12s ease; }
+
 /* Reduced motion: no lift, no sweep, no zoom — cards stay put.
    (The earlier reduced-motion block handles the scroll reveal;
    this one covers the hover language, which lives later in the
@@ -1674,6 +1708,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .product-card:hover, .feature-card:hover, .guide-card:hover,
   .step:hover, .cat-card:hover, .panel:hover, .stat:hover,
   .faq-list details:hover { transform: none; }
+  .product-card:active, .feature-card:active, .guide-card:active,
+  .step:active, .cat-card:active, .panel:active, .stat:active,
+  .faq-list details:active { transform: none; }
   .product-card:hover::after, .feature-card:hover::after,
   .guide-card:hover::after, .step:hover::after,
   .cat-card:hover::after, .panel:hover::after,
