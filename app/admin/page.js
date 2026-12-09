@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, Fragment } from "react";
 
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
-import { IconKey, IconSparkle } from "../components/icons";
+import { IconEye, IconEyeOff, IconKey, IconSparkle } from "../components/icons";
 import { ADMIN_EMAIL, firebaseConfigured, getFirebase } from "../../lib/firebase";
 import { BUILT_IN_PRODUCT, bnDigits, formatPriceBdt, getEffectivePrice, normalise, normaliseCampaign, normalisePromo, normalisePromoCode, promoIsLive, slugify } from "../../lib/products";
 import { buildDeliveryEmail } from "../../lib/email";
@@ -195,6 +195,7 @@ export default function Admin() {
   const [status, setStatus] = useState("checking"); // checking | no-config | login | ready
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPass, setLoginPass] = useState("");
+  const [showLoginPass, setShowLoginPass] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [userEmail, setUserEmail] = useState("");
   const [tab, setTab] = useState("emails");
@@ -1937,19 +1938,28 @@ export default function Admin() {
                     type="email"
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="shamim.visuals.bd@gmail.com"
-                    autoComplete="email"
+                    autoComplete="off"
                   />
                 </label>
                 <label className="field">
                   <span>পাসওয়ার্ড</span>
-                  <input
-                    type="password"
-                    value={loginPass}
-                    onChange={(e) => setLoginPass(e.target.value)}
-                    placeholder="আপনার Firebase পাসওয়ার্ড"
-                    autoComplete="current-password"
-                  />
+                  <span className="field-with-eye">
+                    <input
+                      type={showLoginPass ? "text" : "password"}
+                      value={loginPass}
+                      onChange={(e) => setLoginPass(e.target.value)}
+                      autoComplete="off"
+                    />
+                    <button
+                      type="button"
+                      className="field-eye"
+                      onClick={() => setShowLoginPass((v) => !v)}
+                      aria-label={showLoginPass ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখুন"}
+                      aria-pressed={showLoginPass}
+                    >
+                      {showLoginPass ? <IconEyeOff /> : <IconEye />}
+                    </button>
+                  </span>
                 </label>
                 {loginError && <p className="form-error">{loginError}</p>}
                 <button className="btn" type="submit" style={{ marginTop: 16 }}>
