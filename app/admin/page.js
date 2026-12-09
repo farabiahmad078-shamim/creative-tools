@@ -574,7 +574,7 @@ export default function Admin() {
         <p class="sub">Invoice No: ${invoiceNumber(order)} · Date: ${date}</p>
         <div class="row">
           <div class="box"><b>Billed To</b>${name}<br>${email}<br>${phone}</div>
-          <div class="box"><b>From</b>Creative Tools<br>shamimahmad.assdi@gmail.com<br>+880 1843-584662</div>
+          <div class="box"><b>From</b>Creative Tools<br>shamim.visuals.bd@gmail.com<br>+880 1843-584662</div>
         </div>
         <table><tr><th>Description</th><th class="num">Qty</th><th class="num">Amount</th></tr>
         <tr><td>${product}</td><td class="num">1</td><td class="num">${amount}</td></tr>
@@ -621,7 +621,7 @@ export default function Admin() {
       `<div style="font-size:14px;color:#666666;margin:0 0 20px;">Invoice No: ${invoiceNumber(order)} · Date: ${date}</div>` +
       `<table style="width:100%;border-collapse:collapse;margin-bottom:20px;"><tr>` +
       `<td style="width:50%;vertical-align:top;padding-right:8px;"><div style="background:#f7f7fa;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.8;"><b style="display:block;font-size:12px;color:#666666;">Billed To</b>${name}<br>${email}<br>${phone}</div></td>` +
-      `<td style="width:50%;vertical-align:top;padding-left:8px;"><div style="background:#f7f7fa;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.8;"><b style="display:block;font-size:12px;color:#666666;">From</b>Creative Tools<br>shamimahmad.assdi@gmail.com<br>+880 1843-584662</div></td>` +
+      `<td style="width:50%;vertical-align:top;padding-left:8px;"><div style="background:#f7f7fa;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.8;"><b style="display:block;font-size:12px;color:#666666;">From</b>Creative Tools<br>shamim.visuals.bd@gmail.com<br>+880 1843-584662</div></td>` +
       `</tr></table>` +
       `<table style="width:100%;border-collapse:collapse;font-size:15px;margin-bottom:20px;"><tr><th style="padding:12px;border-bottom:1px solid #eeeeee;background:#f7f7fa;text-align:left;">Description</th><th style="padding:12px;border-bottom:1px solid #eeeeee;background:#f7f7fa;text-align:right;">Qty</th><th style="padding:12px;border-bottom:1px solid #eeeeee;background:#f7f7fa;text-align:right;">Amount</th></tr>` +
       `<tr><td style="padding:12px;border-bottom:1px solid #eeeeee;">${product}</td><td style="padding:12px;border-bottom:1px solid #eeeeee;text-align:right;">1</td><td style="padding:12px;border-bottom:1px solid #eeeeee;text-align:right;">${amount}</td></tr>` +
