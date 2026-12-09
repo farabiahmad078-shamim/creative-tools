@@ -172,9 +172,9 @@ section { scroll-margin-top: 96px; }
 /* After the entrance, hover lifts go back to the cards' own fast timing.
    (.panel + FAQ rows were missing from this list — their hover lift ran
    on the slow 0.5s reveal transition instead of the snappy 0.35s.) */
-.feature-card.reveal.visible:hover, .guide-card.reveal.visible:hover, .step.reveal.visible:hover, .cat-card.reveal.visible:hover { transition: transform 0.35s var(--ease-lift), border-color 0.35s ease, box-shadow 0.35s ease; }
-.product-card.reveal.visible:hover, .hero-img.reveal.visible:hover { transition: transform 0.35s var(--ease-lift), border-color 0.35s ease, box-shadow 0.35s ease; }
-.panel.reveal.visible:hover, .faq-list details.reveal.visible:hover { transition: transform 0.35s var(--ease-lift), border-color 0.35s ease, box-shadow 0.35s ease; }
+.feature-card.reveal.visible:hover, .guide-card.reveal.visible:hover, .step.reveal.visible:hover, .cat-card.reveal.visible:hover { transition: transform 0.35s var(--ease-lift); }
+.product-card.reveal.visible:hover, .hero-img.reveal.visible:hover { transition: transform 0.35s var(--ease-lift); }
+.panel.reveal.visible:hover, .faq-list details.reveal.visible:hover { transition: transform 0.35s var(--ease-lift); }
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal.visible { opacity: 1; transform: none; transition: none; }
   .checkout-skeleton .skel { animation: none; }
@@ -218,13 +218,13 @@ section { scroll-margin-top: 96px; }
   width: min(1400px, calc(100% - 32px));
   margin: 10px auto 0;
   background: linear-gradient(115deg, rgba(16, 13, 32, 0.78), rgba(26, 19, 52, 0.66));
-  /* Blur kept small on purpose: the sticky bar re-samples its backdrop
-     on every scroll frame, and a 28px blur + saturate was the main
-     cause of the jerky scroll on PC. 16px still reads as frosted
-     glass (the bar's own gradient is fairly opaque) at a fraction
-     of the per-frame cost. */
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  /* NO backdrop-filter here on purpose: the sticky bar re-samples its
+     backdrop on EVERY scroll frame, and even a 16px blur was the
+     biggest single per-frame cost on PC — the scroll still lagged
+     after the radius was halved (28px -> 16px). The bar's own
+     gradient is fairly opaque, so the frosted look survives without
+     the blur; light theme compensates with a more opaque gradient
+     (see [data-theme="light"] .nav below). */
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 23px;
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.14), 0 12px 45px rgba(0, 0, 0, 0.36);
@@ -316,7 +316,7 @@ section { scroll-margin-top: 96px; }
   background: var(--grad);
   color: #fff; font-family: "TeX Gyre Adventor", "Liberation Sans", "UN Bangla", sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.01em; text-decoration: none;
   border: 1px solid rgba(255, 255, 255, 0.22); cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  transition: transform 0.18s ease;
   box-shadow: 0 4px 20px rgba(47, 165, 238, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 /* Shine sweep across the button — bright enough to read clearly
@@ -354,12 +354,11 @@ section { scroll-margin-top: 96px; }
 .btn:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 10px 32px rgba(124, 58, 237, 0.6), 0 0 28px rgba(117, 241, 202, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
 .btn:active { transform: translateY(0) scale(0.98); }
 .btn:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
-/* Main download buttons: gentle glow pulse so the eye lands on them */
-.btn-pulse { animation: btn-glow 2.8s ease-in-out infinite; }
-@keyframes btn-glow {
-  0%, 100% { box-shadow: 0 4px 20px rgba(47, 165, 238, 0.3), 0 0 0 rgba(124, 58, 237, 0), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
-  50% { box-shadow: 0 4px 20px rgba(47, 165, 238, 0.3), 0 0 26px rgba(124, 58, 237, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
-}
+/* Main download buttons: a static glow so the eye lands on them.
+   (Was an infinite box-shadow pulse — a box-shadow keyframe animation
+   repaints the button every frame forever, on every download button.
+   Static glow keeps the look at zero per-frame cost.) */
+.btn-pulse { box-shadow: 0 4px 20px rgba(47, 165, 238, 0.3), 0 0 26px rgba(124, 58, 237, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
 /* Download arrow slides down on hover */
 .btn-arrow { display: inline-block; transition: transform 0.2s ease; }
 .btn:hover .btn-arrow { transform: translateY(2px); }
@@ -472,7 +471,7 @@ section { scroll-margin-top: 96px; }
   border: 1px solid rgba(139, 92, 246, 0.28);
   border-radius: var(--radius); overflow: hidden;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  transition: transform 0.35s var(--ease-lift), border-color 0.35s ease, box-shadow 0.35s ease;
+  transition: transform 0.35s var(--ease-lift);
 }
 /* Gradient hairline that sweeps in across the card's top edge on hover.
    (Hover state lives in the consolidated @media (hover: hover) block
@@ -547,7 +546,7 @@ section { scroll-margin-top: 96px; }
   border-radius: var(--radius); padding: 26px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
   text-decoration: none;
-  transition: transform 0.35s var(--ease-lift), border-color 0.35s ease, box-shadow 0.35s ease;
+  transition: transform 0.35s var(--ease-lift);
 }
 .cat-card::before {
   content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 2px;
@@ -604,12 +603,9 @@ section { scroll-margin-top: 96px; }
   background-image: var(--grad);
   background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  /* Slow, subtle gradient pan — the headline stays alive without shouting. */
-  animation: grad-pan 8s ease-in-out infinite alternate;
-}
-@keyframes grad-pan {
-  from { background-position: 0% 50%; }
-  to { background-position: 100% 50%; }
+  /* Gradient stays static on purpose: the old grad-pan animation moved
+     background-position, which repaints the whole headline every frame
+     forever. The gradient itself is unchanged. */
 }
 .lede { color: var(--muted); font-size: 17px; font-weight: 300; margin: 0 0 28px; max-width: 52ch; }
 .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -621,7 +617,7 @@ section { scroll-margin-top: 96px; }
 .hero-product img { border-radius: 12px; filter: drop-shadow(0 8px 20px rgba(123, 92, 240, 0.4)); flex-shrink: 0; }
 .hero-product b { display: block; font-size: 17px; letter-spacing: -0.01em; }
 .hero-product span { display: block; color: var(--muted); font-size: 13px; }
-.hero-img { margin: 0; border: 1px solid rgba(123, 92, 240, 0.35); border-radius: var(--radius); overflow: hidden; background: var(--bg-2); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 60px rgba(123, 92, 240, 0.12); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.hero-img { margin: 0; border: 1px solid rgba(123, 92, 240, 0.35); border-radius: var(--radius); overflow: hidden; background: var(--bg-2); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 60px rgba(123, 92, 240, 0.12); transition: transform 0.3s ease; }
 .hero-img:hover { transform: translateY(-4px); box-shadow: 0 36px 90px rgba(0, 0, 0, 0.6), 0 0 70px rgba(117, 241, 202, 0.12); }
 .hero-img img { display: block; width: 100%; height: auto; }
 .hero-img figcaption { padding: 12px 16px; font-size: 13px; color: var(--muted); background: var(--surface); border-top: 1px solid var(--border); }
@@ -635,7 +631,7 @@ section { scroll-margin-top: 96px; }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  transition: transform 0.35s var(--ease-lift), border-color 0.35s ease, box-shadow 0.35s ease;
+  transition: transform 0.35s var(--ease-lift);
 }
 .stat:first-child {
   background: linear-gradient(135deg, #8B5CF6, #22D3EE);
@@ -688,7 +684,7 @@ section { scroll-margin-top: 96px; }
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); overflow: hidden;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-  transition: transform 0.35s var(--ease-lift), border-color 0.35s ease, box-shadow 0.35s ease;
+  transition: transform 0.35s var(--ease-lift);
 }
 .feature-img { aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--border); }
 .feature-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s var(--ease-lift); }
@@ -735,7 +731,7 @@ section { scroll-margin-top: 96px; }
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px;
   overflow: hidden;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-  transition: transform 0.35s var(--ease-lift), border-color 0.35s ease, box-shadow 0.35s ease;
+  transition: transform 0.35s var(--ease-lift);
 }
 .step-num {
   width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
@@ -747,7 +743,7 @@ section { scroll-margin-top: 96px; }
 
 /* ---------- detail ---------- */
 .detail { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; }
-.panel { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3); transition: transform 0.35s var(--ease-lift), border-color 0.35s ease, box-shadow 0.35s ease; }
+.panel { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3); transition: transform 0.35s var(--ease-lift); }
 .panel h3 { margin: 0 0 12px; font-size: 18px; font-weight: 800; }
 .panel ul { margin: 0; padding-left: 20px; color: var(--muted); }
 .panel li { margin-bottom: 8px; }
@@ -878,7 +874,7 @@ section { scroll-margin-top: 96px; }
 
 /* ---------- FAQ ---------- */
 .faq-list { display: grid; gap: 12px; max-width: 780px; }
-.faq-list details { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; transition: transform 0.35s var(--ease-lift), border-color 0.35s ease, box-shadow 0.35s ease; }
+.faq-list details { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; transition: transform 0.35s var(--ease-lift); }
 .faq-list details[open] { border-color: rgba(123, 92, 240, 0.55); }
 .faq-list summary { cursor: pointer; font-weight: 700; font-size: 16px; }
 .faq-list p { color: var(--muted); margin: 10px 0 0; }
@@ -1073,7 +1069,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   border-radius: var(--radius); padding: 26px;
   overflow: hidden;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-  transition: transform 0.35s var(--ease-lift), border-color 0.35s ease, box-shadow 0.35s ease;
+  transition: transform 0.35s var(--ease-lift);
 }
 .guide-card h3 { margin: 0 0 12px; font-size: 20px; font-weight: 400; }
 .guide-card ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
@@ -1414,7 +1410,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
    as translucent glass, never white; scrolled it firms up to ~0.85
    lavender so dark text stays readable over dark content. Never white. */
 [data-theme="light"] .nav {
-  background: linear-gradient(115deg, rgba(226, 216, 250, 0.32), rgba(236, 230, 252, 0.22));
+  /* Opaque on purpose: with no backdrop-filter (scroll performance),
+     the light bar needs a solid lavender gradient to keep its frosted
+     look — the old 0.32/0.22 gradient was nearly transparent without
+     the blur behind it. Scrolled state is already 0.86/0.82. */
+  background: linear-gradient(115deg, rgba(238, 233, 252, 0.88), rgba(243, 239, 253, 0.82));
   border-color: rgba(124, 58, 237, 0.28);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.55), 0 12px 40px rgba(15, 15, 30, 0.12);
 }
@@ -1649,7 +1649,16 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
    kill the whole block while buttons (un-gated) still lifted.
    Checkout cards are deliberately left out: paying stays calm.
    The hero, header and admin panel are untouched. Transform/opacity
-   only; the sweep is a translucent band that never washes the text. */
+   only; the sweep is a translucent band that never washes the text.
+   HARD RULE (scroll performance, Dec 2026): card/button/hero
+   transitions are transform-ONLY — never box-shadow, border-color
+   or filter. When the mouse stays still and the page scrolls, cards
+   slide under the cursor and :hover flickers on/off; a shadow or
+   filter transition then repaints the whole card for 0.35s per pass,
+   which is what made scrolling lag. The hover shadow/border still
+   change — they just apply instantly (one paint) while the lift
+   animates. The sticky header has NO backdrop-filter for the same
+   reason: it re-sampled its backdrop on every scroll frame. */
 @media (hover: hover), (pointer: fine) {
   .product-card:hover { transform: translateY(-6px); border-color: rgba(139, 92, 246, 0.7); box-shadow: 0 26px 56px rgba(0, 0, 0, 0.5), 0 0 48px rgba(124, 58, 237, 0.28), 0 0 24px rgba(34, 211, 238, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.09); }
   .feature-card:hover { transform: translateY(-5px); border-color: rgba(123, 92, 240, 0.55); box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45), 0 0 36px rgba(123, 92, 240, 0.16), 0 0 24px rgba(117, 241, 202, 0.06); }
