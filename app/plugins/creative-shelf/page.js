@@ -55,7 +55,7 @@ export default function Home() {
               <a className="back-link" href="/#plugins">← সব প্লাগইন</a>
               <span className="pill">
                 <b>{discounted ? effective.campaignTitle : "নতুন"}</b> — Creative
-                Shelf V1.1 ·{" "}
+                Shelf ·{" "}
                 {discounted ? (
                   <>
                     <span className="price-old">{effective.originalPriceText}</span>
@@ -74,7 +74,7 @@ export default function Home() {
                 />
                 <div>
                   <b>Creative Shelf</b>
-                  <span>V1.1 · Premiere Pro + After Effects</span>
+                  <span>Premiere Pro + After Effects</span>
                 </div>
               </div>
               <h1>
@@ -135,7 +135,6 @@ export default function Home() {
                     <b>মাত্র ৳৪৯</b> — একবারের পেমেন্ট
                   </>
                 )}{" "}
-                · Creative Shelf V1.1
               </p>
             </div>
 
@@ -166,7 +165,7 @@ export default function Home() {
             </div>
             <div className="stat">
               <b>৳৪৯</b>
-              <span>একবারের পেমেন্ট · Creative Shelf V1.1</span>
+              <span>একবারের পেমেন্ট · Creative Shelf</span>
             </div>
             <div className="stat">
               <b>Windows</b>
@@ -572,7 +571,7 @@ export default function Home() {
                   <h3 style={{ margin: 0 }}>সংক্ষেপে</h3>
                 </div>
                 <p>
-                  Creative Shelf V1.1 হলো Premiere Pro (
+                  Creative Shelf হলো Premiere Pro (
                   <code>com.shamim.codex.sfxshelf</code>) আর After Effects (
                   <code>com.shamim.codex.creativeshelf</code>)-এর জন্য একটি CEP
                   এক্সটেনশন প্যানেল। একটাই ইনস্টলারে দুই প্যানেলই ইনস্টল হয়।
@@ -629,7 +628,7 @@ export default function Home() {
                     `কিনুন — ${priceText}`
                   )}
                 </p>
-                <h2>Creative Shelf V1.1 নিন</h2>
+                <h2>Creative Shelf নিন</h2>
                 <p>
                   Windows-এর জন্য — Premiere Pro + After Effects। জিপের
                   ভেতরে ইনস্টলার, বাংলায় ইনস্টল গাইড আর চেকসাম ফাইল আছে।
@@ -692,7 +691,7 @@ export default function Home() {
               <details className="reveal reveal-d1">
                 <summary>Creative Shelf-এর দাম কত?</summary>
                 <p>
-                  Creative Shelf V1.1-এর দাম মাত্র ৳৪৯ — একবারের পেমেন্ট।
+                  Creative Shelf-এর দাম মাত্র ৳৪৯ — একবারের পেমেন্ট।
                   bKash-এ Send Money করে অর্ডার করুন, TrxID যাচাই করে
                   ডাউনলোড লিংক আর লাইসেন্স কী পাঠানো হবে। সাবস্ক্রিপশন নেই।
                 </p>
@@ -700,7 +699,7 @@ export default function Home() {
               <details className="reveal reveal-d2">
                 <summary>Mac-এ কি চলবে?</summary>
                 <p>
-                  না। Creative Shelf V1.1 শুধু Windows-এর জন্য। ইনস্টলারটি
+                  না। Creative Shelf শুধু Windows-এর জন্য। ইনস্টলারটি
                   Windows .exe, macOS সংস্করণ এখনো নেই।
                 </p>
               </details>
@@ -712,21 +711,10 @@ export default function Home() {
                 </p>
               </details>
               <details className="reveal reveal-d4">
-                <summary>পরবর্তীতে কি আপডেট আসবে?</summary>
-                <p>
-                  হ্যাঁ। নতুন আপডেট এলে প্লাগইনের উপরেই গ্লো করা
-                  “Update available” বোতাম দেখা যাবে — ক্লিক করে ডাউনলোড
-                  করে Repair দিয়ে ইনস্টল করুন। নতুন PC-তে ইনস্টল করতে
-                  চাইলে একই লাইসেন্স কী ব্যবহার করুন (এক কি দিয়ে দুটি PC
-                  চালানো যায়); Repair দিয়ে ইনস্টল করলে আপনার ফোল্ডার
-                  লিংক, কালেকশন, ফেভারিট, নোট আর সেটিংস থেকে যায়।
-                </p>
-              </details>
-              <details className="reveal reveal-d5">
                 <summary>অ্যাকাউন্ট কি লাগবে?</summary>
                 <p>না। প্লাগইনটির নিজের কোনো অ্যাকাউন্ট লাগে না।</p>
               </details>
-              <details className="reveal reveal-d6">
+              <details className="reveal reveal-d5">
                 <summary>Adobe-তে প্যানেলটি না দেখালে কী করব?</summary>
                 <p>
                   ইনস্টলের সময় দুটি Adobe অ্যাপই পুরোপুরি বন্ধ ছিল কি না

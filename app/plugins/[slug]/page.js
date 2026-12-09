@@ -128,8 +128,7 @@ export default function ProductDetail() {
                 <div>
                   <a className="back-link" href="/#plugins">← সব প্লাগইন</a>
                   <span className="pill">
-                    <b>{discounted ? effective.campaignTitle : product.badge || priceText || "নতুন"}</b> — {product.name}{" "}
-                    {product.version || ""}
+                    <b>{discounted ? effective.campaignTitle : product.badge || priceText || "নতুন"}</b> — {product.name}
                     {discounted && (
                       <>
                         {" "}·{" "}
@@ -144,7 +143,7 @@ export default function ProductDetail() {
                     )}
                     <div>
                       <b>{product.name}</b>
-                      <span>{product.versionLine || product.version || ""}</span>
+                      <span>{String(product.versionLine || product.version || "").replace(/^[Vv]?\d[\d.]*\s*·\s*/, "")}</span>
                     </div>
                   </div>
                   <h1>{product.tagline || product.name}</h1>
@@ -233,7 +232,7 @@ export default function ProductDetail() {
                         : "ডাউনলোড"}
                     </p>
                     <h2>
-                      {product.name} {product.version || ""} নিন
+                      {product.name} নিন
                     </h2>
                     <p>{product.description || ""}</p>
                     {paid ? (

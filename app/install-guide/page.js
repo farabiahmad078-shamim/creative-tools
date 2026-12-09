@@ -4,8 +4,8 @@ import SiteFooter from "../components/SiteFooter";
 
 export const metadata = {
   description:
-    "Creative Shelf V1.1 ইনস্টলেশন গাইড — Windows-এ Premiere Pro ও After Effects-এ ইনস্টল, আপডেট, Repair ও Uninstall।",
-  title: "ইনস্টলেশন গাইড — Creative Shelf V1.1 | Creative Tools",
+    "Creative Shelf ইনস্টলেশন গাইড — Windows-এ Premiere Pro ও After Effects-এ ইনস্টল, আপডেট, Repair ও Uninstall।",
+  title: "ইনস্টলেশন গাইড — Creative Shelf | Creative Tools",
 };
 
 const SHA256 =
@@ -20,7 +20,7 @@ export default function InstallGuide() {
         <div className="wrap">
           <a className="back-link" href="/">← Creative Tools-এ ফিরুন</a>
           <div className="guide-head reveal">
-            <p className="kicker">Creative Shelf V1.1 · গাইড</p>
+            <p className="kicker">Creative Shelf · গাইড</p>
             <h1>ইনস্টলেশন গাইড</h1>
             <p>
               Windows-এ Premiere Pro আর After Effects-এ Creative Shelf

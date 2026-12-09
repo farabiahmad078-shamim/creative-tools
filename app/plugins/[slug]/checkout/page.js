@@ -379,11 +379,9 @@ export default function Checkout() {
                 <div className="skel skel-title" />
                 <div className="skel skel-line" />
                 <div className="checkout-layout">
-                  <aside className="checkout-side">
-                    <div className="panel skel skel-card" />
-                    <div className="panel skel skel-card" />
-                  </aside>
+                  <div className="panel skel skel-card" />
                   <div className="panel checkout-form checkout-main skel skel-form" />
+                  <div className="panel skel skel-card" />
                 </div>
               </div>
             )}
@@ -426,7 +424,7 @@ export default function Checkout() {
                 </a>
                 <p className="kicker">{effective.campaignTitle || "ফ্রি অফার"}</p>
                 <h2>
-                  {product.name} {product.version || ""} — ফ্রি!
+                  {product.name} — ফ্রি!
                 </h2>
                 <p className="section-sub">
                   {discounted ? (
@@ -570,7 +568,7 @@ export default function Checkout() {
                 </a>
                 <p className="kicker">অর্ডার করুন</p>
                 <h2>
-                  {product.name} {product.version || ""} —{" "}
+                  {product.name} —{" "}
                   {discounted ? (
                     <>
                       <span className="price-old">{effective.originalPriceText}</span>{" "}
@@ -613,14 +611,14 @@ export default function Checkout() {
                   </p>
                 )}
 
-                {/* Two-column checkout: form left, payment + summary
-                    right on desktop. The sidebar comes first in the DOM
-                    so on mobile the bKash number is seen before the
-                    form. The pay card and promo box never carry .reveal
-                    (the void bug) — same as before. */}
+                {/* Checkout order — one column, same in the DOM and on
+                    screen (mobile and desktop): 1 · bKash pay card
+                    (+ promo box when a code is live), 2 · order form,
+                    3 · order summary at the very bottom. The pay card
+                    and promo box never carry .reveal (the void bug) —
+                    same as before. */}
                 <div className="checkout-layout">
-                  <aside className="checkout-side">
-                    {/* 1 — PAYMENT CARD */}
+                  {/* 1 — PAYMENT CARD */}
                     <div className="panel pay-card">
                       <p className="pay-label">১ · bKash (Personal) — টাকা পাঠান</p>
                       <div className="pay-number-row">
@@ -638,53 +636,6 @@ export default function Checkout() {
                       </p>
                       <p className="pay-warning">
                         <IconWarn /> Send Money করুন — Payment বা Cash Out নয়।
-                      </p>
-                    </div>
-
-                    {/* ORDER SUMMARY */}
-                    <div className="panel checkout-summary">
-                      <h3>অর্ডারের বিবরণ</h3>
-                      <div className="summary-row">
-                        <span>প্রোডাক্ট</span>
-                        <b>
-                          {product.name} {product.version || ""}
-                        </b>
-                      </div>
-                      <div className="summary-row">
-                        <span>মূল্য</span>
-                        <span>
-                          {discounted ? (
-                            <>
-                              <span className="price-old">
-                                {effective.originalPriceText}
-                              </span>{" "}
-                              {priceText}
-                            </>
-                          ) : (
-                            priceText
-                          )}
-                        </span>
-                      </div>
-                      {discounted && (
-                        <div className="summary-row">
-                          <span>ছাড়</span>
-                          <b className="summary-discount">
-                            {effective.type === "free"
-                              ? "সম্পূর্ণ ফ্রি!"
-                              : `${effective.percent}% ছাড়`}
-                            {effective.campaignTitle
-                              ? ` · ${effective.campaignTitle}`
-                              : ""}
-                          </b>
-                        </div>
-                      )}
-                      <div className="summary-row summary-total">
-                        <span>মোট</span>
-                        <b>{priceText}</b>
-                      </div>
-                      <p className="fineprint">
-                        একবারের পেমেন্ট — কোনো সাবস্ক্রিপশন নেই। লাইসেন্স
-                        কী ইমেইলে/WhatsApp-এ পাঠানো হবে।
                       </p>
                     </div>
 
@@ -730,7 +681,6 @@ export default function Checkout() {
                         {promoMsg && <p className="offer-note">{promoMsg}</p>}
                       </div>
                     )}
-                  </aside>
 
                 {/* 2 — ORDER FORM */}
                 <form
@@ -812,6 +762,53 @@ export default function Checkout() {
                     টাকা পাঠানোর পর মেসেজে আসা TrxID-টি উপরে দিন।
                   </p>
                 </form>
+
+                {/* 3 — ORDER SUMMARY — at the very bottom */}
+                <div className="panel checkout-summary">
+                  <h3>অর্ডারের বিবরণ</h3>
+                  <div className="summary-row">
+                    <span>প্রোডাক্ট</span>
+                    <b>
+                      {product.name}
+                    </b>
+                  </div>
+                  <div className="summary-row">
+                    <span>মূল্য</span>
+                    <span>
+                      {discounted ? (
+                        <>
+                          <span className="price-old">
+                            {effective.originalPriceText}
+                          </span>{" "}
+                          {priceText}
+                        </>
+                      ) : (
+                        priceText
+                      )}
+                    </span>
+                  </div>
+                  {discounted && (
+                    <div className="summary-row">
+                      <span>ছাড়</span>
+                      <b className="summary-discount">
+                        {effective.type === "free"
+                          ? "সম্পূর্ণ ফ্রি!"
+                          : `${effective.percent}% ছাড়`}
+                        {effective.campaignTitle
+                          ? ` · ${effective.campaignTitle}`
+                          : ""}
+                      </b>
+                    </div>
+                  )}
+                  <div className="summary-row summary-total">
+                    <span>মোট</span>
+                    <b>{priceText}</b>
+                  </div>
+                  <p className="fineprint">
+                    একবারের পেমেন্ট — কোনো সাবস্ক্রিপশন নেই। লাইসেন্স
+                    কী ইমেইলে/WhatsApp-এ পাঠানো হবে।
+                  </p>
+                </div>
                 </div>
               </>
             )}

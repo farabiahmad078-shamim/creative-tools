@@ -115,7 +115,7 @@ export default function Home() {
             </div>
             <div className="stat">
               <b>৳৪৯</b>
-              <span>একবারের পেমেন্ট · Creative Shelf V1.1</span>
+              <span>একবারের পেমেন্ট</span>
             </div>
             <div className="stat">
               <b>২</b>

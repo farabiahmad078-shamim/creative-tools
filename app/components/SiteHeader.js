@@ -16,6 +16,11 @@ export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [theme, setTheme] = useState("light"); // light is the default; a saved "dark" overrides it
+  /* themeReady: false until the saved choice has been read once.
+     The apply effect below must not run before that — on mount the
+     state is still "light", and writing it would flash the page
+     light for a saved-dark visitor, undoing the <head> script. */
+  const [themeReady, setThemeReady] = useState(false);
 
   /* Theme: read the saved choice once, then keep <html data-theme>
      and localStorage in sync. */
@@ -24,13 +29,15 @@ export default function SiteHeader() {
       const saved = window.localStorage.getItem("ct-theme");
       if (saved === "light" || saved === "dark") setTheme(saved);
     } catch {}
+    setThemeReady(true);
   }, []);
   useEffect(() => {
+    if (!themeReady) return;
     document.documentElement.setAttribute("data-theme", theme);
     try {
       window.localStorage.setItem("ct-theme", theme);
     } catch {}
-  }, [theme]);
+  }, [theme, themeReady]);
 
   /* Header gains a stronger border + shadow once the page scrolls. */
   useEffect(() => {

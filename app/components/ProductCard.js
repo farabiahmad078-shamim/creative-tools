@@ -22,6 +22,13 @@ export default function ProductCard({ product, campaign = null, fresh = false, i
   const effective = getEffectivePrice(product, campaign ? [campaign] : []);
   const priceText = effective.priceText;
   const discounted = effective.type !== "normal";
+  /* No version number on the card — the user wants just the product
+     name plus what it works with. versionLine is "V1.1 · Premiere
+     Pro + After Effects" in the data, so strip a leading version
+     token and keep the rest; an empty result renders nothing. */
+  const versionLabel = String(
+    product.versionLine || product.version || ""
+  ).replace(/^[Vv]?\d[\d.]*\s*·\s*/, "");
 
   return (
     <article className={`product-card${fresh ? " card-in" : " reveal"}`} style={style}>
@@ -54,9 +61,9 @@ export default function ProductCard({ product, campaign = null, fresh = false, i
           )}
           <div>
             <h3>{product.name}</h3>
-            <span className="product-version">
-              {product.versionLine || product.version || ""}
-            </span>
+            {versionLabel && (
+              <span className="product-version">{versionLabel}</span>
+            )}
           </div>
         </div>
         <p>{product.description || product.tagline || ""}</p>
