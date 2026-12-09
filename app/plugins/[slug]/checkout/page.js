@@ -502,9 +502,15 @@ export default function Checkout() {
                         অ্যাক্টিভ করতে এই কী-টি লাগবে।
                       </p>
                       <p className="fineprint" style={{ margin: "8px 0 0" }}>
-                        কী-টি হারিয়ে গেলে আপনার ইমেইল ({email}) দিয়ে
-                        শামীমের কাছে চাইলে তিনি আবার পাঠাতে পারবেন —
-                        কী-টি আপনার ইমেইলের সাথে সংরক্ষণ করা আছে।
+                        কী-টি হারিয়ে গেলে{" "}
+                        <a
+                          href="https://wa.me/8801843584662"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          +8801843584662
+                        </a>{" "}
+                        নম্বরে WhatsApp করলেই আবার পেয়ে যাবেন।
                       </p>
                     </div>
                   )}
@@ -525,8 +531,9 @@ export default function Checkout() {
                     </p>
                   )}
                   <p>
-                    ডাউনলোডের সাথে গাইড দুটোও রাখুন — খুলে প্রিন্ট বা PDF
-                    হিসেবে সেভ করে নিতে পারবেন।
+                    গাইড দুটো পড়ে দেখতে পারেন — সেটআপ গাইডে ইনস্টল
+                    কীভাবে করবেন, আর ব্যবহারের গাইডে কীভাবে কাজ করবে ও
+                    ইউজ কেসগুলো দেওয়া আছে।
                   </p>
                   <div className="guide-cta">
                     <a className="btn btn-ghost" href="/install-guide">
