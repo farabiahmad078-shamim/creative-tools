@@ -448,20 +448,7 @@ export default function Checkout() {
                       onBlur={handleEmailBlur}
                       placeholder="you@example.com"
                       autoComplete="email"
-                      disabled={!!offer}
                     />
-                    {offer && (
-                      <small style={{ color: "var(--muted)", fontSize: 13 }}>
-                        অফারের ইমেইল —{" "}
-                        <button
-                          className="copy-btn"
-                          type="button"
-                          onClick={clearOffer}
-                        >
-                          অফার বাতিল
-                        </button>
-                      </small>
-                    )}
                   </label>
                   {error && (
                     <p className="form-error" role="alert">
@@ -472,9 +459,6 @@ export default function Checkout() {
                     <span className="btn-arrow">↓</span>{" "}
                     {freeMinting ? "লাইসেন্স কী বানানো হচ্ছে…" : "ফ্রি ডাউনলোড করুন"}
                   </button>
-                  <p className="fineprint">
-                    আপনার ইমেইলটি অ্যাডমিন প্যানেলে সংরক্ষণ করা হবে।
-                  </p>
                 </form>
               </>
             )}
