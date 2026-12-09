@@ -151,6 +151,9 @@ export async function POST(req) {
     name: order.name,
     productName: order.productName,
     downloadLink: link,
+    /* The buyer cannot activate the plugin without this key — it
+       must travel with the delivery email, not just WhatsApp. */
+    licenseKey: String(order.licenseKey || "").trim(),
     amountBdt: order.amountBdt,
     trxId: order.trxId,
     dateStr: order.dateStr || "",

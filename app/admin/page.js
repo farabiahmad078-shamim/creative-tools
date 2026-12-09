@@ -497,6 +497,10 @@ export default function Admin() {
   /* Professional HTML email for a confirmed order — shared builder in
      lib/email.js (the auto-send API route uses the same one). */
   function buildEmailHtml(order) {
+    /* The license key must travel with the delivery email — the
+       buyer cannot activate the plugin without it. Look it up from
+       the Licenses tab state (minted at confirm time). */
+    const lic = order?.id ? findLicenseForOrder(order.id) : null;
     return buildDeliveryEmail({
       name: order.name || "ক্রেতা",
       productName: order.productName || "Creative Shelf",
@@ -504,6 +508,7 @@ export default function Admin() {
       amountBdt: order.amountBdt,
       trxId: order.trxId || "—",
       dateStr: formatDate(order.createdAt),
+      licenseKey: lic?.key || "",
     });
   }
 
@@ -1024,10 +1029,11 @@ export default function Admin() {
          shown in the notice and in the Licenses tab, ready to copy
          into the WhatsApp/email delivery message. */
       let licenseNote = "";
+      let mintedLic = null;
       if (next === "confirmed") {
-        const lic = await ensureLicenseForOrder({ ...order, status: next });
-        if (lic) {
-          licenseNote = ` লাইসেন্স কি: ${lic.key} (Licenses ট্যাবে কপি করা যাবে)।`;
+        mintedLic = await ensureLicenseForOrder({ ...order, status: next });
+        if (mintedLic) {
+          licenseNote = ` লাইসেন্স কি: ${mintedLic.key} (Licenses ট্যাবে কপি করা যাবে)।`;
         }
       }
       /* Confirming sends the delivery email automatically — once per
@@ -1035,9 +1041,12 @@ export default function Admin() {
          the PDF fails, the email still goes without it. */
       if (next === "confirmed" && !order.emailSent) {
         const pdf = await generateInvoicePdf({ ...order, status: next });
+        /* Pass the key minted just above: the licenses state may
+           not include it yet when the email goes out. */
         const result = await sendDeliveryEmail(
           { ...order, status: next },
-          pdf
+          pdf,
+          mintedLic?.key || ""
         );
         if (result.ok) {
           try {
@@ -1082,10 +1091,13 @@ export default function Admin() {
     }
   }
 
-  /* Ask /api/send-delivery to email the download link. Returns
-     { ok, attached } — attached is true only when Resend accepted
-     the send WITH the PDF invoice attached. */
-  async function sendDeliveryEmail(order, pdf) {
+  /* Ask /api/send-delivery to email the download link + license key.
+     Returns { ok, attached } — attached is true only when Resend
+     accepted the send WITH the PDF invoice attached. `licenseKey`
+     is the key minted just now at confirm time (React state may
+     not have it yet); otherwise it is looked up from the Licenses
+     tab state. Without the key the buyer cannot activate. */
+  async function sendDeliveryEmail(order, pdf, licenseKey) {
     try {
       const fb = await getFirebase();
       const user = fb?.auth?.currentUser;
@@ -1109,6 +1121,10 @@ export default function Admin() {
             productName: order.productName,
             productSlug: order.productSlug,
             downloadLink: getDeliveryLink(order),
+            licenseKey:
+              licenseKey ||
+              findLicenseForOrder(order.id)?.key ||
+              "",
             amountBdt: order.amountBdt,
             trxId: order.trxId,
             dateStr: formatDate(order.createdAt),

@@ -531,7 +531,8 @@ export default function Checkout() {
                         <b>{priceText}</b>
                       </div>
                       <p className="fineprint">
-                        একবারের পেমেন্ট — লাইসেন্স কী বা সাবস্ক্রিপশন নেই।
+                        একবারের পেমেন্ট — কোনো সাবস্ক্রিপশন নেই। লাইসেন্স
+                        কী ইমেইলে/WhatsApp-এ পাঠানো হবে।
                       </p>
                     </div>
 
@@ -671,8 +672,9 @@ export default function Checkout() {
                   </div>
                   <h2>অর্ডার জমা হয়েছে</h2>
                   <p>
-                    আপনার TrxID যাচাই করে ডাউনলোড লিংক WhatsApp-এ বা ইমেইলে
-                    পাঠানো হবে।
+                    আপনার TrxID যাচাই করে ডাউনলোড লিংক আর লাইসেন্স কী
+                    WhatsApp-এ বা ইমেইলে পাঠানো হবে — প্লাগইন খুলে কি-টি
+                    একবার বসালেই চলবে।
                   </p>
                   <div className="summary-rows">
                     <div className="summary-row">

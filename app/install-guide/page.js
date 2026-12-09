@@ -60,7 +60,7 @@ export default function InstallGuide() {
                 </li>
                 <li>
                   <b>জিপ এক্সট্রাক্ট করুন</b> — জিপে রাইট-ক্লিক করে Extract
-                  করুন, তারপর “Creative Shelf v3.0.28” ফোল্ডারটি খুলুন।
+                  করুন, তারপর “Creative Shelf V1.0” ফোল্ডারটি খুলুন।
                 </li>
                 <li>
                   <b>গাইডটি পড়ুন (ঐচ্ছিক)</b> — ফোল্ডারের ভেতরে
