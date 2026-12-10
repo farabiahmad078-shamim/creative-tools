@@ -16,7 +16,7 @@ import {
 } from "../../../lib/products";
 
 const SHA256 =
-  "E5F0071BB7F95F69325C3E61A8368F669691D93EC5350F99AF0ED8C72BA48531";
+  "25DAEBA210BB1B00C0348A323F6693793D1FAF2B24CD3DF51D704DDEC0F8338F";
 
 /* Creative Shelf is a paid product (৳৪৯, manual bKash) — there is no
    free download form on this page anymore. Buying happens at
@@ -670,7 +670,7 @@ export default function Home() {
                   )}
                 </a>
                 <p className="fineprint">
-                  ফাইল: Creative-Shelf-v1.1.3.zip (358 KB) · শুধু Windows ·
+                  ফাইল: Creative-Shelf-v1.1.3.zip (359 KB) · শুধু Windows ·
                   নতুন আপডেট এলে প্লাগইনের উপরেই “Update available” দেখা যাবে।
                 </p>
                 <p style={{ margin: "10px 0 0", color: "var(--muted)" }}>
