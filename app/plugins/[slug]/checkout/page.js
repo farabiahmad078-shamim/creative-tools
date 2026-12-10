@@ -422,7 +422,6 @@ export default function Checkout() {
                 <a className="back-link" href={`/plugins/${product.slug}`}>
                   ← {product.name}
                 </a>
-                <p className="kicker">{effective.campaignTitle || "ফ্রি অফার"}</p>
                 <h2>
                   {product.name} — ফ্রি!
                 </h2>
@@ -439,6 +438,12 @@ export default function Checkout() {
                 </p>
                 <form className="panel checkout-form" onSubmit={handleFreeDownload} noValidate>
                   <h3>আপনার ইমেইল দিন</h3>
+                  {/* Offer note — the site's existing campaign-line style,
+                      placed directly above the email field so it is visible
+                      on mobile and desktop. No new design or colours. */}
+                  <p className="campaign-line">
+                    <span className="campaign-title"><IconSparkle /> {effective.campaignTitle || "ফ্রি অফার"}</span>
+                  </p>
                   <label className="field">
                     <span>ইমেইল *</span>
                     <input
