@@ -108,10 +108,9 @@
   --grad-soft: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(14, 165, 233, 0.12));
   --lime: #A7DB3C;
   --radius: 18px;
-  /* Premium hover language (resume-card style): one shared easing for
-     every lift, and a theme-aware sheen band for the light sweep. */
+  /* One shared easing for the scroll-reveal entrance (the only
+     transform animation left after Path B, 2026-12-10). */
   --ease-lift: cubic-bezier(0.22, 1, 0.36, 1);
-  --sheen: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.10) 50%, transparent 58%);
 }
 
 * { box-sizing: border-box; }
@@ -156,7 +155,7 @@ section { scroll-margin-top: 96px; }
    transform animate — box-shadow is paint-heavy and would stutter the
    scroll, so the resting shadow simply fades in with the card. Stagger delays live on .reveal.visible.reveal-dN (0,3,0) so
    they survive the transition shorthand; Reveal.js strips the d-class once
-   the entrance finishes, so hover lifts are never delayed. */
+   the entrance finishes. */
 .reveal { opacity: 0; transform: translateY(16px) scale(0.97); }
 .reveal.visible { opacity: 1; transform: translateY(0) scale(1); transition: opacity 0.5s var(--ease-lift), transform 0.5s var(--ease-lift); }
 /* Cascade delays — 90ms apart, so cards arrive one after another. */
@@ -169,12 +168,6 @@ section { scroll-margin-top: 96px; }
 /* Cards start with a faint shadow that deepens as they land. */
 .feature-card.reveal:not(.visible), .guide-card.reveal:not(.visible), .step.reveal:not(.visible), .cat-card.reveal:not(.visible) { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
 .product-card.reveal:not(.visible) { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
-/* After the entrance, hover lifts go back to the cards' own fast timing.
-   (.panel + FAQ rows were missing from this list — their hover lift ran
-   on the slow 0.5s reveal transition instead of the snappy 0.35s.) */
-.feature-card.reveal.visible:hover, .guide-card.reveal.visible:hover, .step.reveal.visible:hover, .cat-card.reveal.visible:hover { transition: transform 0.35s var(--ease-lift); }
-.product-card.reveal.visible:hover, .hero-img.reveal.visible:hover { transition: transform 0.35s var(--ease-lift); }
-.panel.reveal.visible:hover, .faq-list details.reveal.visible:hover { transition: transform 0.35s var(--ease-lift); }
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal.visible { opacity: 1; transform: none; transition: none; }
   .checkout-skeleton .skel { animation: none; }
@@ -185,7 +178,7 @@ section { scroll-margin-top: 96px; }
   .hero h1 .grad, .hero-fx i, .store-hero-img { animation: none; }
   .section::before, .stats::before { animation: none; }
   .store-hero .kicker, .store-hero h1, .store-hero .lede, .store-hero .hero-cta, .store-hero .trust { animation: none; }
-  .btn::after, .btn.btn-ghost::after, .btn-pulse { animation: none; }
+  .btn-pulse { animation: none; }
 }
 
 /* Inline SVG icons (replaces emoji glyphs) — sized to the
@@ -228,7 +221,7 @@ section { scroll-margin-top: 96px; }
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 23px;
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.14), 0 12px 45px rgba(0, 0, 0, 0.36);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+  transition: border-color 0.3s ease, background 0.3s ease;
 }
 /* Once the page scrolls, the glass bar firms up: stronger edge + soft shadow. */
 .nav.scrolled {
@@ -280,10 +273,7 @@ section { scroll-margin-top: 96px; }
   content: ""; position: absolute; left: 0; bottom: 0;
   width: 0; height: 2px; border-radius: 2px;
   background: var(--grad-mint);
-  transition: width 0.25s ease;
 }
-.nav-links a:hover { color: var(--text); }
-.nav-links a:hover::after { width: 20px; }
 /* Current page: mint underline, held open. */
 .nav-links a.active { color: var(--text); }
 .nav-links a.active::after { width: 20px; }
@@ -296,9 +286,7 @@ section { scroll-margin-top: 96px; }
   flex-direction: column; align-items: center; justify-content: center; gap: 5px;
   background: transparent; border: 1px solid var(--border-strong); border-radius: 12px;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
 }
-.menu-toggle:hover { border-color: var(--violet); background: rgba(123, 92, 240, 0.08); }
 .menu-toggle:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 .menu-toggle span {
   display: block; width: 20px; height: 2px; border-radius: 2px;
@@ -319,39 +307,9 @@ section { scroll-margin-top: 96px; }
   transition: transform 0.18s ease;
   box-shadow: 0 4px 20px rgba(47, 165, 238, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
-/* Shine sweep across the button — bright enough to read clearly
-   against the vivid gradient, and frequent so the crossing is seen */
-/* Button shine sweeps across via transform (not `left`): animating
-   `left` forced layout + paint on every button, every frame, forever.
-   The band is 60% wide, so translateX(-133.4%) puts its left edge at
-   -80% of the button and +225% at +135% — the exact same path, now
-   composited. The skew stays inside the keyframes because an
-   animation overrides the base transform while it runs. */
-.btn::after {
-  content: ""; position: absolute; top: 0; left: 0;
-  width: 60%; height: 100%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75), transparent);
-  transform: skewX(-20deg) translateX(-133.4%); pointer-events: none;
-  animation: btn-shine 2.8s ease-in-out infinite;
-}
-@keyframes btn-shine {
-  0% { transform: skewX(-20deg) translateX(-133.4%); }
-  65% { transform: skewX(-20deg) translateX(225%); }
-  100% { transform: skewX(-20deg) translateX(225%); }
-}
-/* Secondary (ghost) buttons sweep the opposite way — right → left —
-   so each button pair crosses in the same 2.8s loop. The band is
-   mirrored (skewX +20deg) so it leans into its travel direction. */
-.btn.btn-ghost::after {
-  transform: skewX(20deg) translateX(225%);
-  animation: btn-shine-rev 2.8s ease-in-out infinite;
-}
-@keyframes btn-shine-rev {
-  0% { transform: skewX(20deg) translateX(225%); }
-  65% { transform: skewX(20deg) translateX(-133.4%); }
-  100% { transform: skewX(20deg) translateX(-133.4%); }
-}
-.btn:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 10px 32px rgba(124, 58, 237, 0.6), 0 0 28px rgba(117, 241, 202, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+/* Path B (2026-12-10): the button shine sweep is gone — it ran an
+   infinite animation across every button, forever. Buttons are
+   static now; only the :active press below remains. */
 .btn:active { transform: translateY(0) scale(0.98); }
 .btn:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 /* Main download buttons: a static glow so the eye lands on them.
@@ -359,14 +317,11 @@ section { scroll-margin-top: 96px; }
    repaints the button every frame forever, on every download button.
    Static glow keeps the look at zero per-frame cost.) */
 .btn-pulse { box-shadow: 0 4px 20px rgba(47, 165, 238, 0.3), 0 0 26px rgba(124, 58, 237, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
-/* Download arrow slides down on hover */
-.btn-arrow { display: inline-block; transition: transform 0.2s ease; }
-.btn:hover .btn-arrow { transform: translateY(2px); }
+.btn-arrow { display: inline-block; }
 .btn-ghost {
   background: transparent; color: var(--text);
   border: 1px solid var(--border-strong); box-shadow: none;
 }
-.btn-ghost:hover { border-color: var(--violet); box-shadow: 0 0 0 1px var(--violet), 0 0 20px rgba(123, 92, 240, 0.2); }
 
 /* ---------- announcement bar (flash-sale strip, DP Market pattern) ----------
    Slim gradient bar above the header. It renders ONLY while a live
@@ -379,48 +334,31 @@ section { scroll-margin-top: 96px; }
 }
 .announce-bar a {
   display: block; padding: 9px 16px; color: #fff; text-decoration: none;
-  transition: filter 0.2s ease;
 }
-.announce-bar a:hover { filter: brightness(1.12); }
 
 /* ---------- store hero (compact) ---------- */
 .store-hero { position: relative; padding: 72px 0 56px; overflow: hidden; }
-/* Layered animated backdrop — 3 drifting gradient orbs + a faint
-   grid, all CSS-only, transform/opacity only (GPU-friendly).
-   Orbs sit behind the text (z-index 0) and fade to transparent,
-   so contrast stays high. */
+/* Layered backdrop — 3 static gradient orbs + a faint grid, all
+   CSS-only. Path B (2026-12-10): the orbs used to drift forever
+   (infinite transform animations); they are static now — same look,
+   zero per-frame cost. Orbs sit behind the text (z-index 0) and
+   fade to transparent, so contrast stays high. */
 .hero-fx { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 /* No filter blur on the orbs: their radial-gradient backgrounds already
    fade to transparent, so the 64px blur was redundant — and it forced
-   the browser to re-rasterize three large layers on every frame of
-   their infinite drift animations. Look unchanged, per-frame cost gone. */
-.hero-fx .fx-orb { position: absolute; display: block; border-radius: 50%; will-change: transform; }
+   the browser to re-rasterize three large layers. Look unchanged. */
+.hero-fx .fx-orb { position: absolute; display: block; border-radius: 50%; }
 .fx-a {
   width: 560px; height: 560px; right: -160px; top: -200px;
   background: radial-gradient(circle, rgba(123, 92, 240, 0.34), rgba(123, 92, 240, 0) 68%);
-  animation: fx-drift-a 16s ease-in-out infinite alternate;
 }
 .fx-b {
   width: 460px; height: 460px; left: -150px; bottom: -230px;
   background: radial-gradient(circle, rgba(47, 165, 238, 0.28), rgba(47, 165, 238, 0) 68%);
-  animation: fx-drift-b 13s ease-in-out -6s infinite alternate;
 }
 .fx-c {
   width: 300px; height: 300px; right: 16%; top: 34%;
   background: radial-gradient(circle, rgba(117, 241, 202, 0.2), rgba(117, 241, 202, 0) 68%);
-  animation: fx-drift-c 10s ease-in-out -3s infinite alternate;
-}
-@keyframes fx-drift-a {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(-48px, 36px, 0) scale(1.07); }
-}
-@keyframes fx-drift-b {
-  from { transform: translate3d(0, 0, 0) scale(1.05); }
-  to { transform: translate3d(40px, -30px, 0) scale(1); }
-}
-@keyframes fx-drift-c {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(-28px, -24px, 0) scale(1.12); }
 }
 /* Faint blueprint grid, fading out toward the edges — static, no motion. */
 .fx-grid {
@@ -473,30 +411,10 @@ section { scroll-margin-top: 96px; }
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   transition: transform 0.35s var(--ease-lift);
 }
-/* Gradient hairline that sweeps in across the card's top edge on hover.
-   (Hover state lives in the consolidated @media (hover: hover) block
-   at the end of this file, so touch devices never see it.) */
-.product-card, .feature-card, .guide-card, .step, .panel { position: relative; }
-.product-card::before, .feature-card::before, .guide-card::before, .step::before, .panel::before {
-  content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 2px;
-  border-radius: 2px; background: var(--grad-mint);
-  opacity: 0; transform: scaleX(0.5);
-  transition: opacity 0.35s var(--ease-lift), transform 0.35s var(--ease-lift);
-  pointer-events: none; z-index: 1;
-}
-/* Diagonal shine that sweeps across the card on hover (transform-only).
-   Shared by every public card; the band is theme-aware (white on dark
-   glass, violet-tinted on white) so it reads in both themes without
-   ever washing the text out — a 10–12% translucent band over it. */
-.product-card::after, .feature-card::after, .guide-card::after,
-.step::after, .cat-card::after, .panel::after, .faq-list details::after {
-  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: var(--sheen);
-  transform: translateX(-120%);
-  transition: transform 0.75s var(--ease-lift);
-}
+/* Path B (2026-12-10): the hover hairline + diagonal sheen sweep are
+   gone — they only existed for the hover effect. */
 .product-card-img { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--border); }
-.product-card-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s var(--ease-lift); }
+.product-card-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* Soft bottom fade over the image for depth — transparent at the top
    so the "ফ্রি" badge stays crisp. */
 .product-card-img::after {
@@ -515,7 +433,6 @@ section { scroll-margin-top: 96px; }
 .product-card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .product-card-head h3 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
 .product-card-head h3 a { text-decoration: none; }
-.product-card-head h3 a:hover { color: var(--mint); }
 .product-version { display: block; color: var(--muted); font-size: 13px; letter-spacing: 0.02em; margin-top: 2px; }
 .product-card-body > p { color: var(--muted); margin: 0 0 14px; font-size: 15px; line-height: 1.65; }
 .product-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -523,9 +440,7 @@ section { scroll-margin-top: 96px; }
   padding: 6px 13px; border-radius: 999px;
   background: var(--grad-soft); border: 1px solid rgba(34, 211, 238, 0.35);
   color: var(--mint); font-size: 12px; font-weight: 800; letter-spacing: 0.02em;
-  transition: border-color 0.2s ease, background 0.2s ease;
 }
-.product-chips span:hover { border-color: rgba(34, 211, 238, 0.65); background: rgba(117, 241, 202, 0.1); }
 .product-meta { color: var(--muted-2) !important; font-size: 13px !important; margin-bottom: 20px !important; }
 /* Clear price row: big price left, one-time note right. */
 .product-price-row {
@@ -547,13 +462,6 @@ section { scroll-margin-top: 96px; }
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
   text-decoration: none;
   transition: transform 0.35s var(--ease-lift);
-}
-.cat-card::before {
-  content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 2px;
-  border-radius: 2px; background: var(--grad-mint);
-  opacity: 0; transform: scaleX(0.5);
-  transition: opacity 0.35s var(--ease-lift), transform 0.35s var(--ease-lift);
-  pointer-events: none;
 }
 .cat-card h3 { margin: 14px 0 8px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
 .cat-card p { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
@@ -593,7 +501,6 @@ section { scroll-margin-top: 96px; }
   color: var(--muted); text-decoration: none;
   font-size: 14px; font-weight: 700;
 }
-.hero .back-link:hover { color: var(--mint); }
 .hero .pill {
   display: block; width: fit-content; max-width: 100%;
   margin: 0 auto 18px; text-align: center; line-height: 1.5;
@@ -617,8 +524,7 @@ section { scroll-margin-top: 96px; }
 .hero-product img { border-radius: 12px; filter: drop-shadow(0 8px 20px rgba(123, 92, 240, 0.4)); flex-shrink: 0; }
 .hero-product b { display: block; font-size: 17px; letter-spacing: -0.01em; }
 .hero-product span { display: block; color: var(--muted); font-size: 13px; }
-.hero-img { margin: 0; border: 1px solid rgba(123, 92, 240, 0.35); border-radius: var(--radius); overflow: hidden; background: var(--bg-2); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 60px rgba(123, 92, 240, 0.12); transition: transform 0.3s ease; }
-.hero-img:hover { transform: translateY(-4px); box-shadow: 0 36px 90px rgba(0, 0, 0, 0.6), 0 0 70px rgba(117, 241, 202, 0.12); }
+.hero-img { margin: 0; border: 1px solid rgba(123, 92, 240, 0.35); border-radius: var(--radius); overflow: hidden; background: var(--bg-2); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 60px rgba(123, 92, 240, 0.12); }
 .hero-img img { display: block; width: 100%; height: auto; }
 .hero-img figcaption { padding: 12px 16px; font-size: 13px; color: var(--muted); background: var(--surface); border-top: 1px solid var(--border); }
 
@@ -643,12 +549,13 @@ section { scroll-margin-top: 96px; }
 
 /* ---------- sections: hairline rules, generous spacing ---------- */
 .section { padding: 84px 0; border-top: 1px solid rgba(167, 139, 250, 0.14); }
-/* Ambient light per section — one slow-drifting layer (violet glow
-   top-left, cyan glow bottom-right, a soft mid-section wash, faint
-   grid) sits behind the content, so no section ever reads as a flat
-   black void. v8.1.1: the mask now stays solid to 48% and only fades
-   out at 92%, so the light reaches right up to the section edges —
-   the gaps between sections stay lit instead of going dark. */
+/* Ambient light per section — one static layer (violet glow top-left,
+   cyan glow bottom-right, a soft mid-section wash, faint grid) sits
+   behind the content, so no section ever reads as a flat black void.
+   Path B (2026-12-10): it used to drift forever (infinite animation);
+   static now, same look. v8.1.1: the mask now stays solid to 48% and
+   only fades out at 92%, so the light reaches right up to the section
+   edges — the gaps between sections stay lit instead of going dark. */
 .section, .stats { position: relative; }
 .section::before, .stats::before {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -661,12 +568,6 @@ section { scroll-margin-top: 96px; }
   background-size: auto, auto, auto, 56px 56px, 56px 56px;
   -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 48%, transparent 92%);
   mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 48%, transparent 92%);
-  animation: section-glow-drift 26s ease-in-out infinite alternate;
-  will-change: transform;
-}
-@keyframes section-glow-drift {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(22px, -16px, 0); }
 }
 .section > *, .stats > * { position: relative; z-index: 1; }
 .section h2 { font-size: clamp(30px, 4.5vw, 42px); font-weight: 400; letter-spacing: -0.01em; line-height: 1.4; margin: 0 0 10px; }
@@ -687,7 +588,7 @@ section { scroll-margin-top: 96px; }
   transition: transform 0.35s var(--ease-lift);
 }
 .feature-img { aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--border); }
-.feature-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s var(--ease-lift); }
+.feature-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .feature-body { padding: 24px 26px 26px; }
 .feature-body h3 { margin: 0 0 8px; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
 .feature-body p { color: var(--muted); margin: 0 0 10px; font-size: 15px; }
@@ -701,7 +602,6 @@ section { scroll-margin-top: 96px; }
   display: inline-block; margin: 0 10px 10px 0; padding: 4px 11px; border-radius: 999px;
   border: 1px solid var(--border-strong); color: var(--muted-2);
   font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
-  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 .feature-visual { padding: 24px 24px 8px; }
 .star-visual { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -865,11 +765,6 @@ section { scroll-margin-top: 96px; }
   box-shadow: 0 10px 28px rgba(22, 163, 74, 0.45);
 }
 .btn-whatsapp svg { width: 22px; height: 22px; flex: 0 0 auto; }
-.btn-whatsapp:hover {
-  background: #15803d;
-  box-shadow: 0 14px 34px rgba(22, 163, 74, 0.55), 0 0 24px rgba(22, 163, 74, 0.25);
-  transform: translateY(-1px);
-}
 .fineprint { font-size: 12px; color: var(--muted-2); margin-top: 12px; }
 
 /* ---------- FAQ ---------- */
@@ -900,10 +795,8 @@ section { scroll-margin-top: 96px; }
 }
 .footer-subhead { margin-top: 28px !important; }
 .footer-nav { display: flex; flex-direction: column; gap: 2px; }
-.footer-nav a { padding: 8px 0; transition: color 0.2s ease, transform 0.2s ease; }
-.footer-nav a:hover { color: var(--mint); transform: translateX(4px); }
-.footer a { color: var(--muted); text-decoration: none; transition: color 0.2s ease; }
-.footer a:hover { color: var(--text); }
+.footer-nav a { padding: 8px 0; }
+.footer a { color: var(--muted); text-decoration: none; }
 .footer-contact { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .footer-contact a { display: inline-flex; align-items: center; gap: 10px; line-height: 1.5; overflow-wrap: anywhere; }
 /* Bottom bar: copyright left, back-to-top right. */
@@ -918,9 +811,7 @@ section { scroll-margin-top: 96px; }
   display: inline-flex; align-items: center; gap: 6px;
   font: inherit; font-weight: 700; color: var(--muted);
   background: none; border: 0; padding: 0; cursor: pointer;
-  transition: color 0.2s ease, transform 0.2s ease;
 }
-.back-to-top:hover { color: var(--mint); transform: translateY(-2px); }
 
 /* ---------- 404 page: same violet-navy canvas, never a black void ----------
    app/not-found.js renders inside the root layout, so it gets the theme
@@ -940,34 +831,28 @@ section { scroll-margin-top: 96px; }
   width: 48px; height: 48px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   color: var(--text);
-  background: rgba(24, 20, 48, 0.88);
+  /* Solid fill on purpose (Path B): the old blur(10px) backdrop-filter
+     re-sampled its backdrop on every scroll frame. */
+  background: rgba(24, 20, 48, 0.96);
   border: 1px solid rgba(139, 92, 246, 0.5);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(124, 58, 237, 0.25);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(12px);
-  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease, box-shadow 0.2s ease;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
 }
 .to-top-fab.visible { opacity: 1; visibility: visible; transform: translateY(0); }
-.to-top-fab:hover { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 26px rgba(124, 58, 237, 0.5); transform: translateY(-2px); }
 .to-top-fab:active { transform: translateY(0) scale(0.96); }
 
 /* Keyboard focus, everywhere. */
 a:focus-visible, button:focus-visible, summary:focus-visible {
   outline: 2px solid var(--mint); outline-offset: 3px; border-radius: 4px;
 }
-.footer-contact a:hover { color: var(--text); }
-.footer-contact svg { flex-shrink: 0; color: var(--muted); transition: color 0.2s ease; }
-.footer-contact a:hover svg { color: var(--mint); }
+.footer-contact svg { flex-shrink: 0; color: var(--muted); }
 .fb-link {
   display: inline-flex; align-items: center; gap: 10px;
-  color: var(--muted); transition: color 0.2s ease;
+  color: var(--muted);
 }
-.fb-link:hover { color: #fff; }
-.fb-link svg { display: block; color: var(--muted); transition: color 0.2s ease, filter 0.2s ease; }
-.fb-link:hover svg { color: #1877f2; filter: drop-shadow(0 0 10px rgba(24, 119, 242, 0.5)); }
-.wa-link:hover { color: #fff; }
-.wa-link svg { display: block; color: var(--muted); transition: color 0.2s ease, filter 0.2s ease; }
-.wa-link:hover svg { color: #25d366; filter: drop-shadow(0 0 10px rgba(37, 211, 102, 0.5)); }
+.fb-link svg { display: block; color: var(--muted); }
+.wa-link svg { display: block; color: var(--muted); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 860px) {
@@ -1009,10 +894,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
     position: absolute; top: calc(100% + 8px); left: 0; right: 0;
     flex-direction: column; align-items: stretch; gap: 0;
     margin: 0; padding: 8px 24px 16px;
-    /* Glass panel in the new violet-navy surface, not flat black. */
+    /* Near-opaque fill on purpose (Path B): no backdrop-filter — the
+       old 20px blur re-sampled its backdrop on every scroll frame. */
     background: rgba(20, 17, 43, 0.97);
-    backdrop-filter: blur(20px) saturate(1.4);
-    -webkit-backdrop-filter: blur(20px) saturate(1.4);
     border: 1px solid var(--border-strong);
     border-radius: 18px;
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
@@ -1030,12 +914,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   }
   .nav-links a:last-child { border-bottom: 0; }
   .nav-links a::after { display: none; }
-  .nav-links a:hover, .nav-links a.active { color: var(--mint); }
-  /* Phones: smaller, calmer glows — drift off so nothing shifts at the edges. */
+  .nav-links a.active { color: var(--mint); }
+  /* Phones: smaller, calmer glows. */
   .hero-fx .fx-a { width: 380px; height: 380px; }
   .hero-fx .fx-b { width: 320px; height: 320px; }
   .hero-fx .fx-c { width: 220px; height: 220px; }
-  .section::before, .stats::before { animation: none; }
 }
 @media (max-width: 480px) {
   .wrap { padding: 0 16px; }
@@ -1111,9 +994,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .guide-page .back-link {
   display: inline-block; color: var(--muted); text-decoration: none;
   font-size: 14px; font-weight: 700; margin-bottom: 24px;
-  transition: color 0.2s ease;
 }
-.guide-page .back-link:hover { color: var(--mint); }
 .guide-head { max-width: 720px; margin-bottom: 36px; }
 .guide-head h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 400; line-height: 1.4; margin: 12px 0; }
 .guide-head p { color: var(--muted); font-size: 17px; font-weight: 300; margin: 0; }
@@ -1177,10 +1058,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 /* Fill `backwards`, NOT `both`: with `both`, the `to` keyframe kept
    applying forever after the entrance, and a CSS animation beats
-   every normal rule — including :hover — so the homepage product
-   card could never lift on hover. `backwards` still hides the card
-   during the stagger delay, then releases it to its natural styles
-   so hover works. */
+   every normal rule — including :active — so the press feedback
+   could never work. `backwards` still hides the card during the
+   stagger delay, then releases it to its natural styles. */
 .product-card.card-in {
   animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
@@ -1226,7 +1106,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   font-size: 15px; font-weight: 700;
   transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
-.admin-tabs button:hover { color: var(--text); border-color: var(--violet); }
 .admin-tabs button.active { background: var(--grad); color: #fff; border-color: transparent; }
 
 /* Toolbar: search + actions */
@@ -1264,7 +1143,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 .admin-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--muted); }
 .admin-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.02); }
-.admin-table tbody tr:hover { background: rgba(124, 58, 237, 0.08); }
 .admin-table tbody tr:last-child td { border-bottom: 0; }
 .admin-email { color: var(--text); font-weight: 700; overflow-wrap: anywhere; }
 .admin-empty { text-align: center; color: var(--muted-2); padding: 28px 16px !important; }
@@ -1275,10 +1153,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   background: var(--surface-2); color: var(--text); text-decoration: none;
   border: 1px solid var(--border-strong); font-family: inherit;
   font-size: 13px; font-weight: 700; white-space: nowrap;
-  transition: border-color 0.2s ease, color 0.2s ease;
 }
-.copy-btn:hover { border-color: var(--mint); color: var(--mint); }
-.copy-btn.danger:hover { border-color: #FF8A80; color: #FF8A80; }
 
 /* Products list */
 .admin-products-list { display: grid; gap: 12px; margin-bottom: 24px; }
@@ -1320,7 +1195,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   padding: 0; border: 0; border-radius: 8px; background: transparent;
   color: var(--muted); cursor: pointer;
 }
-.field-eye:hover { color: var(--text); background: rgba(123, 92, 240, 0.1); }
 .field-eye:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; }
 .field-eye .ui-ico { width: 20px; height: 20px; }
 .field-wide { grid-column: 1 / -1; }
@@ -1357,9 +1231,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   --mint: #007A5E;
   --lime: #4E7A00;
   --grad-soft: linear-gradient(135deg, rgba(124, 58, 237, 0.10), rgba(14, 165, 233, 0.08));
-  /* Light-theme sheen: a violet-tinted band — a white band would be
-     invisible on white glass. */
-  --sheen: linear-gradient(105deg, transparent 42%, rgba(124, 58, 237, 0.12) 50%, transparent 58%);
 }
 [data-theme="light"] .kicker {
   background: linear-gradient(115deg, #6D28D9, #0369A1);
@@ -1386,15 +1257,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   border-color: rgba(124, 58, 237, 0.16);
   box-shadow: 0 14px 34px rgba(124, 58, 237, 0.10), 0 4px 14px rgba(15, 15, 30, 0.05);
 }
-/* Light-theme hover shadows live in the consolidated @media (hover: hover)
-   block at the end of this file (with the panel + FAQ hover shadows). */
 /* Mobile menu panel only (≤720px): keeps its white glass fill. On
    desktop the nav row is transparent — no white shape behind links. */
 @media (max-width: 720px) {
   [data-theme="light"] .nav-links {
     background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(20px) saturate(1.4);
-    -webkit-backdrop-filter: blur(20px) saturate(1.4);
     box-shadow: 0 24px 48px rgba(124, 58, 237, 0.14);
   }
 }
@@ -1448,7 +1315,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   border-radius: 12px;
   cursor: pointer;
 }
-.theme-toggle:hover { border-color: var(--violet); background: rgba(123, 92, 240, 0.08); }
 .theme-toggle:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 .theme-toggle svg { width: 19px; height: 19px; }
 @media (min-width: 861px) {
@@ -1576,7 +1442,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   color: var(--violet); font-size: 13px; font-weight: 700; font-family: inherit;
   cursor: pointer; margin: 2px 0 0;
 }
-.help-toggle:hover { border-color: var(--violet); background: rgba(123, 92, 240, 0.08); }
 .help-toggle:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; }
 .offer-type-grid {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
@@ -1641,62 +1506,16 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .offer-type-grid { grid-template-columns: 1fr; }
 }
 
-/* ---------- premium card hover (resume-card style) ----------
-   One place for every public-card hover: lift + gradient hairline +
-   diagonal light sweep, in the violet → blue → cyan family. Gated
-   behind (hover: hover) OR (pointer: fine): touchscreen laptops
-   often report hover:none even with a mouse attached, which used to
-   kill the whole block while buttons (un-gated) still lifted.
-   Checkout cards are deliberately left out: paying stays calm.
-   The hero, header and admin panel are untouched. Transform/opacity
-   only; the sweep is a translucent band that never washes the text.
-   HARD RULE (scroll performance, Dec 2026): card/button/hero
-   transitions are transform-ONLY — never box-shadow, border-color
-   or filter. When the mouse stays still and the page scrolls, cards
-   slide under the cursor and :hover flickers on/off; a shadow or
-   filter transition then repaints the whole card for 0.35s per pass,
-   which is what made scrolling lag. The hover shadow/border still
-   change — they just apply instantly (one paint) while the lift
-   animates. The sticky header has NO backdrop-filter for the same
-   reason: it re-sampled its backdrop on every scroll frame. */
-@media (hover: hover), (pointer: fine) {
-  .product-card:hover { transform: translateY(-6px); border-color: rgba(139, 92, 246, 0.7); box-shadow: 0 26px 56px rgba(0, 0, 0, 0.5), 0 0 48px rgba(124, 58, 237, 0.28), 0 0 24px rgba(34, 211, 238, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.09); }
-  .feature-card:hover { transform: translateY(-5px); border-color: rgba(123, 92, 240, 0.55); box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45), 0 0 36px rgba(123, 92, 240, 0.16), 0 0 24px rgba(117, 241, 202, 0.06); }
-  .guide-card:hover { transform: translateY(-4px); border-color: rgba(123, 92, 240, 0.55); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4), 0 0 32px rgba(123, 92, 240, 0.14); }
-  .step:hover { transform: translateY(-4px); border-color: rgba(117, 241, 202, 0.5); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), 0 0 28px rgba(117, 241, 202, 0.08); }
-  .cat-card:hover { transform: translateY(-5px); border-color: rgba(123, 92, 240, 0.55); box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45), 0 0 36px rgba(123, 92, 240, 0.16); }
-  .panel:hover { transform: translateY(-4px); border-color: rgba(123, 92, 240, 0.55); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4), 0 0 32px rgba(123, 92, 240, 0.14); }
-  .stat:hover { transform: translateY(-4px); border-color: rgba(123, 92, 240, 0.5); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), 0 0 28px rgba(123, 92, 240, 0.14); }
-  /* FAQ rows lift only a whisper — they are small, and a big jump
-     would feel nervous next to the cards above them. */
-  .faq-list details:hover { transform: translateY(-2px); border-color: rgba(123, 92, 240, 0.55); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3); }
-  /* Gradient hairline sweeps in across the top edge. */
-  .product-card:hover::before, .feature-card:hover::before,
-  .guide-card:hover::before, .step:hover::before,
-  .cat-card:hover::before, .panel:hover::before {
-    opacity: 1; transform: scaleX(1);
-  }
-  /* Diagonal light sweep across the whole card. */
-  .product-card:hover::after, .feature-card:hover::after,
-  .guide-card:hover::after, .step:hover::after,
-  .cat-card:hover::after, .panel:hover::after,
-  .faq-list details:hover::after { transform: translateX(120%); }
-  /* Inner life: images zoom a touch, feature numbers fill with gradient. */
-  .product-card:hover .product-card-img img { transform: scale(1.05); }
-  .feature-card:hover .feature-img img { transform: scale(1.03); }
-  .feature-card:hover .feature-num { background: var(--grad); color: #fff; border-color: transparent; }
-  /* Light theme: same lift, but soft violet-tinted shadows instead of
-     the dark glass glow, so the lift still reads on white. */
-  [data-theme="light"] .product-card:hover, [data-theme="light"] .feature-card:hover,
-  [data-theme="light"] .guide-card:hover, [data-theme="light"] .cat-card:hover,
-  [data-theme="light"] .step:hover, [data-theme="light"] .stat:hover,
-  [data-theme="light"] .panel:hover {
-    box-shadow: 0 22px 48px rgba(124, 58, 237, 0.16), 0 6px 18px rgba(15, 15, 30, 0.07);
-  }
-  [data-theme="light"] .faq-list details:hover {
-    box-shadow: 0 10px 26px rgba(124, 58, 237, 0.12), 0 4px 12px rgba(15, 15, 30, 0.05);
-  }
-}
+/* ---------- Path B (2026-12-10): NO hover effects ----------
+   The whole premium card-hover system lived here (lift + glow +
+   gradient hairline + diagonal sheen sweep + image zoom, gated on
+   (hover: hover) / (pointer: fine)) and is now deleted. PC Chrome
+   still lagged after Path A, and the user confirmed the hover light
+   still appeared while scrolling: with the mouse still, cards slide
+   under the cursor and :hover flickers on/off, repainting the card
+   on every pass. Nothing changes visually on hover any more (except
+   the cursor). What stays: static styles, layout, colours, fonts,
+   the scroll-reveal entrance, and the :active press feedback below. */
 
 /* Pressed feedback for touch + mouse: a subtle press so a tap also
    answers. This sits OUTSIDE the hover gate on purpose — touch
@@ -1707,27 +1526,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .step:active, .cat-card:active, .panel:active, .stat:active,
 .faq-list details:active { transform: translateY(-1px) scale(0.99); transition: transform 0.12s ease; }
 
-/* Reduced motion: no lift, no sweep, no zoom — cards stay put.
-   (The earlier reduced-motion block handles the scroll reveal;
-   this one covers the hover language, which lives later in the
-   file and would otherwise win on equal specificity.) */
+/* Reduced motion: cards stay put — no press feedback either.
+   (The earlier reduced-motion block handles the scroll reveal.) */
 @media (prefers-reduced-motion: reduce) {
   .product-card, .feature-card, .guide-card, .step, .cat-card,
   .panel, .stat, .faq-list details { transition: none; }
-  .product-card:hover, .feature-card:hover, .guide-card:hover,
-  .step:hover, .cat-card:hover, .panel:hover, .stat:hover,
-  .faq-list details:hover { transform: none; }
   .product-card:active, .feature-card:active, .guide-card:active,
   .step:active, .cat-card:active, .panel:active, .stat:active,
   .faq-list details:active { transform: none; }
-  .product-card:hover::after, .feature-card:hover::after,
-  .guide-card:hover::after, .step:hover::after,
-  .cat-card:hover::after, .panel:hover::after,
-  .faq-list details:hover::after { transform: translateX(-120%); transition: none; }
-  .product-card:hover .product-card-img img,
-  .feature-card:hover .feature-img img { transform: none; }
-  .feature-card.reveal.visible:hover, .guide-card.reveal.visible:hover,
-  .step.reveal.visible:hover, .cat-card.reveal.visible:hover,
-  .product-card.reveal.visible:hover,
-  .hero-img.reveal.visible:hover { transition: none; }
 }
