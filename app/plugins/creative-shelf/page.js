@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
+import CountUp from "../../components/CountUp";
+import Marquee from "../../components/Marquee";
 import AnnouncementBar from "../../components/AnnouncementBar";
 import OfferCountdown from "../../components/OfferCountdown";
 import { IconSparkle } from "../../components/icons";
@@ -54,7 +56,7 @@ export default function Home() {
 
       <main>
         {/* HERO — Creative Shelf only */}
-        <section className="hero">
+        <section className="hero detail-hero">
           <div className="wrap hero-grid">
             <div>
               <a className="back-link" href="/#plugins">← সব প্লাগইন</a>
@@ -143,7 +145,7 @@ export default function Home() {
               </p>
             </div>
 
-            <figure className="hero-img reveal" aria-label="Premiere Pro-র ভেতরে Creative Shelf প্যানেলের প্রিভিউ">
+            <figure className="hero-img" aria-label="Premiere Pro-র ভেতরে Creative Shelf প্যানেলের প্রিভিউ">
               <img
                 src="/images/hero-panel.jpg"
                 alt="Premiere Pro-র ভেতরে Creative Shelf প্যানেল — অডিও আর ভিডিও কার্ডের শেলফ"
@@ -157,15 +159,18 @@ export default function Home() {
           </div>
         </section>
 
+        {/* FEATURE MARQUEE — rayhan-style drifting band under the hero */}
+        <Marquee />
+
         {/* STATS */}
         <section className="stats">
           <div className="wrap stats-grid">
             <div className="stat">
-              <b>২</b>
+              <b><CountUp value={2} /></b>
               <span>টি Adobe অ্যাপ — Premiere Pro + After Effects</span>
             </div>
             <div className="stat">
-              <b>৭</b>
+              <b><CountUp value={7} /></b>
               <span>টি মূল ফিচার — এক শেলফে সবকিছু</span>
             </div>
             <div className="stat">

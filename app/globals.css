@@ -156,19 +156,21 @@ section { scroll-margin-top: 96px; }
    scroll, so the resting shadow simply fades in with the card. Stagger delays live on .reveal.visible.reveal-dN (0,3,0) so
    they survive the transition shorthand; Reveal.js strips the d-class once
    the entrance finishes.
-   Feel (his call 2026-12-11): light and smooth, so scrolling feels
-   enjoyable — 0.8s, a 28px rise, barely-there scale, 100ms cascade.
-   Still transform + opacity ONLY: no shadow/filter animation, so the
-   Path B scroll fix (2026-12-10) is not undone. */
-.reveal { opacity: 0; transform: translateY(28px) scale(0.98); }
-.reveal.visible { opacity: 1; transform: translateY(0) scale(1); transition: opacity 0.8s var(--ease-lift), transform 0.8s var(--ease-lift); }
-/* Cascade delays — 100ms apart, so cards arrive one after another. */
-.reveal.visible.reveal-d1 { transition-delay: 0.1s; }
-.reveal.visible.reveal-d2 { transition-delay: 0.2s; }
-.reveal.visible.reveal-d3 { transition-delay: 0.3s; }
-.reveal.visible.reveal-d4 { transition-delay: 0.4s; }
-.reveal.visible.reveal-d5 { transition-delay: 0.5s; }
-.reveal.visible.reveal-d6 { transition-delay: 0.6s; }
+   Feel (his call 2026-12-11): light and quick like rayhans.info —
+   0.45s, a 16px rise, barely-there scale, 80ms cascade. (Supersedes
+   the 0.8s/28px set the same day — the reference site's entrances
+   are under half a second with small movement.) Still transform +
+   opacity ONLY: no shadow/filter animation, so the Path B scroll
+   fix (2026-12-10) is not undone. */
+.reveal { opacity: 0; transform: translateY(16px) scale(0.99); }
+.reveal.visible { opacity: 1; transform: translateY(0) scale(1); transition: opacity 0.45s var(--ease-lift), transform 0.45s var(--ease-lift); }
+/* Cascade delays — 80ms apart, so cards arrive one after another. */
+.reveal.visible.reveal-d1 { transition-delay: 0.08s; }
+.reveal.visible.reveal-d2 { transition-delay: 0.16s; }
+.reveal.visible.reveal-d3 { transition-delay: 0.24s; }
+.reveal.visible.reveal-d4 { transition-delay: 0.32s; }
+.reveal.visible.reveal-d5 { transition-delay: 0.4s; }
+.reveal.visible.reveal-d6 { transition-delay: 0.48s; }
 /* Cards start with a faint shadow that deepens as they land. */
 .feature-card.reveal:not(.visible), .guide-card.reveal:not(.visible), .step.reveal:not(.visible), .cat-card.reveal:not(.visible) { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
 .product-card.reveal:not(.visible) { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
@@ -182,6 +184,8 @@ section { scroll-margin-top: 96px; }
   .hero h1 .grad, .hero-fx i, .store-hero-img { animation: none; }
   .section::before, .stats::before { animation: none; }
   .store-hero .kicker, .store-hero h1, .store-hero .lede, .store-hero .hero-cta, .store-hero .trust { animation: none; }
+  .detail-hero .back-link, .detail-hero .pill, .detail-hero .hero-product, .detail-hero h1, .detail-hero .lede, .detail-hero .hero-cta, .detail-hero .trust, .detail-hero .campaign-line, .detail-hero .hero-img { animation: none; }
+  .marquee-track { animation: none; }
   .btn-pulse { animation: none; }
 }
 
@@ -392,6 +396,31 @@ section { scroll-margin-top: 96px; }
   align-items: center; position: relative; z-index: 1;
 }
 .store-hero-img { animation: hero-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+/* Detail-page hero gets the same load stagger (rayhan-style, his call
+   2026-12-11). The homepage hero already had it; the detail hero had
+   none — its image used the scroll .reveal instead, now removed. */
+.detail-hero .back-link, .detail-hero .pill, .detail-hero .hero-product,
+.detail-hero h1, .detail-hero .lede,
+.detail-hero .hero-cta, .detail-hero .trust, .detail-hero .campaign-line {
+  animation: hero-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.detail-hero h1 { animation-delay: 0.06s; }
+.detail-hero .lede { animation-delay: 0.12s; }
+.detail-hero .hero-cta { animation-delay: 0.18s; }
+.detail-hero .trust, .detail-hero .campaign-line { animation-delay: 0.24s; }
+.detail-hero .hero-img { animation: hero-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+
+/* ---------- feature marquee (rayhan-style, his call 2026-12-11) ----------
+   Slow drifting band of feature names under the hero. Transform-only
+   (translateX), so it stays cheap on scroll. The track holds the set
+   twice and loops at -50% for a seamless join — items carry their own
+   right margin (no flex gap), so the two halves are exactly equal
+   width. Static under prefers-reduced-motion (see the media query). */
+.marquee { overflow: hidden; padding: 14px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
+.marquee-track { display: flex; width: max-content; animation: marquee 32s linear infinite; }
+.marquee-track span { white-space: nowrap; font-weight: 700; font-size: 15px; letter-spacing: 0.02em; color: var(--muted); margin-right: 36px; }
+.marquee-track i { font-style: normal; color: var(--violet); }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .hero.store-hero h1 {
   font-size: clamp(34px, 5.5vw, 54px);
   font-weight: 700;

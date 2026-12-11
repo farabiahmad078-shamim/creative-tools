@@ -5,8 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import ProductCard from "./components/ProductCard";
+import CountUp from "./components/CountUp";
+import Marquee from "./components/Marquee";
 import AnnouncementBar from "./components/AnnouncementBar";
-import { BUILT_IN_PRODUCT, bestLiveCampaign, bnDigits, campaignIsLive, fetchCampaigns, fetchProducts, getEffectivePrice } from "../lib/products";
+import { BUILT_IN_PRODUCT, bestLiveCampaign, campaignIsLive, fetchCampaigns, fetchProducts, getEffectivePrice } from "../lib/products";
 
 export default function Home() {
   /* First paint shows the built-in Creative Shelf (same as before);
@@ -121,11 +123,14 @@ export default function Home() {
           </div>
         </section>
 
+        {/* FEATURE MARQUEE — rayhan-style drifting band under the hero */}
+        <Marquee />
+
         {/* STATS — real numbers only, no invented customers/downloads */}
         <section className="stats">
           <div className="wrap stats-grid">
             <div className="stat">
-              <b>{bnDigits(products.length)}</b>
+              <b><CountUp value={products.length} /></b>
               <span>টি প্লাগইন — Premiere Pro + After Effects</span>
             </div>
             <div className="stat">
@@ -133,11 +138,11 @@ export default function Home() {
               <span>একবারের পেমেন্ট</span>
             </div>
             <div className="stat">
-              <b>২</b>
+              <b><CountUp value={2} /></b>
               <span>টি Adobe অ্যাপ — Premiere Pro + After Effects</span>
             </div>
             <div className="stat">
-              <b>৭</b>
+              <b><CountUp value={7} /></b>
               <span>টি মূল ফিচার — এক শেলফে সবকিছু</span>
             </div>
           </div>
