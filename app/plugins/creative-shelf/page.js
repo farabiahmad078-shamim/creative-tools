@@ -15,9 +15,6 @@ import {
   getEffectivePrice,
 } from "../../../lib/products";
 
-const SHA256 =
-  "25DAEBA210BB1B00C0348A323F6693793D1FAF2B24CD3DF51D704DDEC0F8338F";
-
 /* Creative Shelf is a paid product (৳৪৯, manual bKash) — there is no
    free download form on this page anymore. Buying happens at
    /plugins/creative-shelf/checkout; the download link is sent after
@@ -612,9 +609,7 @@ export default function Home() {
                 <ul>
                   <li>01-READ-ME-FIRST-BN.txt — বাংলায় ইনস্টল গাইড</li>
                   <li>02-Creative-Shelf-V1.1.3-Setup.exe — ইনস্টলার</li>
-                  <li>03-SHA256.txt — ইনস্টলারের চেকসাম</li>
                 </ul>
-                <p className="hash">Installer SHA256: {SHA256}</p>
               </div>
             </div>
           </div>
@@ -639,7 +634,7 @@ export default function Home() {
                 <h2>Creative Shelf নিন</h2>
                 <p>
                   Windows-এর জন্য — Premiere Pro + After Effects। জিপের
-                  ভেতরে ইনস্টলার, বাংলায় ইনস্টল গাইড আর চেকসাম ফাইল আছে।
+                  ভেতরে ইনস্টলার আর বাংলায় ইনস্টল গাইড আছে।
                 </p>
                 <p className="fineprint">
                   {effective.priceBdt > 0 ? (

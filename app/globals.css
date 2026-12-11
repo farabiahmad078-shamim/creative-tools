@@ -657,7 +657,6 @@ section { scroll-margin-top: 96px; }
 .featured-head { display: flex; gap: 18px; align-items: center; margin-bottom: 8px; }
 .product-logo { border-radius: 12px; filter: drop-shadow(0 10px 24px rgba(123, 92, 240, 0.4)); flex-shrink: 0; }
 .product-logo-sm { border-radius: 10px; }
-.hash { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted-2); word-break: break-all; }
 
 /* ---------- download form ---------- */
 .download-box {

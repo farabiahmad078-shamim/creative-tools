@@ -9,9 +9,6 @@ export const metadata = {
   title: "ইনস্টলেশন গাইড — Creative Shelf | Creative Tools",
 };
 
-const SHA256 =
-  "25DAEBA210BB1B00C0348A323F6693793D1FAF2B24CD3DF51D704DDEC0F8338F";
-
 export default function InstallGuide() {
   return (
     <>
@@ -143,12 +140,6 @@ export default function InstallGuide() {
                 Adobe অ্যাপ দুটি বন্ধ আছে কি না আবার দেখুন, তারপর ইনস্টলার
                 আবার চালান। তবু সমস্যা হলে Repair দিয়ে আবার চেষ্টা করুন।
               </p>
-              <h3>ফাইলটি আসল কি না যাচাই করুন</h3>
-              <p>
-                ইনস্টলারের SHA256 চেকসাম জিপের ভেতরের 03-SHA256.txt
-                ফাইলে আছে:
-              </p>
-              <p className="hash">SHA256: {SHA256}</p>
             </div>
 
             <div className="panel">
@@ -172,9 +163,6 @@ export default function InstallGuide() {
                 <li>
                   <code>02-Creative-Shelf-V1.1.3-Setup.exe</code> —
                   ইনস্টলার (Premiere Pro + After Effects, দুই প্যানেলই)
-                </li>
-                <li>
-                  <code>03-SHA256.txt</code> — ইনস্টলারের চেকসাম
                 </li>
               </ul>
             </div>
