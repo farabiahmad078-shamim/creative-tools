@@ -13,9 +13,11 @@ import { usePathname } from "next/navigation";
    entrance finishes, so a leftover transition-delay never slows a
    hover lift. A 1s safety pass reveals anything already in the
    viewport, in case the observer ever misses it — nothing can stay
-   invisible forever. CSS-only animation (opacity + transform +
-   shadow); disabled entirely under prefers-reduced-motion via the
-   .reveal rules in globals.css. */
+   invisible forever. CSS-only animation (opacity + transform only —
+   no shadow/filter, so the Path B scroll fix holds). Entrance feel:
+   0.8s, 28px rise, 100ms cascade (his call 2026-12-11: light and
+   smooth, so scrolling feels enjoyable); disabled entirely under
+   prefers-reduced-motion via the .reveal rules in globals.css. */
 const DELAY_CLASSES = ["reveal-d1", "reveal-d2", "reveal-d3", "reveal-d4", "reveal-d5", "reveal-d6"];
 
 function reveal(el) {

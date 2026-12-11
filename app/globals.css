@@ -155,16 +155,20 @@ section { scroll-margin-top: 96px; }
    transform animate — box-shadow is paint-heavy and would stutter the
    scroll, so the resting shadow simply fades in with the card. Stagger delays live on .reveal.visible.reveal-dN (0,3,0) so
    they survive the transition shorthand; Reveal.js strips the d-class once
-   the entrance finishes. */
-.reveal { opacity: 0; transform: translateY(16px) scale(0.97); }
-.reveal.visible { opacity: 1; transform: translateY(0) scale(1); transition: opacity 0.5s var(--ease-lift), transform 0.5s var(--ease-lift); }
-/* Cascade delays — 90ms apart, so cards arrive one after another. */
-.reveal.visible.reveal-d1 { transition-delay: 0.09s; }
-.reveal.visible.reveal-d2 { transition-delay: 0.18s; }
-.reveal.visible.reveal-d3 { transition-delay: 0.27s; }
-.reveal.visible.reveal-d4 { transition-delay: 0.36s; }
-.reveal.visible.reveal-d5 { transition-delay: 0.45s; }
-.reveal.visible.reveal-d6 { transition-delay: 0.54s; }
+   the entrance finishes.
+   Feel (his call 2026-12-11): light and smooth, so scrolling feels
+   enjoyable — 0.8s, a 28px rise, barely-there scale, 100ms cascade.
+   Still transform + opacity ONLY: no shadow/filter animation, so the
+   Path B scroll fix (2026-12-10) is not undone. */
+.reveal { opacity: 0; transform: translateY(28px) scale(0.98); }
+.reveal.visible { opacity: 1; transform: translateY(0) scale(1); transition: opacity 0.8s var(--ease-lift), transform 0.8s var(--ease-lift); }
+/* Cascade delays — 100ms apart, so cards arrive one after another. */
+.reveal.visible.reveal-d1 { transition-delay: 0.1s; }
+.reveal.visible.reveal-d2 { transition-delay: 0.2s; }
+.reveal.visible.reveal-d3 { transition-delay: 0.3s; }
+.reveal.visible.reveal-d4 { transition-delay: 0.4s; }
+.reveal.visible.reveal-d5 { transition-delay: 0.5s; }
+.reveal.visible.reveal-d6 { transition-delay: 0.6s; }
 /* Cards start with a faint shadow that deepens as they land. */
 .feature-card.reveal:not(.visible), .guide-card.reveal:not(.visible), .step.reveal:not(.visible), .cat-card.reveal:not(.visible) { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
 .product-card.reveal:not(.visible) { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
