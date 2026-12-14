@@ -530,10 +530,10 @@ export default function Home() {
             <div className="install-grid">
               <div className="panel reveal">
                 <ol className="install-steps">
-                  <li><b>জিপ ডাউনলোড করুন</b> — Creative-Shelf-v1.1.3.zip।</li>
-                  <li><b>জিপ এক্সট্রাক্ট করুন</b> — “Creative Shelf V1.1.3” ফোল্ডারটি খুলুন।</li>
+                  <li><b>জিপ ডাউনলোড করুন</b> — Creative-Shelf-v1.1.4.zip।</li>
+                  <li><b>জিপ এক্সট্রাক্ট করুন</b> — “Creative Shelf V1.1.4” ফোল্ডারটি খুলুন।</li>
                   <li><b>Adobe অ্যাপ বন্ধ করুন</b> — Premiere Pro আর After Effects সম্পূর্ণ বন্ধ করুন।</li>
-                  <li><b>Setup.exe চালান</b> — 02-Creative-Shelf-V1.1.3-Setup.exe। SmartScreen এলে “More info” → “Run anyway” চাপুন।</li>
+                  <li><b>Setup.exe চালান</b> — 02-Creative-Shelf-V1.1.4-Setup.exe। SmartScreen এলে “More info” → “Run anyway” চাপুন।</li>
                   <li><b>Install বা Repair বেছে নিন</b> — নতুন PC-তে Install; আগে থেকে ইনস্টল থাকলে Repair (আপডেটের সঠিক পদ্ধতি)। প্রয়োজনীয় Adobe অ্যাপে টিক দিন, তারপর Continue চাপুন।</li>
                   <li><b>Adobe খুলে প্যানেল দেখুন</b> — Window &gt; Extensions &gt; Creative Shelf।</li>
                 </ol>
@@ -613,7 +613,7 @@ export default function Home() {
                 <h3>জিপের ভেতরে যা আছে</h3>
                 <ul>
                   <li>01-READ-ME-FIRST-BN.txt — বাংলায় ইনস্টল গাইড</li>
-                  <li>02-Creative-Shelf-V1.1.3-Setup.exe — ইনস্টলার</li>
+                  <li>02-Creative-Shelf-V1.1.4-Setup.exe — ইনস্টলার</li>
                 </ul>
               </div>
             </div>
@@ -670,7 +670,7 @@ export default function Home() {
                   )}
                 </a>
                 <p className="fineprint">
-                  ফাইল: Creative-Shelf-v1.1.3.zip (359 KB) · শুধু Windows ·
+                  ফাইল: Creative-Shelf-v1.1.4.zip (4.0 MB) · শুধু Windows ·
                   নতুন আপডেট এলে প্লাগইনের উপরেই “Update available” দেখা যাবে।
                 </p>
                 <p style={{ margin: "10px 0 0", color: "var(--muted)" }}>
