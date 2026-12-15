@@ -150,7 +150,7 @@ export default function Home() {
                 asset, poster first, loads only on play */}
             <div id="video">
               <p className="kicker">ভিডিও</p>
-              <h2 style={{ fontSize: "clamp(24px, 3vw, 32px)", lineHeight: 1.25, margin: "8px 0 10px" }}>
+              <h2 style={{ fontFamily: '"Raleway", "UN Bangla", sans-serif', fontWeight: 700, fontSize: "clamp(24px, 3vw, 32px)", lineHeight: 1.35, margin: "8px 0 10px" }}>
                 ভিডিওতে দেখে নিন — Creative Shelf-এ কী কী ফিচার আছে
               </h2>
               <p className="section-sub" style={{ marginBottom: 20 }}>
