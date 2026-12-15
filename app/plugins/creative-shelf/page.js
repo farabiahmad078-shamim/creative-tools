@@ -184,6 +184,41 @@ export default function Home() {
           </div>
         </section>
 
+        {/* PROMO VIDEO — hosted as a GitHub Release asset, poster first,
+            video loads only when the visitor presses play */}
+        <section className="section" id="video" style={{ paddingBottom: 0 }}>
+          <div className="wrap">
+            <p className="kicker reveal">ভিডিও</p>
+            <h2 className="reveal">ভিডিওতে দেখে নিন — Creative Shelf কীভাবে কাজ করে</h2>
+            <p className="section-sub reveal">
+              প্লে চাপলেই দেখতে পাবেন প্যানেলটা কীভাবে কাজ করে।
+            </p>
+            <div className="reveal" style={{ maxWidth: 520, margin: "28px auto 0" }}>
+              <video
+                controls
+                preload="none"
+                playsInline
+                poster="https://github.com/farabiahmad078-shamim/creative-tools/releases/download/promo/promo-poster.jpg"
+                style={{
+                  width: "100%",
+                  aspectRatio: "4 / 5",
+                  display: "block",
+                  borderRadius: 20,
+                  border: "1px solid var(--border)",
+                  boxShadow: "0 24px 60px rgba(0,0,0,.18)",
+                  background: "#0b0618",
+                  objectFit: "cover",
+                }}
+              >
+                <source
+                  src="https://github.com/farabiahmad078-shamim/creative-tools/releases/download/promo/creative-shelf-promo.mp4"
+                  type="video/mp4"
+                />
+              </video>
+            </div>
+          </div>
+        </section>
+
         {/* FEATURES — 7 blocks, Creative Shelf only */}
         <section className="section" id="features">
           <div className="wrap">
