@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
@@ -30,6 +30,9 @@ export default function Home() {
      the old code priced everything from the built-in fallback. */
   const [product, setProduct] = useState(BUILT_IN_PRODUCT);
   const [campaigns, setCampaigns] = useState([]);
+  const promoVideoRef = useRef(null);
+  const [promoPlaying, setPromoPlaying] = useState(false);
+  const [promoBtnHover, setPromoBtnHover] = useState(false);
   useEffect(() => {
     let alive = true;
     fetchCampaigns().then((list) => {
@@ -156,11 +159,15 @@ export default function Home() {
               <p className="section-sub" style={{ marginBottom: 20 }}>
                 প্লে চাপলেই দেখতে পাবেন প্যানেলটা কীভাবে কাজ করে।
               </p>
-              <div style={{ maxWidth: 520, margin: "0 auto" }}>
+              <div style={{ maxWidth: 520, margin: "0 auto", position: "relative" }}>
                 <video
+                  ref={promoVideoRef}
                   controls
                   preload="none"
                   playsInline
+                  onPlay={() => setPromoPlaying(true)}
+                  onPause={() => setPromoPlaying(false)}
+                  onEnded={() => setPromoPlaying(false)}
                   poster="https://github.com/farabiahmad078-shamim/creative-tools/releases/download/promo/promo-poster.jpg"
                   style={{
                     width: "100%",
@@ -178,6 +185,37 @@ export default function Home() {
                     type="video/mp4"
                   />
                 </video>
+                {!promoPlaying && (
+                  <button
+                    type="button"
+                    aria-label="ভিডিও চালু করুন"
+                    onClick={() => promoVideoRef.current && promoVideoRef.current.play()}
+                    onMouseEnter={() => setPromoBtnHover(true)}
+                    onMouseLeave={() => setPromoBtnHover(false)}
+                    style={{
+                      position: "absolute",
+                      top: "50%",
+                      left: "50%",
+                      transform: `translate(-50%, -50%) scale(${promoBtnHover ? 1.08 : 1})`,
+                      transition: "transform .18s ease",
+                      width: "clamp(60px, 14vw, 68px)",
+                      height: "clamp(60px, 14vw, 68px)",
+                      borderRadius: "50%",
+                      border: "none",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      background: "linear-gradient(135deg, #7B5CF0, #5B3DF0)",
+                      boxShadow: "0 10px 30px rgba(91,61,240,.45)",
+                      padding: 0,
+                    }}
+                  >
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden="true" style={{ marginLeft: 3 }}>
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </button>
+                )}
               </div>
             </div>
           </div>
